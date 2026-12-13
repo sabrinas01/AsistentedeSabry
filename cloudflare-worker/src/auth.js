@@ -191,6 +191,7 @@ export async function handleGoogleAuth(request, env, fetchFn = fetch) {
 
   await env.ASISTENTE_KV.put(`challenge:${jti}`, "1", { expirationTtl: 600 });
   await env.ASISTENTE_KV.delete(`attempts:${googleRes.email}:${deviceId}`);
+  await env.ASISTENTE_KV.delete(`revoked:${googleRes.email}:${deviceId}`);
 
   return {
     status: 200,
@@ -207,12 +208,13 @@ export async function handleGoogleAuth(request, env, fetchFn = fetch) {
 
 async function crearSesion(env, email, deviceId) {
   const sid = crypto.randomUUID();
-  const exp = Date.now() + SESSION_TTL_MS;
+  const iat = Date.now();
+  const exp = iat + SESSION_TTL_MS;
   const sessionToken = await signPayload(
-    { typ: "session", sid, email, deviceId, exp },
+    { typ: "session", sid, email, deviceId, iat, exp },
     env.SESSION_SECRET
   );
-  await env.ASISTENTE_KV.put(`session:${sid}`, JSON.stringify({ email, deviceId, exp }), {
+  await env.ASISTENTE_KV.put(`session:${sid}`, JSON.stringify({ email, deviceId, iat, exp }), {
     expirationTtl: 86400,
   });
   return { sessionToken, expiresAt: new Date(exp).toISOString() };
@@ -314,8 +316,12 @@ export async function requireSession(request, env) {
     return { ok: false, status: 401, error: "Sesión expirada o inválida. Iniciá sesión nuevamente." };
   }
   const active = await env.ASISTENTE_KV.get(`session:${payload.sid}`);
+  const recienEmitida = Number.isFinite(Number(payload.iat)) && (Date.now() - Number(payload.iat)) < 60000;
   if (!active) {
-    return { ok: false, status: 401, error: "Sesión cerrada o revocada. Iniciá sesión nuevamente." };
+    const loggedOut = await env.ASISTENTE_KV.get(`logout:${payload.sid}`);
+    if (loggedOut || !recienEmitida) {
+      return { ok: false, status: 401, error: "Sesión cerrada o revocada. Iniciá sesión nuevamente." };
+    }
   }
   const revokedDevice = await env.ASISTENTE_KV.get(`revoked:${payload.email}:${payload.deviceId}`);
   if (revokedDevice) {
@@ -351,6 +357,7 @@ export async function handlePinChange(request, env, session) {
 
 export async function handleLogout(env, session) {
   await env.ASISTENTE_KV.delete(`session:${session.sid}`);
+  await env.ASISTENTE_KV.put(`logout:${session.sid}`, "1", { expirationTtl: 120 });
   return { status: 200, data: { ok: true } };
 }
 
