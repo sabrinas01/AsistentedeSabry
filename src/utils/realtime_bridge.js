@@ -8,12 +8,7 @@
  */
 (function (root) {
   function _getGlobal(nombre) {
-    if (typeof root[nombre] !== "undefined") return root[nombre];
-    try {
-      return (0, eval)(`typeof ${nombre} !== "undefined" ? ${nombre} : undefined`);
-    } catch (_e) {
-      return undefined;
-    }
+    return typeof root[nombre] !== "undefined" ? root[nombre] : undefined;
   }
 
   function _reemplazarArray(nombreGlobal, nuevoArr) {
