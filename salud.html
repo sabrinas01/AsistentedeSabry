@@ -2,6 +2,7 @@
 <html lang="es" class="h-full">
 <head>
     <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' https://*.workers.dev https://api.github.com https://oauth2.googleapis.com https://accounts.google.com http://localhost:* http://127.0.0.1:*; frame-src https://accounts.google.com; object-src 'none'; base-uri 'self';">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Salud — AsistenteSabry</title>
     <link rel="manifest" href="./manifest.json">
@@ -959,7 +960,7 @@
         }
 
         function renderizarHistorialCiclo() {
-            const lista = [...(saludCiclo || [])].sort((a, b) => (b.inicio || "").localeCompare(a.inicio || ""));
+            const lista = (saludCiclo || []).toSorted((a, b) => (b.inicio || "").localeCompare(a.inicio || ""));
             const freq = {};
             lista.forEach((f) => (f.sintomas || []).forEach((s) => { freq[s] = (freq[s] || 0) + 1; }));
             const top = Object.entries(freq).sort((a, b) => b[1] - a[1]).slice(0, 8);
@@ -1661,11 +1662,11 @@
         function _leerSugerenciasSalud() {
             try {
                 const raw = localStorage.getItem(SALUD_SUGERENCIAS_KEY);
-                if (!raw) return JSON.parse(JSON.stringify(SALUD_SUGERENCIAS_DEFAULT));
+                if (!raw) return structuredClone(SALUD_SUGERENCIAS_DEFAULT);
                 const parsed = JSON.parse(raw);
-                return Array.isArray(parsed) ? parsed : JSON.parse(JSON.stringify(SALUD_SUGERENCIAS_DEFAULT));
+                return Array.isArray(parsed) ? parsed : structuredClone(SALUD_SUGERENCIAS_DEFAULT);
             } catch (e) {
-                return JSON.parse(JSON.stringify(SALUD_SUGERENCIAS_DEFAULT));
+                return structuredClone(SALUD_SUGERENCIAS_DEFAULT);
             }
         }
 

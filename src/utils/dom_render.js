@@ -50,7 +50,7 @@ function renderizarTareasSinEmpezar(prefijo, nombres) {
 
   if (!nombres || nombres.length === 0) {
     wrap.classList.add("hidden");
-    container.innerHTML = "";
+    container.replaceChildren();
     return;
   }
 
@@ -74,7 +74,7 @@ function renderizarTareasDiariasConEstado(prefijo, tareas, estadosDisponibles) {
 
   if (!tareas || tareas.length === 0) {
     wrap.classList.add("hidden");
-    container.innerHTML = "";
+    container.replaceChildren();
     return;
   }
 

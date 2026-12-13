@@ -21,13 +21,29 @@
     return "production";
   }
 
+  function esApiBasePermitida(urlStr, env) {
+    const raw = String(urlStr || "").trim().replace(/\/+$/, "");
+    if (!raw) return false;
+    try {
+      const u = new URL(raw);
+      if (u.protocol === "https:" && (u.hostname === "asistente-sabry-api-prod.sabridev01.workers.dev" || u.hostname === "asistente-sabry-api-dev.sabridev01.workers.dev")) {
+        return true;
+      }
+      if (env === "develop" && u.protocol === "http:" && (u.hostname === "localhost" || u.hostname === "127.0.0.1")) {
+        return true;
+      }
+    } catch (_e) {}
+    return false;
+  }
+
   function obtenerConfigEntorno() {
     const env = detectarEntorno();
     const base = DEFAULTS[env] || DEFAULTS.production;
     let lsApi = "";
     let lsClient = "";
     try {
-      lsApi = localStorage.getItem(`asistente_sabry:api_base_${env}`) || "";
+      const candApi = localStorage.getItem(`asistente_sabry:api_base_${env}`) || "";
+      if (esApiBasePermitida(candApi, env)) lsApi = candApi;
       lsClient = localStorage.getItem("asistente_sabry:google_client_id") || "";
     } catch (_e) {}
     const override = (typeof window !== "undefined" && window.ASISTENTE_CONFIG) || {};
@@ -38,7 +54,7 @@
     };
   }
 
-  const api = { DEFAULTS, detectarEntorno, obtenerConfigEntorno };
+  const api = { DEFAULTS, detectarEntorno, esApiBasePermitida, obtenerConfigEntorno };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   if (root) root.AsistenteConfig = api;
 })(typeof window !== "undefined" ? window : globalThis);

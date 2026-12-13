@@ -137,10 +137,23 @@ function esEstadoPendienteOEnCurso(estado) {
   return r === 1 || r === 2 || norm.includes("pendiente") || norm.includes("curso");
 }
 
+function sanitizeHttpUrl(url) {
+  const raw = String(url || "").trim();
+  if (!raw) return "";
+  try {
+    const parsed = new URL(raw, "https://example.invalid");
+    if (parsed.protocol === "http:" || parsed.protocol === "https:") {
+      return raw.startsWith("http://") || raw.startsWith("https://") ? parsed.href : "";
+    }
+  } catch (_e) {}
+  return "";
+}
+
 // CommonJS opcional (para tests con Jest/Node) sin afectar el uso como <script> global.
 if (typeof module !== "undefined" && module.exports) {
   module.exports = {
     escapeHtml,
+    sanitizeHttpUrl,
     esEstadoCompletado,
     esEstadoPendienteOEnCurso,
     obtenerEstiloEstado,

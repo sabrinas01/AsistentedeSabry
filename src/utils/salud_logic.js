@@ -34,7 +34,7 @@ function obtenerResumenCiclo(fases, hoyIso) {
     return ini && hoyIso >= ini && hoyIso <= fin;
   });
 
-  const ordenadas = [...lista].sort((a, b) => (b.inicio || "").localeCompare(a.inicio || ""));
+  const ordenadas = lista.toSorted((a, b) => (b.inicio || "").localeCompare(a.inicio || ""));
   const referencia = activa || ordenadas[0];
 
   const infoActual = referencia ? clasificarFasePorNombre(referencia.nombre) : null;

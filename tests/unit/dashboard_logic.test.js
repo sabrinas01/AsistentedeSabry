@@ -6,6 +6,7 @@
  */
 const {
   escapeHtml,
+  sanitizeHttpUrl,
   esEstadoCompletado,
   esEstadoPendienteOEnCurso,
   obtenerEstiloEstado,
@@ -25,6 +26,17 @@ describe('escapeHtml', () => {
 
   test('texto sin caracteres especiales queda igual', () => {
     expect(escapeHtml('Sin empezar')).toBe('Sin empezar');
+  });
+});
+
+describe('sanitizeHttpUrl', () => {
+  test('permite http y https y bloquea javascript/data/vbscript', () => {
+    expect(sanitizeHttpUrl('https://notion.so/page')).toBe('https://notion.so/page');
+    expect(sanitizeHttpUrl('http://localhost:8080/test')).toBe('http://localhost:8080/test');
+    expect(sanitizeHttpUrl('javascript:alert(1)')).toBe('');
+    expect(sanitizeHttpUrl('JAVASCRIPT:alert(1)')).toBe('');
+    expect(sanitizeHttpUrl('data:text/html,<script>alert(1)</script>')).toBe('');
+    expect(sanitizeHttpUrl('/ruta-relativa')).toBe('');
   });
 });
 

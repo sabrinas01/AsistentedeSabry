@@ -15,7 +15,8 @@
       .replace(/&/g, "&amp;")
       .replace(/</g, "&lt;")
       .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;");
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
   }
 
   function _cfg() {
@@ -192,7 +193,11 @@
     const pinInput = document.getElementById("ss-pin-input");
     if (pinInput) {
       pinInput.addEventListener("keydown", (e) => {
-        if (e.key === "Enter") AsistenteAuth.enviarVerifyPin();
+        if (e.key === "Enter") {
+          e.preventDefault();
+          if (e.isComposing || e.keyCode === 229) return;
+          AsistenteAuth.enviarVerifyPin();
+        }
       });
     }
   }
@@ -232,7 +237,7 @@
     const fb = document.getElementById("ss-gsi-fallback");
     const cfg = _cfg();
     if (!clientId || !cfg.apiBase) {
-      if (wrap) wrap.innerHTML = "";
+      if (wrap) wrap.replaceChildren();
       if (fb) fb.classList.remove("hidden");
       return;
     }
@@ -245,7 +250,7 @@
         callback: (resp) => AsistenteAuth._onGoogleCredential(resp.credential, purpose),
       });
       if (wrap) {
-        wrap.innerHTML = "";
+        wrap.replaceChildren();
         root.google.accounts.id.renderButton(wrap, {
           theme: "filled_black",
           size: "large",
