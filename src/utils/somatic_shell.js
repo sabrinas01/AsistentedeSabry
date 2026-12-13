@@ -439,6 +439,7 @@
       p.focoProfundo = Boolean(activo);
       guardarPrefs(p);
       this._renderNotifs();
+      this._sincronizarPrefsWorker();
     },
     _setFiltroNotif(cat) {
       _notifFiltro = cat;
@@ -1148,6 +1149,179 @@
         }
       }
     },
+    _urlBase64ToUint8Array(base64String) {
+      const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
+      const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
+      const rawData = atob(base64);
+      const outputArray = new Uint8Array(rawData.length);
+      for (let i = 0; i < rawData.length; ++i) outputArray[i] = rawData.charCodeAt(i);
+      return outputArray;
+    },
+    _obtenerWorkerYSesion() {
+      const cfg = global.AsistenteConfig ? global.AsistenteConfig.obtenerConfigEntorno() : null;
+      const sesion = global.AsistenteRT && typeof global.AsistenteRT.sesionVigente === "function"
+        ? global.AsistenteRT.sesionVigente()
+        : null;
+      return { apiBase: cfg ? cfg.apiBase : "", sessionToken: sesion ? sesion.sessionToken : "" };
+    },
+    async _sincronizarPrefsWorker() {
+      const { apiBase, sessionToken } = this._obtenerWorkerYSesion();
+      if (!apiBase || !sessionToken || typeof fetch !== "function") return;
+      try {
+        await fetch(`${apiBase}/api/push/prefs`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${sessionToken}` },
+          body: JSON.stringify({ prefs: leerPrefs() }),
+        });
+      } catch (_e) {}
+    },
+    async _actualizarEstadoPushUI() {
+      const chk = document.getElementById("ss-toggle-push-movil");
+      const badge = document.getElementById("ss-push-badge");
+      if (!chk || !badge) return;
+
+      const soportado = typeof window !== "undefined" && "Notification" in window && "serviceWorker" in navigator && "PushManager" in window;
+      if (!soportado) {
+        chk.checked = false;
+        chk.disabled = true;
+        badge.textContent = "No soportado";
+        badge.className = "px-2 py-0.5 rounded-full text-[10px] font-bold bg-white/10 text-[#8e8e93]";
+        return;
+      }
+
+      let suscripto = false;
+      try {
+        if (Notification.permission === "granted") {
+          const reg = await navigator.serviceWorker.ready;
+          const sub = await reg.pushManager.getSubscription();
+          suscripto = Boolean(sub);
+        }
+      } catch (_e) {}
+
+      chk.checked = suscripto;
+      if (suscripto) {
+        badge.textContent = "Activo en este dispositivo";
+        badge.className = "px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#83da85]/20 text-[#83da85]";
+      } else if (Notification.permission === "denied") {
+        badge.textContent = "Bloqueado en navegador";
+        badge.className = "px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#ff5f52]/20 text-[#ff5f52]";
+      } else {
+        badge.textContent = "Permiso pendiente";
+        badge.className = "px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#ffb961]/20 text-[#ffb961]";
+      }
+    },
+    async togglePushMovil(activar) {
+      const msg = document.getElementById("ss-push-status-msg");
+      const setMsg = (txt, cls) => {
+        if (!msg) return;
+        msg.textContent = txt;
+        msg.className = `text-[11px] ${cls}`;
+        msg.classList.remove("hidden");
+      };
+
+      if (!("Notification" in window) || !("serviceWorker" in navigator) || !("PushManager" in window)) {
+        setMsg("Este navegador no soporta Web Push.", "text-[#ff5f52]");
+        return;
+      }
+
+      const { apiBase, sessionToken } = this._obtenerWorkerYSesion();
+      if (!apiBase || !sessionToken) {
+        setMsg("Iniciá sesión primero para vincular las notificaciones push de este dispositivo.", "text-[#ffb961]");
+        this._actualizarEstadoPushUI();
+        return;
+      }
+
+      if (!activar) {
+        try {
+          const reg = await navigator.serviceWorker.ready;
+          const sub = await reg.pushManager.getSubscription();
+          if (sub) await sub.unsubscribe();
+          await fetch(`${apiBase}/api/push/subscribe`, {
+            method: "DELETE",
+            headers: { Authorization: `Bearer ${sessionToken}` },
+          });
+          localStorage.removeItem("asistente_sabry:push_enabled_v1");
+          setMsg("Notificaciones push desactivadas en este dispositivo.", "text-[#a1a1aa]");
+        } catch (_e) {
+          setMsg("No se pudo desactivar la suscripción.", "text-[#ff5f52]");
+        }
+        this._actualizarEstadoPushUI();
+        return;
+      }
+
+      try {
+        const perm = await Notification.requestPermission();
+        if (perm !== "granted") {
+          setMsg("Permiso de notificaciones denegado en el navegador.", "text-[#ff5f52]");
+          this._actualizarEstadoPushUI();
+          return;
+        }
+
+        const keyResp = await fetch(`${apiBase}/api/push/vapid-public-key`, {
+          headers: { Authorization: `Bearer ${sessionToken}` },
+        });
+        const keyJson = await keyResp.json();
+        if (!keyResp.ok || !keyJson.publicKey) {
+          setMsg("No se pudo obtener la clave VAPID del Worker.", "text-[#ff5f52]");
+          this._actualizarEstadoPushUI();
+          return;
+        }
+
+        const reg = await navigator.serviceWorker.ready;
+        const subscription = await reg.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: this._urlBase64ToUint8Array(keyJson.publicKey),
+        });
+
+        const dev = global.AsistenteRT && typeof global.AsistenteRT.obtenerDispositivoLocal === "function"
+          ? global.AsistenteRT.obtenerDispositivoLocal()
+          : { deviceName: "Android PWA" };
+
+        const subResp = await fetch(`${apiBase}/api/push/subscribe`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${sessionToken}` },
+          body: JSON.stringify({ deviceName: dev.deviceName, subscription, prefs: leerPrefs() }),
+        });
+        if (!subResp.ok) {
+          setMsg("Error al registrar el dispositivo en el servidor.", "text-[#ff5f52]");
+        } else {
+          localStorage.setItem("asistente_sabry:push_enabled_v1", "1");
+          setMsg("✓ Push activado: vas a recibir alertas incluso con la app cerrada.", "text-[#83da85]");
+        }
+      } catch (e) {
+        setMsg(`Error al activar push: ${e && e.message ? e.message : "reintentá"}`, "text-[#ff5f52]");
+      }
+      this._actualizarEstadoPushUI();
+    },
+    async probarPushMovil() {
+      const msg = document.getElementById("ss-push-status-msg");
+      const setMsg = (txt, cls) => {
+        if (!msg) return;
+        msg.textContent = txt;
+        msg.className = `text-[11px] ${cls}`;
+        msg.classList.remove("hidden");
+      };
+      const { apiBase, sessionToken } = this._obtenerWorkerYSesion();
+      if (!apiBase || !sessionToken) {
+        setMsg("Iniciá sesión primero para probar la notificación.", "text-[#ffb961]");
+        return;
+      }
+      setMsg("Enviando notificación de prueba...", "text-[#38bdf8]");
+      try {
+        const resp = await fetch(`${apiBase}/api/push/test`, {
+          method: "POST",
+          headers: { Authorization: `Bearer ${sessionToken}` },
+        });
+        const json = await resp.json().catch(() => ({}));
+        if (resp.ok && json.ok) {
+          setMsg("✓ Notificación de prueba enviada a tu dispositivo.", "text-[#83da85]");
+        } else {
+          setMsg(json.error || "Activá el interruptor de Push primero.", "text-[#ffb961]");
+        }
+      } catch (_e) {
+        setMsg("Sin conexión para enviar la prueba.", "text-[#ff5f52]");
+      }
+    },
     abrirPreferencias() {
       _injectShell();
       this.cerrarTodo();
@@ -1164,7 +1338,25 @@
         ["blindajeNocturno", "Blindaje Nocturno (01:30–06:00 AM)", "Silencia avisos flotantes durante la madrugada"],
         ["proteccionLutea", "Protección Fase Lútea", "Prioriza máximo 3 focos si energía < 60%"],
       ];
-      document.getElementById("ss-prefs-list").innerHTML = items.map(([key, tit, desc]) => `
+      const cardPushHtml = `
+        <div class="p-3.5 rounded-xl bg-[#18181d] border border-[#83da85]/35 space-y-2.5">
+          <div class="flex items-start justify-between gap-3">
+            <div class="space-y-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <p class="text-[13px] font-extrabold text-white">Notificaciones Push en este dispositivo</p>
+                <span id="ss-push-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#ffb961]/20 text-[#ffb961]">Verificando...</span>
+              </div>
+              <p class="text-[11px] text-[#a1a1aa]">Recibí alertas en Android PWA incluso con la app cerrada · Respeta Blindaje 01:30–06:00 y Modo Foco.</p>
+            </div>
+            <input id="ss-toggle-push-movil" type="checkbox" onchange="window.SomaticShell.togglePushMovil(this.checked)" class="w-4 h-4 accent-[#83da85] mt-1 flex-shrink-0" />
+          </div>
+          <div class="flex items-center justify-between gap-2 pt-0.5">
+            <button type="button" onclick="window.SomaticShell.probarPushMovil()" class="px-3 py-1.5 rounded-lg bg-[#111115] hover:bg-white/[0.08] border border-white/[0.12] text-white text-[11px] font-bold">🔔 Probar notificación</button>
+          </div>
+          <p id="ss-push-status-msg" class="text-[11px] hidden"></p>
+        </div>`;
+
+      document.getElementById("ss-prefs-list").innerHTML = cardPushHtml + items.map(([key, tit, desc]) => `
         <label class="flex items-center justify-between gap-3 p-3 rounded-xl bg-[#18181d] border border-white/[0.06] cursor-pointer">
           <div>
             <p class="text-[13px] font-bold text-white">${tit}</p>
@@ -1172,6 +1364,7 @@
           </div>
           <input type="checkbox" ${prefs[key] ? "checked" : ""} onchange="window.SomaticShell._setPref('${key}', this.checked)" class="w-4 h-4 accent-[#83da85]" />
         </label>`).join("");
+      this._actualizarEstadoPushUI();
     },
     _setPref(key, val) {
       const p = leerPrefs();
@@ -1187,6 +1380,7 @@
         this.sincronizarPreferenciasBiologicas();
       }
       this._actualizarBadgeNotifs();
+      this._sincronizarPrefsWorker();
     },
     abrirAtajos() {
       _injectShell();
@@ -1280,6 +1474,21 @@
       syncOnline();
       window.addEventListener("online", syncOnline);
       window.addEventListener("offline", syncOnline);
+
+      try {
+        const params = new URLSearchParams(window.location.search);
+        if (params.get("abrir") === "notificaciones") {
+          SomaticShell.abrirNotificaciones();
+        }
+      } catch (_e) {}
+
+      if ("serviceWorker" in navigator && navigator.serviceWorker.addEventListener) {
+        navigator.serviceWorker.addEventListener("message", (event) => {
+          if (event.data && event.data.type === "OPEN_SOMATIC_NOTIFS") {
+            SomaticShell.abrirNotificaciones();
+          }
+        });
+      }
     });
 
     document.addEventListener("keydown", (e) => {

@@ -14,6 +14,14 @@ import {
 } from "./auth.js";
 import { ejecutarAccionNotion } from "./notion_write.js";
 import { sincronizarModulo } from "./notion_sync.js";
+import {
+  handleGetVapidPublicKey,
+  handlePushSubscribe,
+  handlePushUnsubscribe,
+  handlePushPrefs,
+  handlePushTest,
+  ejecutarCronNotificaciones,
+} from "./push.js";
 
 function corsHeaders(request, env) {
   const origin = request.headers.get("Origin") || "";
@@ -133,11 +141,36 @@ export async function handleRequest(request, env, fetchFn = fetch) {
     }
   }
 
+  // --- WEB PUSH MÓVIL (ANDROID PWA) ---
+  if (path === "/api/push/vapid-public-key" && request.method === "GET") {
+    const res = await handleGetVapidPublicKey(env);
+    return jsonResponse(res.data, res.status, request, env);
+  }
+  if (path === "/api/push/subscribe" && request.method === "POST") {
+    const res = await handlePushSubscribe(request, env, auth.session);
+    return jsonResponse(res.data, res.status, request, env);
+  }
+  if (path === "/api/push/subscribe" && request.method === "DELETE") {
+    const res = await handlePushUnsubscribe(env, auth.session);
+    return jsonResponse(res.data, res.status, request, env);
+  }
+  if (path === "/api/push/prefs" && request.method === "POST") {
+    const res = await handlePushPrefs(request, env, auth.session);
+    return jsonResponse(res.data, res.status, request, env);
+  }
+  if (path === "/api/push/test" && request.method === "POST") {
+    const res = await handlePushTest(env, auth.session, fetchFn);
+    return jsonResponse(res.data, res.status, request, env);
+  }
+
   return jsonResponse({ ok: false, error: "Ruta no encontrada." }, 404, request, env);
 }
 
 export default {
   async fetch(request, env) {
     return handleRequest(request, env);
+  },
+  async scheduled(_event, env, ctx) {
+    ctx.waitUntil(ejecutarCronNotificaciones(env));
   },
 };

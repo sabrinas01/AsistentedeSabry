@@ -2,7 +2,7 @@
 // "app shell" para que el dashboard siga siendo usable (con el último dato
 // sincronizado) si el celular pierde conexión. Ver Documentacion/SRS.md
 // SRS-FR-M3-311 para el detalle de la estrategia de caché.
-const CACHE_NAME = "asistentesabry-shell-v34";
+const CACHE_NAME = "asistentesabry-shell-v35";
 
 const APP_SHELL = [
     "./",
@@ -81,6 +81,47 @@ self.addEventListener("fetch", (event) => {
                 })
                 .catch(() => cached);
             return cached || fetchPromise;
+        })
+    );
+});
+
+// Web Push en segundo plano (Android PWA)
+self.addEventListener("push", (event) => {
+    let data = {};
+    try {
+        data = event.data ? event.data.json() : {};
+    } catch (_e) {
+        data = { title: "AsistenteSabry", body: event.data ? event.data.text() : "Nueva notificación somática." };
+    }
+    const title = data.title || "AsistenteSabry";
+    const options = {
+        body: data.body || "Tocá para abrir el Centro de Notificaciones Somáticas.",
+        icon: "./grafica/icons/icon-192.png",
+        badge: "./grafica/icons/icon-192.png",
+        tag: data.tag || "asistente-somatico",
+        renotify: true,
+        data: {
+            url: data.url || "./inicio.html?abrir=notificaciones",
+            cat: data.cat || "Biológicas",
+        },
+    };
+    event.waitUntil(self.registration.showNotification(title, options));
+});
+
+self.addEventListener("notificationclick", (event) => {
+    event.notification.close();
+    const targetUrl = (event.notification.data && event.notification.data.url) || "./inicio.html?abrir=notificaciones";
+    event.waitUntil(
+        clients.matchAll({ type: "window", includeUncontrolled: true }).then((windowClients) => {
+            for (const client of windowClients) {
+                if ("focus" in client) {
+                    client.postMessage({ type: "OPEN_SOMATIC_NOTIFS" });
+                    return client.focus();
+                }
+            }
+            if (clients.openWindow) {
+                return clients.openWindow(targetUrl);
+            }
         })
     );
 });

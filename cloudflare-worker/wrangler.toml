@@ -20,3 +20,6 @@ vars = { ENVIRONMENT = "production", ALLOWED_ORIGINS = "https://sabrinas01.githu
 [[env.production.kv_namespaces]]
 binding = "ASISTENTE_KV"
 id = "8bcddeac133944dfad956c9863b797bf"
+
+[triggers]
+crons = ["*/15 * * * *"]
