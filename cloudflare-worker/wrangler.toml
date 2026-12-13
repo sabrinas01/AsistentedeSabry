@@ -13,6 +13,9 @@ vars = { ENVIRONMENT = "develop", ALLOWED_ORIGINS = "https://sabrinas01.github.i
 binding = "ASISTENTE_KV"
 id = "19e11efc6acd485eb94beda1bc3dd8ca"
 
+[env.develop.triggers]
+crons = ["*/15 * * * *"]
+
 [env.production]
 name = "asistente-sabry-api-prod"
 vars = { ENVIRONMENT = "production", ALLOWED_ORIGINS = "https://sabrinas01.github.io" }
@@ -21,5 +24,5 @@ vars = { ENVIRONMENT = "production", ALLOWED_ORIGINS = "https://sabrinas01.githu
 binding = "ASISTENTE_KV"
 id = "8bcddeac133944dfad956c9863b797bf"
 
-[triggers]
+[env.production.triggers]
 crons = ["*/15 * * * *"]
