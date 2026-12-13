@@ -45,7 +45,7 @@ async function obtenerVapidKeys(env) {
   const kp = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]);
   const pubRaw = new Uint8Array(await crypto.subtle.exportKey("raw", kp.publicKey));
   const privJwk = await crypto.subtle.exportKey("jwk", kp.privateKey);
-  const keys = { publicKey: toB64Url(pubRaw), privateJwk };
+  const keys = { publicKey: toB64Url(pubRaw), privateJwk: privJwk };
   await env.ASISTENTE_KV.put("push:vapid_keys", JSON.stringify(keys));
   return keys;
 }

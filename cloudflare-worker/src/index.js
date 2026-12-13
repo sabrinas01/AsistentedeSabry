@@ -142,25 +142,29 @@ export async function handleRequest(request, env, fetchFn = fetch) {
   }
 
   // --- WEB PUSH MÓVIL (ANDROID PWA) ---
-  if (path === "/api/push/vapid-public-key" && request.method === "GET") {
-    const res = await handleGetVapidPublicKey(env);
-    return jsonResponse(res.data, res.status, request, env);
-  }
-  if (path === "/api/push/subscribe" && request.method === "POST") {
-    const res = await handlePushSubscribe(request, env, auth.session);
-    return jsonResponse(res.data, res.status, request, env);
-  }
-  if (path === "/api/push/subscribe" && request.method === "DELETE") {
-    const res = await handlePushUnsubscribe(env, auth.session);
-    return jsonResponse(res.data, res.status, request, env);
-  }
-  if (path === "/api/push/prefs" && request.method === "POST") {
-    const res = await handlePushPrefs(request, env, auth.session);
-    return jsonResponse(res.data, res.status, request, env);
-  }
-  if (path === "/api/push/test" && request.method === "POST") {
-    const res = await handlePushTest(env, auth.session, fetchFn);
-    return jsonResponse(res.data, res.status, request, env);
+  try {
+    if (path === "/api/push/vapid-public-key" && request.method === "GET") {
+      const res = await handleGetVapidPublicKey(env);
+      return jsonResponse(res.data, res.status, request, env);
+    }
+    if (path === "/api/push/subscribe" && request.method === "POST") {
+      const res = await handlePushSubscribe(request, env, auth.session);
+      return jsonResponse(res.data, res.status, request, env);
+    }
+    if (path === "/api/push/subscribe" && request.method === "DELETE") {
+      const res = await handlePushUnsubscribe(env, auth.session);
+      return jsonResponse(res.data, res.status, request, env);
+    }
+    if (path === "/api/push/prefs" && request.method === "POST") {
+      const res = await handlePushPrefs(request, env, auth.session);
+      return jsonResponse(res.data, res.status, request, env);
+    }
+    if (path === "/api/push/test" && request.method === "POST") {
+      const res = await handlePushTest(env, auth.session, fetchFn);
+      return jsonResponse(res.data, res.status, request, env);
+    }
+  } catch (err) {
+    return jsonResponse({ ok: false, error: err && err.message ? err.message : "Error interno en Web Push." }, 500, request, env);
   }
 
   return jsonResponse({ ok: false, error: "Ruta no encontrada." }, 404, request, env);
