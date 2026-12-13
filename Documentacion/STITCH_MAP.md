@@ -1,6 +1,8 @@
 # Mapa de Pantallas de Google Stitch — AsistenteSabry
 
-Índice de trazabilidad entre el proyecto **Asistente de Sabry** en [Google Stitch](https://stitch.google.com/projects/702878091760301103?node-id=dd3b3b628f034578879ee6669bd4f132) y su implementación en código, agrupado por **Flujo / Módulo** y **Versión**.
+Índice de trazabilidad entre el proyecto **Asistente de Sabry** en [Google Stitch](https://stitch.google.com/projects/702878091760301103?node-id=dd3b3b628f034578879ee6669bd4f132) / [Historial en Stitch](https://stitch.google.com/projects/2302429663914421667?node-id=node_8304154104289196336) y su implementación en código, agrupado por **Flujo / Módulo** y **Versión**.
+
+> **Historial de Modificaciones y Regla de Trazabilidad:** Ver [HISTORIAL_MODIFICACIONES_STITCH.md](./HISTORIAL_MODIFICACIONES_STITCH.md).
 
 ---
 
