@@ -15,8 +15,12 @@
   };
 
   function detectarEntorno() {
-    if (typeof window !== "undefined" && window.location && typeof window.location.pathname === "string") {
-      return window.location.pathname.includes("/dev/") ? "develop" : "production";
+    if (typeof window !== "undefined" && window.location) {
+      const host = window.location.hostname || "";
+      const path = typeof window.location.pathname === "string" ? window.location.pathname : "";
+      if (host === "localhost" || host === "127.0.0.1" || path.includes("/dev/")) {
+        return "develop";
+      }
     }
     return "production";
   }

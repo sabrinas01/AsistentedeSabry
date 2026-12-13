@@ -1257,12 +1257,19 @@
           return;
         }
 
-        const keyResp = await fetch(`${apiBase}/api/push/vapid-public-key`, {
-          headers: { Authorization: `Bearer ${sessionToken}` },
-        });
-        const keyJson = await keyResp.json();
+        let keyResp;
+        try {
+          keyResp = await fetch(`${apiBase}/api/push/vapid-public-key`, {
+            headers: { Authorization: `Bearer ${sessionToken}` },
+          });
+        } catch (netErr) {
+          setMsg(`No se pudo conectar con ${apiBase} (${netErr && netErr.message ? netErr.message : "Failed to fetch"}). Recargá la página e intentá de nuevo.`, "text-[#ff5f52]");
+          this._actualizarEstadoPushUI();
+          return;
+        }
+        const keyJson = await keyResp.json().catch(() => ({}));
         if (!keyResp.ok || !keyJson.publicKey) {
-          setMsg("No se pudo obtener la clave VAPID del Worker.", "text-[#ff5f52]");
+          setMsg(keyJson.error || `Error VAPID HTTP ${keyResp.status}.`, "text-[#ff5f52]");
           this._actualizarEstadoPushUI();
           return;
         }
