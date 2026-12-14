@@ -109,6 +109,9 @@
         if (typeof root._cargarBloquesLocalTB === "function") root._cargarBloquesLocalTB();
         if (typeof root.renderizarTimeBlocking === "function") root.renderizarTimeBlocking();
       }
+      if (modulo === "accesos-directos" && typeof root.renderizarAccesosDirectos === "function") {
+        root.renderizarAccesosDirectos();
+      }
     } catch (_e) {}
   }
 

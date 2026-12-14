@@ -754,6 +754,36 @@ export async function ejecutarAccionNotion(env, accion, datos = {}, fetchFn = fe
       }
       return { ok: true, id: targetId, accion };
     }
+    case "crear_acceso_directo": {
+      const dbId = env.NOTION_DB_ACCESOS_DIRECTOS || "436a38bb7a6e810580ddd1b23717ded6";
+      const titulo = String(datos.titulo || "").trim();
+      const descripcion = String(datos.descripcion || "").trim();
+      const url = String(datos.url || "").trim();
+      if (!titulo || !url) {
+        throw new Error("Faltan campos obligatorios (titulo / url).");
+      }
+      if (!/^https?:\/\//i.test(url)) {
+        throw new Error("La URL debe comenzar con http:// o https://.");
+      }
+      const props = {
+        "Título": { title: [{ text: { content: titulo } }] },
+        "Descripción": { rich_text: descripcion ? [{ text: { content: descripcion } }] : [] },
+        "URL": { url },
+      };
+      const res = await notionFetch(
+        env,
+        "/pages",
+        "POST",
+        { parent: { database_id: dbId }, properties: props },
+        fetchFn
+      );
+      return {
+        ok: true,
+        id: res.id,
+        accion,
+        acceso: { id: res.id, titulo, descripcion, url },
+      };
+    }
     default:
       throw new Error(`Acción desconocida: '${accion}'.`);
   }

@@ -108,12 +108,13 @@ DB_FORMACIONES = os.getenv("NOTION_DB_FORMACIONES")
 DB_SALUD_ENERGIA = os.getenv("NOTION_DB_SALUD_ENERGIA")
 DB_FOCO_DIARIO = os.getenv("NOTION_DB_FOCO_DIARIO")
 DB_TIME_BLOCKS = os.getenv("NOTION_DB_TIME_BLOCKS")
+DB_ACCESOS_DIRECTOS = os.getenv("NOTION_DB_ACCESOS_DIRECTOS") or "436a38bb7a6e810580ddd1b23717ded6"
 
 
 def validar_credenciales():
     try:
         # Uso de helper interno para resolución robusta de variables de entorno
-        global NOTION_API_KEY, DB_RECORDATORIOS_DIARIOS, DB_RECORDATORIOS_VARIOS, DB_AGENDA_EVENTOS, DB_INGRESOS, DB_EGRESOS, DB_CUOTAS_TARJETA, DB_SESIONES, DB_CICLO, DB_SALUD_PENDIENTES, DB_LIBROS, DB_SERIES, DB_PELICULAS, DB_GESTION_EMOCIONAL, DB_EMOCIONES, DB_RELACIONES, DB_FRASES, DB_DESARROLLO_PERSONAL, DB_HABITOS, DB_FORMACIONES, DB_SALUD_ENERGIA, DB_FOCO_DIARIO, DB_TIME_BLOCKS
+        global NOTION_API_KEY, DB_RECORDATORIOS_DIARIOS, DB_RECORDATORIOS_VARIOS, DB_AGENDA_EVENTOS, DB_INGRESOS, DB_EGRESOS, DB_CUOTAS_TARJETA, DB_SESIONES, DB_CICLO, DB_SALUD_PENDIENTES, DB_LIBROS, DB_SERIES, DB_PELICULAS, DB_GESTION_EMOCIONAL, DB_EMOCIONES, DB_RELACIONES, DB_FRASES, DB_DESARROLLO_PERSONAL, DB_HABITOS, DB_FORMACIONES, DB_SALUD_ENERGIA, DB_FOCO_DIARIO, DB_TIME_BLOCKS, DB_ACCESOS_DIRECTOS
         NOTION_API_KEY = get_env_var(["NOTION_API_KEY", "NOTION_TOKEN"], required=True, min_length=20)
         DB_RECORDATORIOS_DIARIOS = get_env_var(["NOTION_DB_RECORDATORIOS_DIARIOS", "NOTION_DATABASE_ID", "NOTION_DB_ID"], required=True, min_length=32)
         # Opcionales: su ausencia (o cualquier fallo al consultarlas) no debe abortar
@@ -140,6 +141,7 @@ def validar_credenciales():
         DB_SALUD_ENERGIA = get_env_var(["NOTION_DB_SALUD_ENERGIA"], required=False)
         DB_FOCO_DIARIO = get_env_var(["NOTION_DB_FOCO_DIARIO"], required=False)
         DB_TIME_BLOCKS = get_env_var(["NOTION_DB_TIME_BLOCKS"], required=False)
+        DB_ACCESOS_DIRECTOS = get_env_var(["NOTION_DB_ACCESOS_DIRECTOS"], required=False) or "436a38bb7a6e810580ddd1b23717ded6"
     except (EnvironmentError, ValueError) as e:
         print(f"❌ [ERROR CRÍTICO]: {e}")
         sys.exit(1)
@@ -2175,6 +2177,26 @@ def actualizar_frase_relacion(datos):
     print(f"✅ [ACTUALIZAR FRASE]: '{frase[:30]}' ({page_id}) actualizada.")
 
 
+def crear_acceso_directo(datos):
+    db_id = DB_ACCESOS_DIRECTOS or "436a38bb7a6e810580ddd1b23717ded6"
+    titulo = (datos.get("titulo") or "").strip()
+    descripcion = (datos.get("descripcion") or "").strip()
+    url = (datos.get("url") or "").strip()
+    if not titulo or not url:
+        print("❌ [CREAR ACCESO DIRECTO]: faltan titulo o url.")
+        sys.exit(1)
+    if not (url.startswith("http://") or url.startswith("https://")):
+        print("❌ [CREAR ACCESO DIRECTO]: url inválida.")
+        sys.exit(1)
+    props = {
+        "Título": {"title": [{"text": {"content": titulo}}]},
+        "Descripción": {"rich_text": [{"text": {"content": descripcion}}] if descripcion else []},
+        "URL": {"url": url},
+    }
+    res = _ejecutar_request_notion("POST", "https://api.notion.com/v1/pages", {"parent": {"database_id": db_id}, "properties": props}, "CREAR ACCESO DIRECTO")
+    print(f"✅ [CREAR ACCESO DIRECTO]: '{titulo[:30]}' creado ({res.get('id', '?')}).")
+
+
 def ejecutar_accion_notion(payload):
     """Despacha acciones de escritura recibidas vía `ACCION_NOTION_PAYLOAD`."""
     accion = (payload or {}).get("accion")
@@ -2257,6 +2279,8 @@ def ejecutar_accion_notion(payload):
         actualizar_time_block(datos)
     elif accion == "completar_microtarea_2min":
         completar_microtarea_2min(datos)
+    elif accion == "crear_acceso_directo":
+        crear_acceso_directo(datos)
     elif accion == "archivar_pagina":
         archivar_pagina_notion(datos)
     else:

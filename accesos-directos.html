@@ -146,49 +146,163 @@
         </header>
 
         <div class="flex-1 max-w-5xl w-full mx-auto px-6 sm:px-8 py-8 sm:py-10 space-y-8">
-            <div class="flex flex-col gap-3">
-                <h1 class="font-display-lg text-3xl sm:text-4xl font-extrabold tracking-tight text-white">Accesos directos</h1>
-                <p class="text-sm text-[#a1a1aa] max-w-2xl leading-relaxed">
-                    Atajos esenciales y herramientas externas de confianza reunidos en un solo lugar para abrir sin fricción.
-                </p>
+            <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-5">
+                <div class="flex flex-col gap-2.5">
+                    <h1 class="font-display-lg text-3xl sm:text-4xl font-extrabold tracking-tight text-white">Accesos directos</h1>
+                    <p class="text-sm text-[#a1a1aa] max-w-2xl leading-relaxed">
+                        Atajos a tus acciones frecuentes, pausas somáticas y módulos principales sin pasar por menús intermedios.
+                    </p>
+                </div>
+                <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0">
+                    <div class="relative">
+                        <span class="material-symbols-outlined text-[18px] text-[#8e8e93] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none">search</span>
+                        <input
+                            id="shortcutSearch"
+                            type="text"
+                            placeholder="Filtrar acceso..."
+                            aria-label="Filtrar acceso"
+                            class="w-full sm:w-60 bg-[#111115] border border-white/[0.08] focus:border-[#ff5f52]/50 rounded-xl pl-10 pr-4 py-2.5 text-sm text-white placeholder-[#8e8e93] outline-none transition-colors"
+                        />
+                    </div>
+                    <button
+                        id="btn-nuevo-acceso"
+                        type="button"
+                        onclick="abrirModalNuevoAcceso()"
+                        class="inline-flex items-center justify-center gap-2 bg-[#ff5f52] hover:bg-[#ff4838] text-white text-sm font-semibold px-4 py-2.5 rounded-xl shadow-lg shadow-[#ff5f52]/20 transition-all active:scale-95 cursor-pointer"
+                    >
+                        <span class="material-symbols-outlined text-[18px]">add</span>
+                        <span>Nuevo acceso</span>
+                    </button>
+                </div>
             </div>
 
             <!-- SECCIÓN CONTRASEÑAS -->
-            <section class="flex flex-col gap-3.5">
-                <div class="flex items-center justify-between">
-                    <div class="flex items-center gap-2.5">
-                        <span class="material-symbols-outlined text-[20px] text-[#ff5f52]">vpn_key</span>
-                        <h2 class="font-headline-md text-lg font-bold text-white">Contraseñas</h2>
-                    </div>
+            <section id="seccion-contrasenas" data-section="contrasenas" class="flex flex-col gap-3.5">
+                <div class="flex items-center gap-2.5">
+                    <span class="material-symbols-outlined text-[20px] text-[#ff5f52]">vpn_key</span>
+                    <h2 class="font-headline-md text-lg font-bold text-white">Contraseñas</h2>
                 </div>
 
-                <a href="https://contras.ai.studio/" target="_blank" rel="noopener noreferrer"
-                   class="group bg-[#111115] hover:bg-[#18181f] border border-white/[0.08] hover:border-[#ff5f52]/30 rounded-2xl p-5 flex items-center justify-between gap-4 transition-all shadow-md">
-                    <div class="flex items-center gap-4 min-w-0">
-                        <div class="w-12 h-12 rounded-xl bg-[#ff5f52]/10 border border-[#ff5f52]/20 flex items-center justify-center text-[#ff5f52] shrink-0">
-                            <span class="material-symbols-outlined text-[22px]">shield_lock</span>
-                        </div>
-                        <div class="flex flex-col gap-1 min-w-0">
-                            <div class="flex flex-wrap items-center gap-2">
-                                <span class="text-[10px] font-bold uppercase tracking-wider text-[#ffb961]">SEGURIDAD PERSONAL</span>
-                                <span class="inline-flex items-center gap-1 text-[11px] font-medium text-[#83da85]">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-[#83da85]"></span>
-                                    Cifrado Local
-                                </span>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <a
+                        href="https://contras.ai.studio/"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        data-shortcut-card="true"
+                        data-title="ClaveFuerte — Bóveda Personal de Contraseñas"
+                        data-desc="Acceso cifrado a tus credenciales, claves maestras y notas seguras."
+                        data-category="Contraseñas"
+                        data-url="https://contras.ai.studio/"
+                        class="group bg-[#111115] hover:bg-[#18181f] border border-white/[0.08] hover:border-[#ff5f52]/30 rounded-2xl p-5 flex flex-col justify-between gap-4 transition-all shadow-md"
+                    >
+                        <div class="flex items-start gap-4 min-w-0">
+                            <div class="w-11 h-11 rounded-xl bg-[#ff5f52]/10 border border-[#ff5f52]/20 flex items-center justify-center text-[#ff5f52] shrink-0">
+                                <span class="material-symbols-outlined text-[22px]">enhanced_encryption</span>
                             </div>
-                            <p class="font-headline-md text-base font-bold text-white truncate">
-                                ClaveFuerte — Bóveda Personal de Contraseñas
-                            </p>
-                            <p class="text-xs text-[#a1a1aa]">
-                                Acceso directo a tus credenciales y claves resguardadas fuera del menú lateral.
-                            </p>
+                            <div class="flex flex-col gap-1 min-w-0">
+                                <h3 class="font-headline-md text-base font-bold text-white leading-snug">
+                                    ClaveFuerte — Bóveda Personal de Contraseñas
+                                </h3>
+                                <p class="text-xs text-[#a1a1aa] leading-relaxed">
+                                    Acceso cifrado a tus credenciales, claves maestras y notas seguras.
+                                </p>
+                            </div>
                         </div>
-                    </div>
-                    <div class="w-9 h-9 rounded-lg bg-white/[0.04] group-hover:bg-white/[0.08] border border-white/10 flex items-center justify-center text-[#a1a1aa] group-hover:text-white transition-colors shrink-0">
-                        <span class="material-symbols-outlined text-[18px]">open_in_new</span>
-                    </div>
-                </a>
+                        <div class="flex items-center justify-end gap-1.5 text-xs font-semibold text-[#ff5f52] group-hover:translate-x-0.5 transition-transform pt-2 border-t border-white/[0.06]">
+                            <span>Abrir bóveda</span>
+                            <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+                        </div>
+                    </a>
+                </div>
             </section>
+
+            <!-- SECCIÓN MIS ACCESOS (NOTION) -->
+            <section id="seccion-accesos-personalizados" data-section="personalizados" class="hidden flex-col gap-3.5">
+                <div class="flex items-center gap-2.5">
+                    <span class="material-symbols-outlined text-[20px] text-[#ff5f52]">bolt</span>
+                    <h2 class="font-headline-md text-lg font-bold text-white">Mis accesos</h2>
+                </div>
+                <div id="grid-accesos-personalizados" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+            </section>
+
+            <!-- ESTADO VACÍO DE BÚSQUEDA -->
+            <div id="accesos-empty-state" class="hidden bg-[#111115] border border-white/[0.08] rounded-2xl p-8 text-center flex-col items-center gap-3">
+                <div class="w-11 h-11 rounded-xl bg-white/[0.04] border border-white/[0.08] flex items-center justify-center text-[#8e8e93]">
+                    <span class="material-symbols-outlined text-[22px]">search_off</span>
+                </div>
+                <p class="text-sm font-semibold text-white">No encontramos accesos que coincidan con tu búsqueda</p>
+                <p class="text-xs text-[#8e8e93]">Probá con otro término o limpiá el filtro para ver todos tus accesos.</p>
+            </div>
+        </div>
+
+        <!-- MODAL NUEVO ACCESO -->
+        <div id="modal-new-shortcut" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="modal-new-shortcut-title">
+            <div class="w-full max-w-md bg-[#161618] border border-white/[0.1] rounded-2xl shadow-2xl overflow-hidden">
+                <div class="flex items-center justify-between px-6 py-4 border-b border-white/[0.08]">
+                    <div class="flex items-center gap-2.5">
+                        <span class="material-symbols-outlined text-[20px] text-[#ff5f52]">add_link</span>
+                        <h2 id="modal-new-shortcut-title" class="font-headline-md text-base font-bold text-white">Nuevo acceso</h2>
+                    </div>
+                    <button type="button" onclick="cerrarModalNuevoAcceso()" class="p-1.5 rounded-lg text-[#8e8e93] hover:text-white hover:bg-white/[0.06] transition-colors" aria-label="Cerrar modal">
+                        <span class="material-symbols-outlined text-[20px]">close</span>
+                    </button>
+                </div>
+
+                <form id="form-new-shortcut" onsubmit="guardarNuevoAcceso(event)" class="p-6 space-y-4">
+                    <div>
+                        <label for="input-acceso-titulo" class="block text-xs font-semibold text-[#e5e2e1] mb-1.5">Título <span class="text-[#ff5f52]">*</span></label>
+                        <input
+                            id="input-acceso-titulo"
+                            type="text"
+                            maxlength="120"
+                            required
+                            placeholder="Ej: ClaveFuerte — Bóveda Personal"
+                            class="w-full bg-[#111115] border border-white/[0.08] focus:border-[#ff5f52]/60 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-[#8e8e93] outline-none transition-colors"
+                        />
+                    </div>
+
+                    <div>
+                        <label for="input-acceso-descripcion" class="block text-xs font-semibold text-[#e5e2e1] mb-1.5">Descripción</label>
+                        <textarea
+                            id="input-acceso-descripcion"
+                            rows="3"
+                            maxlength="300"
+                            placeholder="Breve descripción de lo que abre este acceso directo..."
+                            class="w-full bg-[#111115] border border-white/[0.08] focus:border-[#ff5f52]/60 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-[#8e8e93] outline-none transition-colors resize-none"
+                        ></textarea>
+                    </div>
+
+                    <div>
+                        <label for="input-acceso-url" class="block text-xs font-semibold text-[#e5e2e1] mb-1.5">URL <span class="text-[#ff5f52]">*</span></label>
+                        <input
+                            id="input-acceso-url"
+                            type="url"
+                            required
+                            placeholder="https://ejemplo.com/acceso"
+                            class="w-full bg-[#111115] border border-white/[0.08] focus:border-[#ff5f52]/60 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-[#8e8e93] outline-none transition-colors"
+                        />
+                    </div>
+
+                    <div id="acceso-form-error" class="hidden rounded-xl bg-[#ff5f52]/10 border border-[#ff5f52]/30 px-3.5 py-2.5 text-xs text-[#ffb4aa]"></div>
+
+                    <div class="flex items-center justify-end gap-2.5 pt-2">
+                        <button
+                            type="button"
+                            onclick="cerrarModalNuevoAcceso()"
+                            class="px-4 py-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.08] text-xs font-semibold text-[#e5e2e1] transition-colors cursor-pointer"
+                        >
+                            Cancelar
+                        </button>
+                        <button
+                            id="btn-guardar-acceso"
+                            type="submit"
+                            class="px-4 py-2 rounded-xl bg-[#ff5f52] hover:bg-[#ff4838] text-xs font-semibold text-white shadow-lg shadow-[#ff5f52]/20 transition-all active:scale-95 cursor-pointer disabled:opacity-60"
+                        >
+                            Guardar acceso
+                        </button>
+                    </div>
+                </form>
+            </div>
         </div>
 
         <footer class="w-full pt-8 pb-24 lg:pb-8 mt-8 border-t border-[#232326] bg-[#0e0e0e]">
@@ -207,7 +321,10 @@
     <script src="./src/utils/auth_shell.js"></script>
     <script src="./src/utils/realtime_bridge.js"></script>
     <script src="./src/utils/somatic_shell.js"></script>
+    <script src="./src/utils/accesos_directos_logic.js"></script>
     <script>
+        var accesosDirectosData = [];
+
         function toggleMenu() {
             const sidebar = document.getElementById("sidebar");
             const overlay = document.getElementById("overlay");
@@ -215,6 +332,217 @@
             sidebar.classList.toggle("-translate-x-full", isOpen);
             overlay.classList.toggle("hidden", isOpen);
         }
+
+        function _crearTarjetaAccesoDOM(item) {
+            const urlSegura = window.AccesosDirectosLogic
+                ? window.AccesosDirectosLogic.normalizarUrlAcceso(item.url)
+                : item.url;
+
+            const card = document.createElement("a");
+            card.href = urlSegura || "#";
+            card.target = "_blank";
+            card.rel = "noopener noreferrer";
+            card.setAttribute("data-shortcut-card", "true");
+            card.setAttribute("data-title", item.titulo || "");
+            card.setAttribute("data-desc", item.descripcion || "");
+            card.setAttribute("data-category", "Mis accesos");
+            card.setAttribute("data-url", urlSegura || "");
+            card.className = "group bg-[#111115] hover:bg-[#18181f] border border-white/[0.08] hover:border-[#ff5f52]/30 rounded-2xl p-5 flex flex-col justify-between gap-4 transition-all shadow-md";
+
+            const top = document.createElement("div");
+            top.className = "flex items-start gap-4 min-w-0";
+
+            const iconBox = document.createElement("div");
+            iconBox.className = "w-11 h-11 rounded-xl bg-[#ff5f52]/10 border border-[#ff5f52]/20 flex items-center justify-center text-[#ff5f52] shrink-0";
+            const icon = document.createElement("span");
+            icon.className = "material-symbols-outlined text-[22px]";
+            icon.textContent = "link";
+            iconBox.appendChild(icon);
+
+            const body = document.createElement("div");
+            body.className = "flex flex-col gap-1 min-w-0";
+
+            const title = document.createElement("h3");
+            title.className = "font-headline-md text-base font-bold text-white leading-snug";
+            title.textContent = item.titulo || "Acceso directo";
+            body.appendChild(title);
+
+            if (item.descripcion) {
+                const desc = document.createElement("p");
+                desc.className = "text-xs text-[#a1a1aa] leading-relaxed";
+                desc.textContent = item.descripcion;
+                body.appendChild(desc);
+            }
+
+            top.appendChild(iconBox);
+            top.appendChild(body);
+
+            const footer = document.createElement("div");
+            footer.className = "flex items-center justify-end gap-1.5 text-xs font-semibold text-[#ff5f52] group-hover:translate-x-0.5 transition-transform pt-2 border-t border-white/[0.06]";
+            const cta = document.createElement("span");
+            cta.textContent = "Abrir acceso";
+            const arrow = document.createElement("span");
+            arrow.className = "material-symbols-outlined text-[16px]";
+            arrow.textContent = "arrow_forward";
+            footer.appendChild(cta);
+            footer.appendChild(arrow);
+
+            card.appendChild(top);
+            card.appendChild(footer);
+            return card;
+        }
+
+        function renderizarAccesosDirectos() {
+            const grid = document.getElementById("grid-accesos-personalizados");
+            const secCustom = document.getElementById("seccion-accesos-personalizados");
+            if (!grid || !secCustom) return;
+
+            grid.innerHTML = "";
+            const lista = Array.isArray(accesosDirectosData) ? accesosDirectosData : [];
+            lista.forEach((item) => {
+                if (item && item.titulo && item.url) {
+                    grid.appendChild(_crearTarjetaAccesoDOM(item));
+                }
+            });
+            aplicarFiltroAccesos();
+        }
+
+        function aplicarFiltroAccesos() {
+            const input = document.getElementById("shortcutSearch");
+            const query = input ? input.value : "";
+            const sections = document.querySelectorAll("section[data-section]");
+            let totalVisibles = 0;
+
+            sections.forEach((sec) => {
+                const cards = Array.from(sec.querySelectorAll("[data-shortcut-card='true']"));
+                let visiblesEnSec = 0;
+                cards.forEach((card) => {
+                    const item = {
+                        titulo: card.getAttribute("data-title") || "",
+                        descripcion: card.getAttribute("data-desc") || "",
+                        categoria: card.getAttribute("data-category") || "",
+                        url: card.getAttribute("data-url") || "",
+                    };
+                    const match = window.AccesosDirectosLogic
+                        ? window.AccesosDirectosLogic.filtrarAccesosDirectos([item], query).length > 0
+                        : true;
+                    card.classList.toggle("hidden", !match);
+                    if (match) visiblesEnSec++;
+                });
+                const mostrarSeccion = visiblesEnSec > 0;
+                sec.classList.toggle("hidden", !mostrarSeccion);
+                sec.classList.toggle("flex", mostrarSeccion);
+                totalVisibles += visiblesEnSec;
+            });
+
+            const emptyEl = document.getElementById("accesos-empty-state");
+            if (emptyEl) {
+                const hayBusquedaSinResultados = String(query || "").trim().length > 0 && totalVisibles === 0;
+                emptyEl.classList.toggle("hidden", !hayBusquedaSinResultados);
+                emptyEl.classList.toggle("flex", hayBusquedaSinResultados);
+            }
+        }
+
+        function abrirModalNuevoAcceso() {
+            const modal = document.getElementById("modal-new-shortcut");
+            const form = document.getElementById("form-new-shortcut");
+            const errEl = document.getElementById("acceso-form-error");
+            if (form) form.reset();
+            if (errEl) {
+                errEl.textContent = "";
+                errEl.classList.add("hidden");
+            }
+            if (modal) {
+                modal.classList.remove("hidden");
+                modal.classList.add("flex");
+                const tituloInput = document.getElementById("input-acceso-titulo");
+                if (tituloInput) setTimeout(() => tituloInput.focus(), 50);
+            }
+        }
+
+        function cerrarModalNuevoAcceso() {
+            const modal = document.getElementById("modal-new-shortcut");
+            if (modal) {
+                modal.classList.add("hidden");
+                modal.classList.remove("flex");
+            }
+        }
+
+        async function guardarNuevoAcceso(event) {
+            if (event) event.preventDefault();
+            const tituloEl = document.getElementById("input-acceso-titulo");
+            const descEl = document.getElementById("input-acceso-descripcion");
+            const urlEl = document.getElementById("input-acceso-url");
+            const errEl = document.getElementById("acceso-form-error");
+            const btnEl = document.getElementById("btn-guardar-acceso");
+
+            const validacion = window.AccesosDirectosLogic.validarAccesoDirecto({
+                titulo: tituloEl ? tituloEl.value : "",
+                descripcion: descEl ? descEl.value : "",
+                url: urlEl ? urlEl.value : "",
+            });
+
+            if (!validacion.ok) {
+                const primerError = Object.values(validacion.errors)[0] || "Revisá los campos del formulario.";
+                if (errEl) {
+                    errEl.textContent = primerError;
+                    errEl.classList.remove("hidden");
+                }
+                return;
+            }
+
+            if (errEl) {
+                errEl.textContent = "";
+                errEl.classList.add("hidden");
+            }
+            if (btnEl) {
+                btnEl.disabled = true;
+                btnEl.textContent = "Guardando...";
+            }
+
+            try {
+                if (window.AsistenteAuth && typeof window.AsistenteAuth.escribirEnNotion === "function") {
+                    const res = await window.AsistenteAuth.escribirEnNotion("crear_acceso_directo", validacion.data);
+                    if (res && res.ok === false && !res.queued) {
+                        throw new Error(res.error || "No se pudo guardar en Notion.");
+                    }
+                    const nuevoItem = (res && res.acceso) || { id: "local-" + Date.now(), ...validacion.data };
+                    accesosDirectosData.unshift(nuevoItem);
+                    renderizarAccesosDirectos();
+                    cerrarModalNuevoAcceso();
+                } else {
+                    throw new Error("El servicio de escritura en Notion no está disponible.");
+                }
+            } catch (err) {
+                if (errEl) {
+                    errEl.textContent = err && err.message ? err.message : "Error al guardar el acceso directo.";
+                    errEl.classList.remove("hidden");
+                }
+            } finally {
+                if (btnEl) {
+                    btnEl.disabled = false;
+                    btnEl.textContent = "Guardar acceso";
+                }
+            }
+        }
+
+        document.addEventListener("DOMContentLoaded", function () {
+            const searchInput = document.getElementById("shortcutSearch");
+            if (searchInput) {
+                searchInput.addEventListener("input", aplicarFiltroAccesos);
+            }
+            const modal = document.getElementById("modal-new-shortcut");
+            if (modal) {
+                modal.addEventListener("click", function (ev) {
+                    if (ev.target === modal) cerrarModalNuevoAcceso();
+                });
+            }
+            document.addEventListener("keydown", function (ev) {
+                if (ev.key === "Escape") cerrarModalNuevoAcceso();
+            });
+            renderizarAccesosDirectos();
+        });
+
         if ("serviceWorker" in navigator) {
             window.addEventListener("load", () => {
                 navigator.serviceWorker.register("./sw.js").catch(() => {});

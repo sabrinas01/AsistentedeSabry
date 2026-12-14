@@ -719,10 +719,37 @@ async function syncPlanificador(env, fetchFn) {
   };
 }
 
+const DEFAULT_DB_ACCESOS_DIRECTOS = "436a38bb7a6e810580ddd1b23717ded6";
+
+async function syncAccesosDirectos(env, fetchFn) {
+  const dbId = env.NOTION_DB_ACCESOS_DIRECTOS || DEFAULT_DB_ACCESOS_DIRECTOS;
+  const rows = await queryAllPages(
+    env,
+    dbId,
+    { sorts: [{ timestamp: "created_time", direction: "descending" }], pageSize: 100, paginar: false },
+    fetchFn
+  );
+  const accesosDirectosData = rows
+    .map((p) => {
+      const pr = p.properties || {};
+      return {
+        id: p.id,
+        titulo: titleText(pr["Título"], "Acceso directo"),
+        descripcion: richText(pr["Descripción"]),
+        url: pr["URL"]?.url || "",
+      };
+    })
+    .filter((item) => item.titulo && item.url);
+  return { accesosDirectosData };
+}
+
 export async function sincronizarModulo(env, modulo, fetchFn = fetch) {
   const syncedAt = new Date().toISOString();
   let data = {};
   switch (modulo) {
+    case "accesos-directos":
+      data = await syncAccesosDirectos(env, fetchFn);
+      break;
     case "finanzas":
       data = await syncFinanzas(env, fetchFn);
       break;
