@@ -4,7 +4,7 @@
 
 ---
 
-## 🎯 Resumen Ejecutivo (CTOs, Tech Leaders & Recruiters IT)
+## 🎯 Resumen del proyecto
 
 **AsistenteSabry** es un caso de estudio integral de **Análisis Funcional, Arquitectura de Software y Product Engineering** llevado a producción. El proyecto resuelve la fragmentación operativa de gestionar múltiples bases de datos en Notion mediante una **Progressive Web App (PWA)** unificada de 13 módulos, capaz de operar tanto en **tiempo real** (con soporte offline y sincronización diferida) como mediante **respaldo estático automatizado**.
 
