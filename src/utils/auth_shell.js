@@ -65,7 +65,6 @@
               <p class="text-[12px] text-[#ffb961]">Falta configurar el Client ID de Google o la URL del Worker.</p>
               <button type="button" onclick="window.AsistenteAuth.toggleConfigRapida()" class="px-4 py-2 rounded-xl bg-[#1c1c1f] hover:bg-[#232326] border border-white/[0.1] text-white text-xs font-bold">Configurar conexión</button>
             </div>
-            <button type="button" onclick="window.AsistenteAuth.toggleConfigRapida()" class="w-full text-center text-[11px] text-[#8e8e93] hover:text-white underline">Configurar URL de Worker / Google Client ID</button>
           </div>
 
           <!-- PASO 2: CREAR / RESTABLECER PIN -->
@@ -392,9 +391,8 @@
     toggleConfigRapida() {
       const box = document.getElementById("ss-auth-config-box");
       if (!box) return;
-      const cfg = _cfg();
-      document.getElementById("ss-cfg-api").value = cfg.apiBase;
-      document.getElementById("ss-cfg-client").value = cfg.googleClientId;
+      document.getElementById("ss-cfg-api").value = "";
+      document.getElementById("ss-cfg-client").value = "";
       box.classList.toggle("hidden");
     },
 
