@@ -69,10 +69,10 @@
     <!-- =================================================== -->
     <script>
         // Declaración estricta compatible con las expresiones regulares de extract_and_audit.py
-        const timestampLocalStr = "18/08/2026 20:20:23";
-        const appVersionStr = "dev";// extract_and_audit.py inyecta acá el tag real (git describe --tags)
-        const timestampNextStr = "18/08/2026 21:20:23";
-        const timestampServerStr = "18/08/2026 23:20:23";
+        const timestampLocalStr = "19/12/2026 12:25:07";
+        const appVersionStr = "v4.104";// extract_and_audit.py inyecta acá el tag real (git describe --tags)
+        const timestampNextStr = "19/12/2026 13:25:07";
+        const timestampServerStr = "19/12/2026 15:25:07";
 
         // Recordatorios varios (BD "Mis Recordatorios varios V0"), clasificados por
         // la propiedad Fecha (v4.26; hasta v4.25 se clasificaba por created_time)
@@ -81,11 +81,11 @@
         // una LISTA de ítems completos (Nombre/Estado/Prioridad/Área/Periodo/Fecha)
         // — a diferencia de index.html, acá no se agrega por estado. La UI muestra
         // solo el Nombre de cada ítem (v4.29).
-        const recordatoriosVariosAyer = [];
-        const recordatoriosVariosHoy = [];
+        const recordatoriosVariosAyer = [{"id": "43aa38bb-7a6e-816a-89f9-d6ff4b23e55c", "nombre": "Lavar o repasar baño", "estado": "Sin empezar", "prioridad": "BAJA", "area": "Higiene", "periodo": "SEMANAL", "fecha": "2026-12-18"}, {"id": "43aa38bb-7a6e-8120-9f32-d18eea032ffe", "nombre": "Lavar portacepillos", "estado": "Sin empezar", "prioridad": "BAJA", "area": "Higiene", "periodo": "QUINCENAL", "fecha": "2026-12-18"}, {"id": "43aa38bb-7a6e-81ac-b685-f0ca1a4ee8eb", "nombre": "Desinfectar cepillo dental", "estado": "Sin empezar", "prioridad": "ALTA", "area": "Higiene", "periodo": "MENSUAL", "fecha": "2026-12-18"}, {"id": "438a38bb-7a6e-819a-b3ce-fab17d9d0c88", "nombre": "Limpiar basurero del lavadero", "estado": "Sin empezar", "prioridad": "MEDIA", "area": "Hogar", "periodo": "SEMANAL", "fecha": "2026-12-18"}, {"id": "438a38bb-7a6e-8192-b628-ee7bdad97490", "nombre": "Limpiar basurero de la habitación", "estado": "Sin empezar", "prioridad": "MEDIA", "area": "Hogar", "periodo": "SEMANAL", "fecha": "2026-12-18"}, {"id": "438a38bb-7a6e-81ab-b33b-ce5dc689b110", "nombre": "Limpiar basurero del baño", "estado": "Sin empezar", "prioridad": "MEDIA", "area": "Hogar", "periodo": "SEMANAL", "fecha": "2026-12-18"}, {"id": "434a38bb-7a6e-81e1-bb33-dfe36cf7829f", "nombre": "Limpiar y acondicionar mi bici", "estado": "Sin empezar", "prioridad": "MEDIA", "area": "Hogar", "periodo": "QUINCENAL", "fecha": "2026-12-18"}];
+        const recordatoriosVariosHoy = [{"id": "43ba38bb-7a6e-814f-b2e2-cd56c525cc6f", "nombre": "[RECORDARLE A MAMÁ] Limpiar filtros lavarropa", "estado": "Sin empezar", "prioridad": "BAJA", "area": "Hogar", "periodo": "MENSUAL", "fecha": "2026-12-19"}];
         const recordatoriosVariosManana = [];
-        const recordatoriosVariosSinFecha = [];
-        const recordatoriosVariosEstados = ["Sin empezar", "⏳ Pospuesta", "En ejecución", "En espera", "Hecha por otra persona", "⏭️ No necesaria", "Hecha", "❌ Fallida / Vencida"];
+        const recordatoriosVariosSinFecha = [{"id": "436a38bb-7a6e-812d-9f47-c4e86a1bf1c3", "nombre": "Sacar turno con ginecolog@", "estado": "Sin empezar", "prioridad": null, "area": "Salud", "periodo": "OCASIONAL", "fecha": null}, {"id": "436a38bb-7a6e-8140-b79c-d393e3abadc0", "nombre": "Sacar turno con Oculista", "estado": "Sin empezar", "prioridad": null, "area": "Salud", "periodo": "OCASIONAL", "fecha": null}, {"id": "436a38bb-7a6e-8145-a90e-cda549c3b7ee", "nombre": "Sacar turno con Odontologa para limpieza bucal", "estado": "Sin empezar", "prioridad": null, "area": "Salud", "periodo": "OCASIONAL", "fecha": null}, {"id": "436a38bb-7a6e-8167-8acc-ce005ba43904", "nombre": "Sacar turno con un endocrinologo", "estado": "Sin empezar", "prioridad": null, "area": "Salud", "periodo": "OCASIONAL", "fecha": null}];
+        const recordatoriosVariosEstados = ["⏳ Pospuesta", "Sin empezar", "❌ Fallida / Vencida", "En ejecución", "En espera", "⏭️ No necesaria", "Hecha por otra persona", "Hecha"];
         Object.assign(window, { recordatoriosVariosAyer, recordatoriosVariosHoy, recordatoriosVariosManana, recordatoriosVariosSinFecha, recordatoriosVariosEstados });
     </script>
 
@@ -97,7 +97,7 @@
             <img src="./grafica/logo 1-1 NF.png" alt="Logo AsistenteSabry" class="w-10 h-10 rounded-lg object-cover">
             <div>
                 <h2 class="font-display-lg text-white text-[17px] font-bold leading-tight">Asistente de Sabry</h2>
-                <p class="text-[10px] text-[#8e8e93] tracking-widest uppercase mt-0.5">v4.87</p>
+                <p class="text-[10px] text-[#8e8e93] tracking-widest uppercase mt-0.5">v4.104</p>
             </div>
         </div>
 
