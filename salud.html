@@ -990,9 +990,12 @@
 
         function renderizarPendientesSalud() {
             const cont = document.getElementById("list-pendientes-salud");
-            cont.innerHTML = saludPendientes.length === 0
-                ? `<div class="status-row flex items-center justify-center py-3.5 px-4 text-[#8e8e93] text-[13px]">Sin pendientes registrados</div>`
-                : saludPendientes.map((p) => {
+            const pendientes = (saludPendientes || []).filter(
+                (p) => (p.estado || "").trim().toLowerCase() === "sin empezar"
+            );
+            cont.innerHTML = pendientes.length === 0
+                ? `<div class="status-row flex items-center justify-center py-3.5 px-4 text-[#8e8e93] text-[13px]">Sin pendientes en estado Sin empezar</div>`
+                : pendientes.map((p) => {
                     const tipoBadge = p.tipo
                         ? `<span class="bg-[#00aaff]/15 text-[#00aaff] border border-[#00aaff]/30 px-2 py-0.5 rounded-full text-[11px] font-semibold flex-shrink-0">${escapeHtml(p.tipo)}</span>`
                         : "";

@@ -245,6 +245,28 @@
                 </div>
             </section>
 
+            <!-- TABLERO KANBAN DE ACTIVIDADES -->
+            <section class="space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-xl font-bold font-headline-md text-white">Tablero de Actividades &amp; Finde</h2>
+                        <p class="text-xs text-[#8e8e93]">Mové ideas de ocio entre columnas con las flechas.</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="abrirModalKanban()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#18181d] hover:bg-[#232329] border border-white/[0.08] text-white font-bold text-xs">
+                            <span class="material-symbols-outlined text-[16px]">add</span>
+                            <span>Nueva actividad</span>
+                        </button>
+                        <button type="button" onclick="toggleBloque('ocio-kanban')" class="p-1.5 hover:bg-white/5 rounded-full transition-colors" title="Colapsar/expandir" aria-expanded="true" aria-controls="content-ocio-kanban">
+                            <span id="chevron-ocio-kanban" class="material-symbols-outlined text-[20px] text-[#8e8e93] transition-transform duration-200">expand_more</span>
+                        </button>
+                    </div>
+                </div>
+                <div id="content-ocio-kanban">
+                    <div id="grid-kanban-ocio" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4"></div>
+                </div>
+            </section>
+
             <!-- CATÁLOGO & ABM MULTIMEDIA -->
             <section class="glass-card rounded-2xl p-5 sm:p-8 space-y-6">
                 <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-white/[0.08] pb-4">
@@ -287,28 +309,6 @@
                     </div>
 
                     <div id="grid-catalogo-ocio" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4"></div>
-                </div>
-            </section>
-
-            <!-- TABLERO KANBAN DE ACTIVIDADES -->
-            <section class="space-y-4">
-                <div class="flex flex-wrap items-center justify-between gap-3">
-                    <div>
-                        <h2 class="text-xl font-bold font-headline-md text-white">Tablero de Actividades &amp; Finde</h2>
-                        <p class="text-xs text-[#8e8e93]">Mové ideas de ocio entre columnas con las flechas.</p>
-                    </div>
-                    <div class="flex items-center gap-2">
-                        <button type="button" onclick="abrirModalKanban()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#18181d] hover:bg-[#232329] border border-white/[0.08] text-white font-bold text-xs">
-                            <span class="material-symbols-outlined text-[16px]">add</span>
-                            <span>Nueva actividad</span>
-                        </button>
-                        <button type="button" onclick="toggleBloque('ocio-kanban')" class="p-1.5 hover:bg-white/5 rounded-full transition-colors" title="Colapsar/expandir" aria-expanded="true" aria-controls="content-ocio-kanban">
-                            <span id="chevron-ocio-kanban" class="material-symbols-outlined text-[20px] text-[#8e8e93] transition-transform duration-200">expand_more</span>
-                        </button>
-                    </div>
-                </div>
-                <div id="content-ocio-kanban">
-                    <div id="grid-kanban-ocio" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4"></div>
                 </div>
             </section>
         </div>
