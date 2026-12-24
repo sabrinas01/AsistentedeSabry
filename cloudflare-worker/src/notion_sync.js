@@ -229,6 +229,8 @@ async function syncOcio(env, fetchFn) {
       categoria: selectName(pr["Categoría"]),
       estado: statusName(pr.Estado, "Quiero leer"),
       valoracion: selectName(pr["Valoración"]),
+      paginas_leidas: pr["Páginas leídas"]?.number ?? null,
+      total_paginas: pr["Total de páginas"]?.number ?? null,
     };
   });
 
@@ -240,6 +242,10 @@ async function syncOcio(env, fetchFn) {
       generos: multiSelectNames(pr["Género"]),
       estado: selectName(pr.Estado, "Pendiente"),
       puntuacion_txt: selectName(pr["Puntuación"]),
+      temporadas_totales: pr["Temporadas totales"]?.number ?? null,
+      capitulos_por_temporada: pr["Capítulos por temporada"]?.number ?? null,
+      temporada_actual: pr["Temporada actual"]?.number ?? null,
+      capitulos_vistos: pr["Capítulos vistos"]?.number ?? null,
     };
   };
 

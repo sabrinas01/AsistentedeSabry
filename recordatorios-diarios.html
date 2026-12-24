@@ -390,6 +390,28 @@
         </div>
     </div>
 
+    <!-- MODAL GUARDRAIL COMPASIVO DE DESCARTE -->
+    <div id="modal-guardrail-diario" class="fixed inset-0 z-[55] hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4" onclick="cerrarGuardrailDiario()">
+        <div class="glass-card rounded-2xl p-6 w-full max-w-sm space-y-4 border border-[#ff5f52]/30" onclick="event.stopPropagation()">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-[#ff5f52]/15 flex items-center justify-center text-[#ff5f52]">
+                    <span class="material-symbols-outlined text-[20px]">delete_outline</span>
+                </div>
+                <div>
+                    <h3 class="text-base font-bold text-white">Descartar tarea diaria</h3>
+                    <p class="text-[11px] text-[#8e8e93]">Guardrail compasivo · Notion</p>
+                </div>
+            </div>
+            <p class="text-[13px] text-[#e5e2e1] leading-relaxed">
+                ¿Mandar <strong id="rd-guardrail-nombre" class="text-white">esta tarea</strong> a la papelera de Notion? Siempre podés restaurarla desde allí si cambiás de idea.
+            </p>
+            <div class="flex gap-2.5 pt-1">
+                <button type="button" onclick="cerrarGuardrailDiario()" class="flex-1 bg-[#1c1c1f] hover:bg-[#232326] text-white font-semibold text-[13px] py-2.5 rounded-xl">Cancelar</button>
+                <button type="button" onclick="ejecutarEliminarDiario()" class="flex-1 bg-[#ff5f52] hover:bg-[#ff4838] text-white font-bold text-[13px] py-2.5 rounded-xl">Mandar a papelera</button>
+            </div>
+        </div>
+    </div>
+
     <!-- =================================================== -->
     <!-- MODAL TOKEN GITHUB (solo si aún no está guardado)   -->
     <!-- =================================================== -->
@@ -738,11 +760,35 @@
             return false;
         }
 
-        async function confirmarEliminarDiario() {
+        let _rdPendingDeleteId = "";
+
+        function confirmarEliminarDiario() {
             const pageId = document.getElementById("rd-edit-id").value.trim();
             const nombre = document.getElementById("rd-edit-nombre").value.trim() || "esta tarea";
             if (!pageId) return;
-            if (!confirm(`¿Mandar "${nombre}" a la papelera de Notion?`)) return;
+            _rdPendingDeleteId = pageId;
+            const nomEl = document.getElementById("rd-guardrail-nombre");
+            if (nomEl) nomEl.textContent = `"${nombre}"`;
+            const modal = document.getElementById("modal-guardrail-diario");
+            if (modal) {
+                modal.classList.remove("hidden");
+                modal.classList.add("flex");
+            }
+        }
+
+        function cerrarGuardrailDiario() {
+            _rdPendingDeleteId = "";
+            const modal = document.getElementById("modal-guardrail-diario");
+            if (modal) {
+                modal.classList.add("hidden");
+                modal.classList.remove("flex");
+            }
+        }
+
+        async function ejecutarEliminarDiario() {
+            const pageId = _rdPendingDeleteId;
+            cerrarGuardrailDiario();
+            if (!pageId) return;
             cerrarModalEditarDiario();
             await _enviarAccionDiarios("archivar_pagina", { page_id: pageId }, "¡Tarea archivada!");
         }

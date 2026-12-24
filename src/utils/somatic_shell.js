@@ -981,10 +981,16 @@
       this._iniciarBoxBreathing();
     },
     _htmlBoxBreathing() {
+      const min = Math.floor(_boxSegundos / 60);
+      const seg = _boxSegundos % 60;
+      const fmt = `${String(min).padStart(2, "0")}:${String(seg).padStart(2, "0")}`;
       return `
-        <p class="text-[11px] font-bold text-[#83da85] uppercase tracking-wider">Box Breathing · Inhala 4s · Retiene 4s · Exhala 4s</p>
-        <p id="ss-box-timer" class="text-2xl font-extrabold text-white">00:${String(_boxSegundos).padStart(2, "0")}</p>
-        <button type="button" onclick="window.SomaticShell._iniciarBoxBreathing()" class="px-4 py-2 rounded-xl bg-[#83da85]/20 hover:bg-[#83da85]/30 text-[#83da85] text-xs font-bold">Iniciar Mini Pausa 60s</button>
+        <p class="text-[11px] font-bold text-[#83da85] uppercase tracking-wider">Respiración 4-4-6 · Inhala 4s · Retiene 4s · Exhala 6s</p>
+        <p id="ss-box-timer" class="text-2xl font-extrabold text-white">${fmt}</p>
+        <div class="flex items-center justify-center gap-2">
+          <button type="button" onclick="window.SomaticShell._iniciarBoxBreathing(60)" class="px-3.5 py-2 rounded-xl bg-[#83da85]/20 hover:bg-[#83da85]/30 text-[#83da85] text-xs font-bold">Iniciar 60s</button>
+          <button type="button" onclick="window.SomaticShell._iniciarBoxBreathing(180)" class="px-3.5 py-2 rounded-xl bg-[#18181d] hover:bg-white/[0.08] border border-white/[0.12] text-white text-xs font-bold">Iniciar 3 min</button>
+        </div>
         <div id="ss-pausa-emo-form" class="hidden pt-3 border-t border-white/[0.08] text-left space-y-2.5">
           <p class="text-[11px] font-bold text-[#ffb961] uppercase tracking-wider">Guardar en Diario de Registros Emocionales (Notion)</p>
           <div class="grid grid-cols-2 gap-2">
@@ -1018,12 +1024,23 @@
       const miniPanel = document.getElementById("ss-mini-pausa-panel");
       if (miniPanel && !_boxTimer) miniPanel.classList.add("hidden");
 
+      const enBlindaje = estaEnBlindajeNocturno(new Date(), prefs);
+      const blindajeHtml = enBlindaje
+        ? `<div class="rounded-xl p-3 bg-[#18181d] border border-[#38bdf8]/35 flex items-start gap-2.5">
+             <span class="material-symbols-outlined text-[18px] text-[#38bdf8] mt-0.5">bedtime</span>
+             <div class="text-left">
+               <p class="text-[11px] font-bold text-[#38bdf8] uppercase tracking-wider">Blindaje Nocturno Activo (01:30–06:00 AM)</p>
+               <p class="text-[11px] text-[#a1a1aa]">Avisos silenciados hasta el lote matutino de las 08:00 AM.</p>
+             </div>
+           </div>`
+        : "";
+
       if (filtradas.length === 0) {
-        body.innerHTML = `
+        body.innerHTML = `${blindajeHtml}
           <div class="rounded-2xl p-5 bg-[#18181d] border border-[#83da85]/25 text-center space-y-4">
             <span class="inline-flex px-3 py-1 rounded-full bg-[#83da85]/15 text-[#83da85] text-[10px] font-bold tracking-wider">FEED AL DÍA • 0 PENDIENTES • HOMEOSTASIS ACTIVA</span>
             <h4 class="text-base font-extrabold text-white">Tu espacio mental está despejado</h4>
-            <p class="text-xs text-[#a1a1aa]">Todo está en calma. Si querés, regalate una Mini Pausa de 60 segundos.</p>
+            <p class="text-xs text-[#a1a1aa]">Todo está en calma. Si querés, regalate una Mini Pausa somática.</p>
             <div class="p-4 rounded-xl bg-[#111115] border border-white/[0.06] space-y-2.5">
               ${this._htmlBoxBreathing()}
             </div>
@@ -1031,7 +1048,7 @@
         this._actualizarBadgeNotifs();
         return;
       }
-      body.innerHTML = filtradas.map((n) => {
+      body.innerHTML = blindajeHtml + filtradas.map((n) => {
         const esPausa = n.id === PAUSA_NOTIF_ID && n.meta && Number.isFinite(Number(n.meta.tramoFinMin));
         const esNotionSync = n.id === NOTION_SYNC_NOTIF_ID;
         const esHabitos = n.id === HABITOS_NOTIF_ID;
@@ -1068,11 +1085,13 @@
       }).join("");
       this._actualizarBadgeNotifs();
     },
-    _iniciarBoxBreathing() {
+    _iniciarBoxBreathing(duracionSeg = 60) {
       if (_boxTimer) clearInterval(_boxTimer);
-      _boxSegundos = 60;
+      const total = Number(duracionSeg) > 0 ? Math.round(Number(duracionSeg)) : 60;
+      _boxSegundos = total;
+      const fmtTiempo = (s) => `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
       const el = document.getElementById("ss-box-timer");
-      if (el) el.textContent = "01:00";
+      if (el) el.textContent = fmtTiempo(_boxSegundos);
       const form = document.getElementById("ss-pausa-emo-form");
       if (form) form.classList.add("hidden");
       _boxTimer = setInterval(() => {
@@ -1086,7 +1105,7 @@
           if (f) f.classList.remove("hidden");
           return;
         }
-        t.textContent = `00:${String(_boxSegundos).padStart(2, "0")}`;
+        t.textContent = fmtTiempo(_boxSegundos);
       }, 1000);
     },
     async _guardarRegistroEmocionalPausa() {

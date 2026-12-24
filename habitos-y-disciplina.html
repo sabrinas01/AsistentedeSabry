@@ -218,11 +218,30 @@
                         <h2 class="text-headline-md font-headline-md text-white">Hábitos Diarios &amp; Rachas</h2>
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
+                        <div class="inline-flex items-center p-1 rounded-xl bg-[#08080a] border border-white/[0.08] gap-1" role="tablist">
+                            <button id="hab-tab-diaria" type="button" onclick="cambiarVistaHabitos('diaria')" class="px-3 py-1 rounded-lg text-xs font-bold bg-[#ff5f52] text-white transition-all">Vista Diaria</button>
+                            <button id="hab-tab-mensual" type="button" onclick="cambiarVistaHabitos('mensual')" class="px-3 py-1 rounded-lg text-xs font-bold text-[#8e8e93] hover:text-white transition-all">Vista Mensual</button>
+                        </div>
                         <span id="hab-hechos-hoy-lbl" class="text-xs px-3 py-1 rounded-full bg-[#83da85]/15 text-[#83da85] border border-[#83da85]/30 font-semibold">0/0 hechos hoy</span>
                         <span id="hab-count-lbl" class="text-xs px-3 py-1 rounded-full bg-[#ff5f52]/10 text-[#ff5f52] font-semibold">0 hábitos</span>
                     </div>
                 </div>
-                <div id="list-habitos" class="space-y-3"></div>
+                <div id="wrap-hab-vista-diaria">
+                    <div id="list-habitos" class="space-y-3"></div>
+                </div>
+                <div id="wrap-hab-vista-mensual" class="hidden space-y-4">
+                    <div class="flex items-center justify-between gap-2">
+                        <p id="hab-mes-titulo" class="text-sm font-bold text-white capitalize"></p>
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" onclick="moverMesHabitos(-1)" class="p-1.5 rounded-lg bg-[#1c1c1f] hover:bg-[#232326] text-[#a1a1aa] hover:text-white" title="Mes anterior"><span class="material-symbols-outlined text-[16px]">chevron_left</span></button>
+                            <button type="button" onclick="moverMesHabitos(1)" class="p-1.5 rounded-lg bg-[#1c1c1f] hover:bg-[#232326] text-[#a1a1aa] hover:text-white" title="Mes siguiente"><span class="material-symbols-outlined text-[16px]">chevron_right</span></button>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-7 gap-1.5 text-center text-[10px] font-label-caps text-[#8e8e93]">
+                        <span>Lun</span><span>Mar</span><span>Mié</span><span>Jue</span><span>Vie</span><span>Sáb</span><span>Dom</span>
+                    </div>
+                    <div id="hab-calendario-mensual" class="grid grid-cols-7 gap-1.5"></div>
+                </div>
                 <div class="pt-4 border-t border-white/[0.06] space-y-3">
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <div>
@@ -275,6 +294,26 @@
             </div>
         </footer>
     </main>
+
+    <!-- MODAL GUARDRAIL ELIMINAR HÁBITO / FORMACIÓN -->
+    <div id="modal-guardrail-habitos" class="fixed inset-0 z-[55] hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4" onclick="cerrarModal('modal-guardrail-habitos')">
+        <div class="glass-card rounded-2xl p-6 w-full max-w-sm space-y-4 border border-[#ff5f52]/30" onclick="event.stopPropagation()">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-[#ff5f52]/15 flex items-center justify-center text-[#ff5f52]">
+                    <span class="material-symbols-outlined text-[20px]">delete_outline</span>
+                </div>
+                <div>
+                    <h3 class="text-base font-bold text-white">Confirmar eliminación</h3>
+                    <p class="text-[11px] text-[#8e8e93]">Guardrail compasivo · Notion</p>
+                </div>
+            </div>
+            <p id="hab-guardrail-desc" class="text-[13px] text-[#e5e2e1] leading-relaxed">¿Deseas mandar este registro a la papelera de Notion?</p>
+            <div class="flex gap-2.5 pt-1">
+                <button type="button" onclick="cerrarModal('modal-guardrail-habitos')" class="flex-1 bg-[#1c1c1f] hover:bg-[#232326] text-white font-semibold text-[13px] py-2.5 rounded-xl">Cancelar</button>
+                <button type="button" onclick="ejecutarEliminarHabitoOFormacion()" class="flex-1 bg-[#ff5f52] hover:bg-[#ff4838] text-white font-bold text-[13px] py-2.5 rounded-xl">Mandar a papelera</button>
+            </div>
+        </div>
+    </div>
 
     <!-- MODAL HÁBITO / FORMACIÓN -->
     <div id="modal-habito" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4 overflow-y-auto" onclick="cerrarModal('modal-habito')">
@@ -699,12 +738,101 @@
             return false;
         }
 
-        async function confirmarEliminarHabito() {
-            const pageId = document.getElementById("hab-page-id").value.trim();
+        let _habPendingDeleteId = "";
+        let _habPendingDeleteModal = "";
+
+        function _abrirGuardrailHabitos(pageId, modalOrigen, texto) {
             if (!pageId) return;
-            if (!confirm("¿Deseas mandar este registro a la papelera de Notion?")) return;
-            cerrarModal("modal-habito");
+            _habPendingDeleteId = pageId;
+            _habPendingDeleteModal = modalOrigen;
+            const desc = document.getElementById("hab-guardrail-desc");
+            if (desc) desc.textContent = texto;
+            abrirModal("modal-guardrail-habitos");
+        }
+
+        async function ejecutarEliminarHabitoOFormacion() {
+            const pageId = _habPendingDeleteId;
+            const modalOrigen = _habPendingDeleteModal;
+            _habPendingDeleteId = "";
+            _habPendingDeleteModal = "";
+            cerrarModal("modal-guardrail-habitos");
+            if (!pageId) return;
+            if (modalOrigen) cerrarModal(modalOrigen);
             await ejecutarEscrituraConSpinner("archivar_pagina", { page_id: pageId });
+        }
+
+        let _habVistaActual = "diaria";
+        let _habMesCursor = new Date();
+
+        function cambiarVistaHabitos(vista) {
+            _habVistaActual = vista === "mensual" ? "mensual" : "diaria";
+            const dWrap = document.getElementById("wrap-hab-vista-diaria");
+            const mWrap = document.getElementById("wrap-hab-vista-mensual");
+            const btnD = document.getElementById("hab-tab-diaria");
+            const btnM = document.getElementById("hab-tab-mensual");
+            if (dWrap) dWrap.classList.toggle("hidden", _habVistaActual !== "diaria");
+            if (mWrap) mWrap.classList.toggle("hidden", _habVistaActual !== "mensual");
+            if (btnD) {
+                btnD.className = _habVistaActual === "diaria"
+                    ? "px-3 py-1 rounded-lg text-xs font-bold bg-[#ff5f52] text-white transition-all"
+                    : "px-3 py-1 rounded-lg text-xs font-bold text-[#8e8e93] hover:text-white transition-all";
+            }
+            if (btnM) {
+                btnM.className = _habVistaActual === "mensual"
+                    ? "px-3 py-1 rounded-lg text-xs font-bold bg-[#ff5f52] text-white transition-all"
+                    : "px-3 py-1 rounded-lg text-xs font-bold text-[#8e8e93] hover:text-white transition-all";
+            }
+            if (_habVistaActual === "mensual") renderizarVistaMensualHabitos();
+        }
+
+        function moverMesHabitos(delta) {
+            _habMesCursor = new Date(_habMesCursor.getFullYear(), _habMesCursor.getMonth() + delta, 1);
+            renderizarVistaMensualHabitos();
+        }
+
+        function renderizarVistaMensualHabitos() {
+            const cal = document.getElementById("hab-calendario-mensual");
+            const tit = document.getElementById("hab-mes-titulo");
+            if (!cal || !tit) return;
+            const anio = _habMesCursor.getFullYear();
+            const mes = _habMesCursor.getMonth();
+            tit.textContent = new Date(anio, mes, 1).toLocaleDateString("es-AR", { month: "long", year: "numeric" });
+
+            const conteoPorDia = {};
+            const totalActivos = (habitosRegistros || []).filter((h) => !(h.estado || "").toLowerCase().includes("pausa")).length || 1;
+            (habitosRegistros || []).forEach((h) => {
+                (h.historial_fechas || []).forEach((f) => {
+                    const key = String(f).slice(0, 10);
+                    conteoPorDia[key] = (conteoPorDia[key] || 0) + 1;
+                });
+            });
+
+            const primerDia = new Date(anio, mes, 1);
+            const offsetLunes = (primerDia.getDay() + 6) % 7;
+            const diasEnMes = new Date(anio, mes + 1, 0).getDate();
+            const hoyIso = hoyLocalISO();
+            const celdas = [];
+
+            for (let i = 0; i < offsetLunes; i++) {
+                celdas.push(`<div class="h-12 rounded-xl bg-[#08080a]/40 border border-white/[0.03]"></div>`);
+            }
+            for (let d = 1; d <= diasEnMes; d++) {
+                const iso = `${anio}-${String(mes + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+                const hechos = conteoPorDia[iso] || 0;
+                const esHoy = iso === hoyIso;
+                const bg = hechos >= totalActivos
+                    ? "bg-[#83da85]/20 border-[#83da85]/40 text-[#83da85]"
+                    : hechos > 0
+                        ? "bg-[#ffb961]/15 border-[#ffb961]/35 text-[#ffb961]"
+                        : "bg-[#0e0e0f] border-white/[0.06] text-[#a1a1aa]";
+                celdas.push(`<div class="h-12 rounded-xl border ${bg} ${esHoy ? "ring-1 ring-[#ff5f52]" : ""} flex flex-col items-center justify-center text-xs font-bold"><span>${d}</span>${hechos > 0 ? `<span class="text-[9px] font-normal">${hechos}</span>` : ""}</div>`);
+            }
+            cal.innerHTML = celdas.join("");
+        }
+
+        function confirmarEliminarHabito() {
+            const pageId = document.getElementById("hab-page-id").value.trim();
+            _abrirGuardrailHabitos(pageId, "modal-habito", "¿Deseas mandar este hábito a la papelera de Notion?");
         }
 
         function _poblarTematicasFormacion(sel) {
@@ -774,12 +902,9 @@
             return false;
         }
 
-        async function confirmarEliminarFormacion() {
+        function confirmarEliminarFormacion() {
             const pageId = document.getElementById("form-page-id").value.trim();
-            if (!pageId) return;
-            if (!confirm("¿Deseas mandar esta formación a la papelera de Notion?")) return;
-            cerrarModal("modal-formacion");
-            await ejecutarEscrituraConSpinner("archivar_pagina", { page_id: pageId });
+            _abrirGuardrailHabitos(pageId, "modal-formacion", "¿Deseas mandar esta formación a la papelera de Notion?");
         }
         async function marcarHabitoHechoHoy(id) {
             const idx = (habitosRegistros || []).findIndex((x) => x.id === id);

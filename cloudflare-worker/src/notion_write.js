@@ -188,6 +188,12 @@ function buildLibroProps(datos) {
     if (!Number.isNaN(n)) val = "⭐️".repeat(n);
   }
   if (val) props["Valoración"] = { select: { name: val } };
+  if (datos.paginas_leidas !== undefined && datos.paginas_leidas !== null && datos.paginas_leidas !== "") {
+    props["Páginas leídas"] = { number: Number(datos.paginas_leidas) };
+  }
+  if (datos.total_paginas !== undefined && datos.total_paginas !== null && datos.total_paginas !== "") {
+    props["Total de páginas"] = { number: Number(datos.total_paginas) };
+  }
   return props;
 }
 
@@ -206,6 +212,18 @@ function buildAudiovisualProps(datos) {
     if (!Number.isNaN(n)) punt = "⭐️".repeat(n);
   }
   if (punt) props["Puntuación"] = { select: { name: punt } };
+  if (datos.temporadas_totales !== undefined && datos.temporadas_totales !== null && datos.temporadas_totales !== "") {
+    props["Temporadas totales"] = { number: Number(datos.temporadas_totales) };
+  }
+  if (datos.capitulos_por_temporada !== undefined && datos.capitulos_por_temporada !== null && datos.capitulos_por_temporada !== "") {
+    props["Capítulos por temporada"] = { number: Number(datos.capitulos_por_temporada) };
+  }
+  if (datos.temporada_actual !== undefined && datos.temporada_actual !== null && datos.temporada_actual !== "") {
+    props["Temporada actual"] = { number: Number(datos.temporada_actual) };
+  }
+  if (datos.capitulos_vistos !== undefined && datos.capitulos_vistos !== null && datos.capitulos_vistos !== "") {
+    props["Capítulos vistos"] = { number: Number(datos.capitulos_vistos) };
+  }
   return props;
 }
 

@@ -1,7 +1,7 @@
 # 📑 ESPECIFICACIÓN DE REQUISITOS DE SOFTWARE (SRS)
 ## Proyecto: AsistenteSabry
 **Módulo:** Auditoría de Productividad, Recordatorios Diarios y Recordatorios Varios  
-**Versión:** 4.105 (Accesos directos dinámicos con BD Notion + Modal Nuevo Acceso)
+**Versión:** 4.106 (Alineación Stitch 24/12: Guardrails compasivos, Vista Mensual Hábitos, Pausa 60s/3m y Layout)
 **Estado:** Operativo en producción
 **Autor:** IT Functional Analyst (Sabrina)  
 **Fecha de Emisión:** Julio 2026  
@@ -12,6 +12,7 @@
 
 | Versión | Fecha | Autor | Descripción del Cambio / Hito Técnico |
 | :--- | :--- | :--- | :--- |
+| **v4.106** | Diciembre 2026 | Sabrina Sanso | **Alineación Stitch 24/12 en Módulos 1–12 (`somatic_shell.js`, `recordatorios-diarios.html`, `finanzas.html`, `ocio.html`, `habitos-y-disciplina.html`):** eliminación de los últimos `confirm()` nativos en Recordatorios Diarios (`#modal-guardrail-diario`) y Hábitos (`#modal-guardrail-habitos`); nueva pestaña `Vista Mensual` en Hábitos (`renderizarVistaMensualHabitos()`) alimentada desde `historial_fechas`; `Egresos del mes` debajo de `Ingresos del mes` en Finanzas Desktop; botón `Colapsar / Expandir` en `Hub de Ocio`; y selector `60s / 3m` en Respiración 4-4-6 + banner de Blindaje Nocturno en `somatic_shell.js`. |
 | **v4.105** | Diciembre 2026 | Sabrina Sanso | **Accesos directos dinámicos conectados a Notion (`accesos-directos.html`, `accesos_directos_logic.js`, `cloudflare-worker/`, `extract_and_audit.py`):** alineación con Stitch `[11 · Shell · v5.10]` + `Modal Nuevo Acceso` (`#shortcutSearch` en vivo con ocultamiento de secciones vacías y estado vacío compasivo, grilla 2 columnas, tarjeta ClaveFuerte sin `<kbd>Alt + C</kbd>`, y modal `#modal-new-shortcut` con `Título`, `Descripción`, `URL`). Creación de la BD **Accesos directos** en Notion (`NOTION_DB_ACCESOS_DIRECTOS`), lectura en `notion_sync.js`, alta vía `crear_acceso_directo` en `notion_write.js` y `extract_and_audit.py`, y actualización en vivo en `realtime_bridge.js`. Nuevo `SRS-FR-M5-520`. |
 | **v4.104** | Diciembre 2026 | Sabrina Sanso | **Limpieza de Centro de Exportación y PIN viejo del sidebar + Nueva pantalla `accesos-directos.html` (`somatic_shell.js`, `dom_render.js`, `accesos-directos.html`, sidebar 13 ítems):** se quita por completo el Centro de Exportación del dock flotante, modales y Command Palette, y se elimina el candado/PIN local heredado del pie del sidebar (manteniendo Google + PIN de 6 dígitos en `auth_shell.js`). Se remueve el acceso externo `Contras AI Studio` del pie del sidebar en todas las páginas y se agrega `Accesos directos` (`accesos-directos.html`) en el `<nav>` del sidebar y en `Ctrl + K` con la sección `Contraseñas` (`ClaveFuerte — Bóveda Personal de Contraseñas` → `https://contras.ai.studio/`). |
 | **v4.103** | Diciembre 2026 | Sabrina Sanso | **Acceso directo a ClaveFuerte en `inicio.html`:** la sección `#widget-accesos-inicio` suma la tarjeta `#acceso-clavefuerte` con enlace externo `https://contras.ai.studio/` (`target="_blank"`, `rel="noopener noreferrer"`), junto a las tarjetas de Finanzas y Salud. Actualiza `SRS-FR-M3-313`. |

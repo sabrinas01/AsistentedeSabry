@@ -142,6 +142,7 @@
                     </div>
                     <div>
                         <span class="text-[18px] font-headline-md font-extrabold text-on-background tracking-tight leading-none">Asistente Sabry</span><span id="header-version" class="ml-2 text-[10px] text-[#ff5f52] font-semibold bg-[#ff5f52]/10 px-2 py-0.5 rounded-full border border-[#ff5f52]/20 align-middle">dev</span>
+                        <p class="text-[10px] font-label-caps text-primary tracking-widest">OCIO</p>
                     </div>
                 </div>
                 <div class="flex items-center gap-3">
@@ -257,8 +258,9 @@
                             <span class="material-symbols-outlined text-[16px]">add</span>
                             <span>Nueva actividad</span>
                         </button>
-                        <button type="button" onclick="toggleBloque('ocio-kanban')" class="p-1.5 hover:bg-white/5 rounded-full transition-colors" title="Colapsar/expandir" aria-expanded="true" aria-controls="content-ocio-kanban">
-                            <span id="chevron-ocio-kanban" class="material-symbols-outlined text-[20px] text-[#8e8e93] transition-transform duration-200">expand_more</span>
+                        <button type="button" onclick="toggleBloque('ocio-kanban')" class="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-[#18181d] hover:bg-[#232329] border border-white/[0.08] text-xs font-semibold text-[#e5e2e1] transition-colors" title="Colapsar/expandir" aria-expanded="true" aria-controls="content-ocio-kanban">
+                            <span>Colapsar / Expandir</span>
+                            <span id="chevron-ocio-kanban" class="material-symbols-outlined text-[18px] text-[#8e8e93] transition-transform duration-200">expand_more</span>
                         </button>
                     </div>
                 </div>
@@ -368,6 +370,46 @@
                 <div id="wrap-generos-av" class="hidden space-y-1.5">
                     <label class="block text-[11px] font-label-caps text-[#8e8e93]">Géneros</label>
                     <div id="ocio-generos-checks" class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 max-h-36 overflow-y-auto p-2 rounded-xl bg-[#08080a] border border-white/[0.08]"></div>
+                </div>
+                <div id="wrap-progreso-libro" class="hidden space-y-2 rounded-xl bg-[#08080a] border border-white/[0.08] p-3">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[11px] font-label-caps text-[#8e8e93]">Progreso de lectura</span>
+                        <span id="libro-progreso-pct" class="text-xs font-bold text-[#ff5f52]">0%</span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label for="inputPaginasLeidas" class="block text-[10px] text-[#8e8e93] mb-1">Páginas leídas</label>
+                            <input id="inputPaginasLeidas" type="number" min="0" oninput="actualizarProgresoOcioUI()" placeholder="0" class="w-full px-3 py-2 rounded-xl bg-[#111115] border border-white/[0.08] text-sm text-white focus:outline-none focus:border-[#ff5f52]/50">
+                        </div>
+                        <div>
+                            <label for="inputTotalPaginas" class="block text-[10px] text-[#8e8e93] mb-1">Total de páginas</label>
+                            <input id="inputTotalPaginas" type="number" min="0" oninput="actualizarProgresoOcioUI()" placeholder="0" class="w-full px-3 py-2 rounded-xl bg-[#111115] border border-white/[0.08] text-sm text-white focus:outline-none focus:border-[#ff5f52]/50">
+                        </div>
+                    </div>
+                </div>
+                <div id="wrap-progreso-serie" class="hidden space-y-2 rounded-xl bg-[#08080a] border border-white/[0.08] p-3">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[11px] font-label-caps text-[#8e8e93]">Progreso de serie</span>
+                        <span id="serie-progreso-pct" class="text-xs font-bold text-[#ff5f52]">0%</span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <div>
+                            <label for="inputTemporadasTotales" class="block text-[10px] text-[#8e8e93] mb-1">Temporadas totales</label>
+                            <input id="inputTemporadasTotales" type="number" min="1" oninput="actualizarProgresoOcioUI()" placeholder="1" class="w-full px-3 py-2 rounded-xl bg-[#111115] border border-white/[0.08] text-sm text-white focus:outline-none focus:border-[#ff5f52]/50">
+                        </div>
+                        <div>
+                            <label for="inputCapitulosPorTemp" class="block text-[10px] text-[#8e8e93] mb-1">Capítulos por temporada</label>
+                            <input id="inputCapitulosPorTemp" type="number" min="1" oninput="actualizarProgresoOcioUI()" placeholder="10" class="w-full px-3 py-2 rounded-xl bg-[#111115] border border-white/[0.08] text-sm text-white focus:outline-none focus:border-[#ff5f52]/50">
+                        </div>
+                        <div>
+                            <label for="inputTemporadaActual" class="block text-[10px] text-[#8e8e93] mb-1">Temporada actual</label>
+                            <input id="inputTemporadaActual" type="number" min="1" oninput="actualizarProgresoOcioUI()" placeholder="1" class="w-full px-3 py-2 rounded-xl bg-[#111115] border border-white/[0.08] text-sm text-white focus:outline-none focus:border-[#ff5f52]/50">
+                        </div>
+                        <div>
+                            <label for="inputCapitulosVistos" class="block text-[10px] text-[#8e8e93] mb-1">Capítulos vistos</label>
+                            <input id="inputCapitulosVistos" type="number" min="0" oninput="actualizarProgresoOcioUI()" placeholder="0" class="w-full px-3 py-2 rounded-xl bg-[#111115] border border-white/[0.08] text-sm text-white focus:outline-none focus:border-[#ff5f52]/50">
+                        </div>
+                    </div>
                 </div>
                 <div class="grid grid-cols-2 gap-3">
                     <div>
@@ -730,8 +772,22 @@
             document.getElementById("inputScore").value = existente ? String(Math.max(1, Math.min(5, Math.round(existente.puntuacion || 5)))) : "5";
 
             const esLibro = tipo === "libros";
+            const esSerie = tipo === "series";
             document.getElementById("wrap-campos-libro").classList.toggle("hidden", !esLibro);
             document.getElementById("wrap-generos-av").classList.toggle("hidden", esLibro);
+            document.getElementById("wrap-progreso-libro").classList.toggle("hidden", !esLibro);
+            document.getElementById("wrap-progreso-serie").classList.toggle("hidden", !esSerie);
+
+            if (esLibro) {
+                document.getElementById("inputPaginasLeidas").value = existente && existente.paginas_leidas != null ? existente.paginas_leidas : "";
+                document.getElementById("inputTotalPaginas").value = existente && existente.total_paginas != null ? existente.total_paginas : "";
+            } else if (esSerie) {
+                document.getElementById("inputTemporadasTotales").value = existente && existente.temporadas_totales != null ? existente.temporadas_totales : "";
+                document.getElementById("inputCapitulosPorTemp").value = existente && existente.capitulos_por_temporada != null ? existente.capitulos_por_temporada : "";
+                document.getElementById("inputTemporadaActual").value = existente && existente.temporada_actual != null ? existente.temporada_actual : "";
+                document.getElementById("inputCapitulosVistos").value = existente && existente.capitulos_vistos != null ? existente.capitulos_vistos : "";
+            }
+            actualizarProgresoOcioUI();
 
             const selEst = document.getElementById("inputEstado");
             if (esLibro) {
@@ -764,6 +820,22 @@
             const m = document.getElementById("mediaModal");
             m.classList.remove("hidden");
             m.classList.add("flex");
+        }
+
+        function actualizarProgresoOcioUI() {
+            const leidas = Number(document.getElementById("inputPaginasLeidas")?.value || 0);
+            const totalPag = Number(document.getElementById("inputTotalPaginas")?.value || 0);
+            const pctLibro = totalPag > 0 ? Math.min(100, Math.max(0, Math.round((leidas / totalPag) * 100))) : 0;
+            const libroLbl = document.getElementById("libro-progreso-pct");
+            if (libroLbl) libroLbl.textContent = `${pctLibro}%`;
+
+            const temps = Number(document.getElementById("inputTemporadasTotales")?.value || 0);
+            const capsXTemp = Number(document.getElementById("inputCapitulosPorTemp")?.value || 0);
+            const vistos = Number(document.getElementById("inputCapitulosVistos")?.value || 0);
+            const totalCaps = temps > 0 && capsXTemp > 0 ? temps * capsXTemp : 0;
+            const pctSerie = totalCaps > 0 ? Math.min(100, Math.max(0, Math.round((vistos / totalCaps) * 100))) : 0;
+            const serieLbl = document.getElementById("serie-progreso-pct");
+            if (serieLbl) serieLbl.textContent = `${pctSerie}%`;
         }
 
         function cerrarModalOcio() {
@@ -851,6 +923,8 @@
             const puntuacion = Number(document.getElementById("inputScore").value || 5);
 
             if (tipo === "libros") {
+                const pagLeidas = document.getElementById("inputPaginasLeidas").value;
+                const totPag = document.getElementById("inputTotalPaginas").value;
                 const payload = {
                     titulo,
                     autor: (document.getElementById("inputSecondary").value || "").trim(),
@@ -858,6 +932,8 @@
                     estado,
                     puntuacion,
                 };
+                if (pagLeidas !== "") payload.paginas_leidas = Number(pagLeidas);
+                if (totPag !== "") payload.total_paginas = Number(totPag);
                 if (editId) payload.page_id = editId;
                 cerrarModalOcio();
                 await despacharAccionOcioNotion(editId ? "actualizar_libro_ocio" : "crear_libro_ocio", payload, "¡Libro guardado en Notion!");
@@ -866,6 +942,16 @@
 
             const generos = Array.from(document.querySelectorAll('input[name="ocio-genero-av"]:checked')).map((el) => el.value);
             const payload = { titulo, generos, estado, puntuacion };
+            if (tipo === "series") {
+                const tTot = document.getElementById("inputTemporadasTotales").value;
+                const cTemp = document.getElementById("inputCapitulosPorTemp").value;
+                const tAct = document.getElementById("inputTemporadaActual").value;
+                const cVis = document.getElementById("inputCapitulosVistos").value;
+                if (tTot !== "") payload.temporadas_totales = Number(tTot);
+                if (cTemp !== "") payload.capitulos_por_temporada = Number(cTemp);
+                if (tAct !== "") payload.temporada_actual = Number(tAct);
+                if (cVis !== "") payload.capitulos_vistos = Number(cVis);
+            }
             if (editId) payload.page_id = editId;
             const accion = tipo === "series"
                 ? (editId ? "actualizar_serie_ocio" : "crear_serie_ocio")

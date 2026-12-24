@@ -13,7 +13,7 @@
 | `Inicio - AsistenteSabry v4.46` | `v4.75` | `inicio.html` |
 | `Modal Edición de Foco Diario - Inicio` | `v4.86` | `inicio.html` (`#widget-foco-inicio`, `#modal-foco-diario`) |
 | `Definir Foco & Intención Diaria (v4.87 - ABM & Notion)` | `v4.87` | `inicio.html` + `extract_and_audit.py` (`guardar_foco_diario`) |
-| `Historial de Focos por Fase del Ciclo (v4.87)` | `v4.87` | `inicio.html` (`#modal-historial-foco`, `inicioFocoHistorial`) |
+| `Historial de Focos por Fase del Ciclo (v4.87)` | `v4.87` (+ Mobile Calendario Somático en Stitch `2026-12-24`) | `inicio.html` (`#modal-historial-foco`, `inicioFocoHistorial`; en Stitch `v4.87` las 3 vistas Desktop pasan a ancho completo y se suma `Historial de Focos en Calendario Somático - AsistenteSabry (Mobile)`) |
 | `Time Blocking Diario en Inicio (v4.96)` & `Time Blocking - Bloque Manual y Aviso Solapamiento (v4.96)` | `v4.96` / `v4.100` | Se trasladaron a [`planificador.html`](../planificador.html) (`#widget-time-blocking`, modales manual/solapamiento/sincronización, navegación Hoy/Mañana, bandeja rápida 2 MINUTOS y pestañas móviles) + [`src/utils/time_blocking_logic.js`](../src/utils/time_blocking_logic.js) + [`src/utils/time_blocking_page.js`](../src/utils/time_blocking_page.js). Inicio ya no renderiza este módulo. |
 
 ---
@@ -22,7 +22,8 @@
 
 | Pantalla / Artefacto en Stitch | Versión | Implementación en código |
 |---|---|---|
-| [`Time Blocking Diario en Inicio (v4.96)`](https://stitch.google.com/projects/702878091760301103?node-id=dd3b3b628f034578879ee6669bd4f132) | `v4.96` / `v4.100` | [`planificador.html`](../planificador.html) (`#widget-time-blocking`, grilla desktop, bandeja filtrable, bandeja rápida 2 MINUTOS con drag-and-drop/sincronización en lote, y vistas móviles Pendientes / 2 minutos / Grilla horaria) |
+| [`Time Blocking Diario en Inicio (v4.96)`](https://stitch.google.com/projects/702878091760301103?node-id=dd3b3b628f034578879ee6669bd4f132) / `[02 · Planificador · v5.09] Time Blocking` (rediseño AM/PM en Stitch `2026-12-23`) | `v4.96` / `v4.100` (Stitch `v5.09` pendiente en código) | [`planificador.html`](../planificador.html) (`#widget-time-blocking`, grilla desktop, bandeja filtrable, bandeja rápida 2 MINUTOS con drag-and-drop/sincronización en lote, y vistas móviles Pendientes / 2 minutos / Grilla horaria) + [`src/utils/time_blocking_logic.js`](../src/utils/time_blocking_logic.js) + [`src/utils/time_blocking_page.js`](../src/utils/time_blocking_page.js) |
+| [`[02 · Planificador · v5.11] Vista 360 — Reloj Circular 24 hs`](https://stitch.google.com/projects/2302429663914421667?node-id=node_5199091285012774968) (Desktop) y [`Mobile`](https://stitch.google.com/projects/2302429663914421667?node-id=node_16839777109649203240) | `v5.11` (Stitch pendiente en código) | Pendiente de implementación en [`planificador.html`](../planificador.html) (reloj circular 24 hs con arcos concéntricos, aguja actual, bandeja categorizada `⚡ 2 min` y modal edición/eliminación) |
 | [`Inicio · Accesos Directos (v4.87)`](https://stitch.google.com/projects/702878091760301103?node-id=node_13216534180944388546) (desktop) y [`Mobile`](https://stitch.google.com/projects/702878091760301103?node-id=node_9690940483393957767) | `v4.103` | [`inicio.html`](../inicio.html) (`#widget-accesos-inicio` → tarjeta `#acceso-clavefuerte` con enlace a `https://contras.ai.studio/`, junto a los accesos de Finanzas y Salud) |
 | [`Time Blocking - Bloque Manual y Aviso Solapamiento (v4.96)`](https://stitch.google.com/projects/702878091760301103?node-id=71251b547e864fc7be357eb322053d23) | `v4.96` / `v4.100` | [`planificador.html`](../planificador.html) (`#modal-tb-manual`, `#modal-tb-solapamiento`, `#modal-tb-confirm-sync` y mini-timer) |
 
@@ -32,7 +33,7 @@
 |---|---|---|
 | `Agenda personal - AsistenteSabry v4.46` | `v4.14` | `agenda-personal.html` |
 | `Agenda personal (v4.80) - AsistenteSabry` | `v4.77` | `agenda-personal.html` |
-| `Modal Crear y Editar Evento - Agenda Personal` | `v4.36` / `v4.38` | `agenda-personal.html` (`#modal-crear-tarea`) |
+| `Modal Crear y Editar Evento - Agenda Personal` | `v4.36` / `v4.38` (+ Cancelar/Reprogramar y Mobile `v5.07` en Stitch `2026-12-24`) | `agenda-personal.html` (`#modal-crear-tarea`; en Stitch `v5.07` suma `Modal Cancelar o Reprogramar Evento` Desktop/Bottom Sheet Mobile y `Detalle de Evento Seleccionado (Mobile)`) |
 | `Detalle de Evento Seleccionado - Agenda personal (v4.80)` | `v4.86` | `agenda-personal.html` (`#modal-detalle-evento`) + `src/utils/dom_render.js` |
 
 ---
@@ -41,9 +42,9 @@
 
 | Pantalla / Artefacto en Stitch | Versión | Implementación en código |
 |---|---|---|
-| `Recordatorios diarios - AsistenteSabry v4.46` | `v3.3` / `v4.45` | `recordatorios-diarios.html` |
+| `Recordatorios diarios - AsistenteSabry v4.46` / `[03 · Recordatorios Diarios · v4.98] Recordatorios diarios` (Desktop sin tabla analítica en Stitch `2026-12-23`) | `v3.3` / `v4.45` / `v4.105` | `recordatorios-diarios.html` |
 | `Modal Edición de Tarea - Recordatorios diarios` | `v4.65` / `v4.85` | `recordatorios-diarios.html` (`#modal-editar-diario`) |
-| `Recordatorios varios - AsistenteSabry v4.46` | `v4.7` / `v4.77` | `recordatorios-varios.html` |
+| `Recordatorios varios - AsistenteSabry v4.46` | `v4.7` / `v4.77` (+ modales y ancho completo `v4.99` en Stitch `2026-12-24`) | `recordatorios-varios.html` (en Stitch `v4.99` suma `Modal Crear y Editar Recordatorio` y `Modal Guardrail Eliminar Recordatorio` Desktop/Mobile) |
 | `Estados de Vacío Compasivos - Agenda & Recordatorios` | `v4.62` / `v4.86` | `src/utils/dom_render.js` |
 
 ---
@@ -52,7 +53,7 @@
 
 | Pantalla / Artefacto en Stitch | Versión | Implementación en código |
 |---|---|---|
-| `Finanzas - AsistenteSabry v4.46` | `v4.41` / `v4.78` | `finanzas.html` |
+| `Finanzas - AsistenteSabry v4.46` | `v4.41` / `v4.78` (+ guardrail `v5.00` en Stitch `2026-12-24`) | `finanzas.html` (en Stitch `v5.00` suma `Modal Guardrail Eliminar Movimiento` Desktop/Mobile y reubica `Egresos y Compromisos`) |
 | `Modal Registrar Ingreso y Gasto - Finanzas` | `v4.41` | `finanzas.html` |
 | `Modal Finanzas Cuotas TC - AsistenteSabry v4.46` | `v4.42` / `v4.56` | `finanzas.html` |
 | `Flujo Crítico: Modales Encadenados (Finanzas Cuotas TC → Creación en Vuelo)` | `v4.81` | `finanzas.html` (`#modal-fin-opcion-vuelo`) |
@@ -63,7 +64,7 @@
 
 | Pantalla / Artefacto en Stitch | Versión | Implementación en código |
 |---|---|---|
-| `Salud - AsistenteSabry v4.46` | `v4.44` / `v4.54` | `salud.html` |
+| `Salud - AsistenteSabry v4.46` / `[05 · Salud · v5.04] Salud` (filtro tareas médicas `Sin empezar` en Stitch `2026-12-23`) | `v4.44` / `v4.54` / `v4.105` | `salud.html` |
 | `Historial de Síntomas y Ciclos Pasados - Salud` | `v4.61` / `v4.75` | `salud.html` |
 | `Historial de Síntomas con Guardrails Destructivos - Salud` | `v4.61` / `v4.83` | `salud.html` (`#salud-undo-toast`) |
 | `Modal Editar Fase del Ciclo & Agregar Síntoma - Salud` | `v4.44` / `v4.58` | `salud.html` |
@@ -77,9 +78,9 @@
 
 | Pantalla / Artefacto en Stitch | Versión | Implementación en código |
 |---|---|---|
-| `Ocio - AsistenteSabry v4.46 (Notion Hub)` | `v4.49`–`v4.51` | `ocio.html` |
-| `Modal Ocio ABM Multimedia (Notion Hub)` | `v4.50` / `v4.51` | `ocio.html` (`#mediaModal`) |
-| `Flujo Crítico: Modales Encadenados (Ocio: Libro → Crear Autor en Vuelo)` | `v4.82` | `ocio.html` (`#modal-ocio-autor-vuelo`) |
+| `Ocio - AsistenteSabry v4.46 (Notion Hub)` / `[06 · Ocio · v5.02] Ocio` (*Hub de Ocio* arriba del catálogo en Stitch `2026-12-23`) | `v4.49`–`v4.51` / `v4.105` | `ocio.html` |
+| `Modal Ocio ABM Multimedia (Notion Hub)` | `v4.50` / `v4.51` / `v4.106` (Stitch `v5.02`) | `ocio.html` (`#mediaModal` con progreso dinámico por tipo conectado a Notion: Libro `Páginas leídas`/`Total de páginas`, Serie `Temporadas totales`/`Capítulos por temporada`/`Temporada actual`/`Capítulos vistos`, Película sin progreso) |
+| `Flujo Crítico: Modales Encadenados (Ocio: Libro → Crear Autor en Vuelo)` / [`[06 · Ocio · v5.02] Nuevo libro → Crear autora`](https://stitch.google.com/projects/2302429663914421667?node-id=node_6b39ae27114848619c58bf27a83a62c2) (rediseño 2 pasos en Stitch `2026-12-24`) | `v4.82` (Stitch `v5.02` 2 pasos pendiente en código) | `ocio.html` (`#modal-ocio-autor-vuelo`) |
 
 ---
 
@@ -87,7 +88,7 @@
 
 | Pantalla / Artefacto en Stitch | Versión | Implementación en código |
 |---|---|---|
-| `Gestión emocional - AsistenteSabry v4.46` | `v4.52` / `v4.68` / `v4.84` | `gestion-emocional.html` |
+| `Gestión emocional - AsistenteSabry v4.46` | `v4.52` / `v4.68` / `v4.84` (+ modales `v5.05` en Stitch `2026-12-24`) | `gestion-emocional.html` (en Stitch `v5.05` suma `Modal Registro Emocional` y `Modal Guardrail Eliminar Registro` Desktop/Mobile) |
 | `Gestión Emocional - Herramientas Conscientes & Protocolo S.T.O.P.` | `v4.75` / `v4.78` | `gestion-emocional.html` |
 | `Modal Protocolo Guiado S.T.O.P. - AsistenteSabry v4.46` | `v4.52` / `v4.78` | `gestion-emocional.html` |
 
@@ -98,7 +99,7 @@
 | Pantalla / Artefacto en Stitch | Versión | Implementación en código |
 |---|---|---|
 | `Relaciones y límites - AsistenteSabry v4.46` | `v4.53` | `relaciones-y-limites.html` |
-| `Modal ABM Afirmaciones y Frases Asertivas - Relaciones y Límites` | `v4.53` / `v4.78` | `relaciones-y-limites.html` |
+| `Modal ABM Afirmaciones y Frases Asertivas - Relaciones y Límites` | `v4.53` / `v4.78` (+ guardrail y Mobile `v5.06` en Stitch `2026-12-24`) | `relaciones-y-limites.html` (en Stitch `v5.06` suma `Confirmar Eliminación` Desktop y Bottom Sheets Mobile) |
 
 ---
 
@@ -106,7 +107,7 @@
 
 | Pantalla / Artefacto en Stitch | Versión | Implementación en código |
 |---|---|---|
-| `Desarrollo personal - AsistenteSabry v4.46` | `v4.55` | `desarrollo-personal.html` |
+| `Desarrollo personal - AsistenteSabry v4.46` / [`[09 · Desarrollo · v5.03] Desarrollo personal`](https://stitch.google.com/projects/2302429663914421667?node-id=node_f4183c802c434b0bbe2a35e052920c05) (`Registro de Conversaciones & Feedback` 12 cols en Stitch `2026-12-24`) | `v4.55` (Stitch `v5.03` ancho completo pendiente en código) | `desarrollo-personal.html` |
 | `Desarrollo personal - CRUD de Recursos & Prácticas` | `v4.63` / `v4.80` | `desarrollo-personal.html` |
 | `Modal Desarrollo Personal` & `Modal Crear y Editar Recurso Multimodal` | `v4.55` / `v4.63` | `desarrollo-personal.html` |
 | `Flujo Crítico: Modales Encadenados (Práctica → Recurso en Vuelo)` | `v4.73` | `desarrollo-personal.html` (`#modal-recurso-vuelo`) |
@@ -120,10 +121,10 @@
 
 | Pantalla / Artefacto en Stitch | Versión | Implementación en código |
 |---|---|---|
-| `Hábitos y disciplina - AsistenteSabry v4.46` | `v4.66` / `v4.67` | `habitos-y-disciplina.html` |
+| `Hábitos y disciplina - AsistenteSabry v4.46` | `v4.66` / `v4.67` (+ `Vista Mensual` y guardrails `v5.01` en Stitch `2026-12-24`) | `habitos-y-disciplina.html` (en Stitch `v5.01` suma pestaña `Vista Mensual` y `Modal Eliminar Hábito / Formación` Desktop/Mobile) |
 | `Matriz de Rachas y Heatmap Anual de Hábitos` | `v4.75` | `habitos-y-disciplina.html` |
 | `Modal Crear y Editar Hábito` & `Modal Crear y Editar Formación` | `v4.66` / `v4.67` | `habitos-y-disciplina.html` |
-| `Flujo Crítico: Modales Encadenados (Hábito → Formación en Vuelo)` | `v4.75` | `habitos-y-disciplina.html` |
+| `Flujo Crítico: Modales Encadenados (Hábito → Formación en Vuelo)` / [`[10 · Hábitos · v5.01] Nuevo hábito → Crear formación`](https://stitch.google.com/projects/2302429663914421667?node-id=node_101d1ee89a494176829dc9bd3cc22919) (rediseño 2 pasos en Stitch `2026-12-24`) | `v4.75` (Stitch `v5.01` 2 pasos pendiente en código) | `habitos-y-disciplina.html` |
 | `Hábitos Diarios, Check Rápido & Matriz Real (v4.93)` | `v4.93` | `habitos-y-disciplina.html` + `src/utils/habitos_logic.js` + `extract_and_audit.py` |
 
 ---
@@ -134,7 +135,7 @@
 |---|---|---|
 | `Command Palette Spotlight (Cmd + K)` | `v4.57` / `v4.75` | `src/utils/somatic_shell.js` (`#ss-modal-spotlight`) |
 | `Modal Atajos de Teclado & Modo Focus` | `v4.62` / `v4.75` | `src/utils/somatic_shell.js` (`#ss-modal-atajos`) |
-| `Centro de Notificaciones Somáticas & Feed de Actividad` | `v4.64` / `v4.75` | `src/utils/somatic_shell.js` (`#ss-drawer-notifs`) |
+| `Centro de Notificaciones Somáticas & Feed de Actividad` | `v4.64` / `v4.75` (+ `v5.12` Desktop/Mobile en Stitch `2026-12-24`) | `src/utils/somatic_shell.js` (`#ss-drawer-notifs`; en Stitch `v5.12` suma `Modal Micro-Pausa Somática Activa` Desktop/Mobile, `Estado Blindaje Nocturno & Lote Matutino` y `Centro de Notificaciones Somáticas (Mobile)`) |
 | `Centro de Notificaciones Somáticas - Zero Inbox Somático (Todo en Calma)` | `v4.75` | `src/utils/somatic_shell.js` (`_iniciarBoxBreathing`) |
 | `Alerta Somática: 2h+ sin Pausa en Planificador (Toast + Drawer + Registro Emocional Notion)` | `v4.97` | `src/utils/somatic_shell.js` (`#ss-toast-pausa`, `sincronizarAlertaSinPausa`, `_guardarRegistroEmocionalPausa`) + `src/utils/time_blocking_logic.js` (`evaluarAlertaSinPausaDetallada`) + `planificador.html` |
 | `Modal Configuración y Preferencias de Alertas Somáticas` | `v4.75` / `v5.01` | `src/utils/somatic_shell.js` (`#ss-modal-prefs`, Push Móvil Android PWA, Blindaje Nocturno `01:30–06:00 AM`) + `sw.js` + `cloudflare-worker/src/push.js` |

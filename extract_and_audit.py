@@ -1803,6 +1803,10 @@ def _construir_propiedades_libro_ocio(datos):
             valoracion = ""
     if valoracion:
         props["Valoración"] = {"select": {"name": valoracion}}
+    if datos.get("paginas_leidas") not in (None, ""):
+        props["Páginas leídas"] = {"number": float(datos.get("paginas_leidas"))}
+    if datos.get("total_paginas") not in (None, ""):
+        props["Total de páginas"] = {"number": float(datos.get("total_paginas"))}
     return titulo, props
 
 
@@ -1853,6 +1857,14 @@ def _construir_propiedades_audiovisual(datos):
             punt = ""
     if punt:
         props["Puntuación"] = {"select": {"name": punt}}
+    for key, notion_name in [
+        ("temporadas_totales", "Temporadas totales"),
+        ("capitulos_por_temporada", "Capítulos por temporada"),
+        ("temporada_actual", "Temporada actual"),
+        ("capitulos_vistos", "Capítulos vistos"),
+    ]:
+        if datos.get(key) not in (None, ""):
+            props[notion_name] = {"number": float(datos.get(key))}
     return titulo, props
 
 
