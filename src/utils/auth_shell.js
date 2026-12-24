@@ -113,11 +113,44 @@
         <div class="w-full max-w-lg rounded-2xl bg-[#111115] border border-white/[0.12] p-6 space-y-5 shadow-2xl max-h-[85vh] overflow-y-auto" onclick="event.stopPropagation()">
           <div class="flex items-center justify-between">
             <div>
-              <span class="text-[10px] font-bold tracking-widest text-[#83da85] uppercase">CUENTA Y SEGURIDAD</span>
-              <h3 class="text-lg font-extrabold text-white">Perfil y Dispositivos</h3>
+              <span class="text-[10px] font-bold tracking-widest text-[#83da85] uppercase">CUENTA, ALERTAS Y SYNC</span>
+              <h3 class="text-lg font-extrabold text-white">Configuración</h3>
             </div>
             <button type="button" onclick="window.SomaticShell && window.SomaticShell.cerrarTodo()" class="p-1.5 rounded-full hover:bg-white/10 text-[#8e8e93]">
               <span class="material-symbols-outlined text-[20px]">close</span>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <button type="button" onclick="window.SomaticShell && window.SomaticShell.abrirNotificaciones()" class="relative flex items-center gap-2.5 p-3 rounded-xl bg-[#18181d] hover:bg-[#232326] border border-white/[0.08] text-left transition-all">
+              <span class="material-symbols-outlined text-[18px] text-[#83da85]">notifications_active</span>
+              <div class="min-w-0">
+                <p class="text-xs font-bold text-white truncate">Notificaciones</p>
+                <p class="text-[10px] text-[#8e8e93] truncate">Alertas somáticas</p>
+              </div>
+              <span id="ss-notif-badge" class="hidden ml-auto min-w-[18px] h-4 px-1 rounded-full bg-[#83da85] text-[#08080a] text-[10px] font-extrabold items-center justify-center">0</span>
+            </button>
+            <button type="button" onclick="window.SomaticShell && window.SomaticShell.abrirPreferencias()" class="flex items-center gap-2.5 p-3 rounded-xl bg-[#18181d] hover:bg-[#232326] border border-white/[0.08] text-left transition-all">
+              <span class="material-symbols-outlined text-[18px] text-[#ffb961]">tune</span>
+              <div class="min-w-0">
+                <p class="text-xs font-bold text-white truncate">Preferencias</p>
+                <p class="text-[10px] text-[#8e8e93] truncate">Cero culpa y pausas</p>
+              </div>
+            </button>
+            <button type="button" onclick="window.SomaticShell && window.SomaticShell.abrirAtajos()" class="flex items-center gap-2.5 p-3 rounded-xl bg-[#18181d] hover:bg-[#232326] border border-white/[0.08] text-left transition-all">
+              <span class="material-symbols-outlined text-[18px] text-[#a855f7]">keyboard</span>
+              <div class="min-w-0">
+                <p class="text-xs font-bold text-white truncate">Atajos &amp; Focus</p>
+                <p class="text-[10px] text-[#8e8e93] truncate">Teclado y energía</p>
+              </div>
+            </button>
+            <button id="ss-btn-sync" type="button" onclick="window.AsistenteAuth && window.AsistenteAuth.abrirModalSync()" class="relative flex items-center gap-2.5 p-3 rounded-xl bg-[#18181d] hover:bg-[#232326] border border-white/[0.08] text-left transition-all text-[#83da85]">
+              <span id="ss-sync-icon" class="material-symbols-outlined text-[18px]">cloud_done</span>
+              <div class="min-w-0">
+                <p class="text-xs font-bold text-white truncate">Sincronización</p>
+                <p class="text-[10px] text-[#8e8e93] truncate">Notion y cola offline</p>
+              </div>
+              <span id="ss-sync-badge" class="hidden ml-auto min-w-[18px] h-4 px-1 rounded-full bg-[#ff5f52] text-white text-[10px] font-extrabold items-center justify-center">0</span>
             </button>
           </div>
 
@@ -323,8 +356,19 @@
     const profileBox = sidebar.lastElementChild;
     if (!profileBox || profileBox.dataset.ssProfileBound) return;
     profileBox.dataset.ssProfileBound = "1";
+    const avatarEl = profileBox.firstElementChild;
+    if (avatarEl) {
+      avatarEl.innerHTML = `<span class="material-symbols-outlined text-[18px] text-[#ffb961]">settings</span>`;
+    }
+    const textWrap = profileBox.children[1];
+    if (textWrap) {
+      const titleEl = textWrap.children[0];
+      const subEl = textWrap.children[1];
+      if (titleEl) titleEl.textContent = "Configuración";
+      if (subEl) subEl.textContent = "Cuenta, alertas y sync";
+    }
     profileBox.classList.add("cursor-pointer", "hover:bg-white/[0.05]", "rounded-xl", "py-2", "transition-all");
-    profileBox.title = "Cuenta, dispositivos y seguridad (Cambiar PIN / Cerrar sesión)";
+    profileBox.title = "Configuración, alertas, sincronización y seguridad";
     profileBox.setAttribute("role", "button");
     profileBox.setAttribute("tabindex", "0");
     profileBox.addEventListener("click", () => AsistenteAuth.abrirCuenta());
@@ -537,6 +581,8 @@
         ? `Entorno ${cfg.env} · Expira: ${new Date(sesion.expiresAt).toLocaleString("es-AR")}`
         : "Sin sesión iniciada";
       document.getElementById("ss-chg-pin-msg")?.classList.add("hidden");
+      _actualizarIndicadorSyncUI();
+      if (root.SomaticShell?._actualizarBadgeNotifs) root.SomaticShell._actualizarBadgeNotifs();
       m.classList.remove("hidden");
       m.classList.add("flex");
       this.cargarDispositivos();

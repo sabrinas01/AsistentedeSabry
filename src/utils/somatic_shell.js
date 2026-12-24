@@ -217,23 +217,9 @@
           <span class="material-symbols-outlined text-[15px] text-[#ff5f52]">search</span>
           <span class="hidden sm:inline">Ctrl+K</span>
         </button>
-        <button type="button" onclick="window.SomaticShell.abrirNotificaciones()" class="relative p-1.5 rounded-full hover:bg-white/[0.08] text-[#83da85] flex items-center" title="Notificaciones Somáticas (Ctrl + Shift + N)">
-          <span class="material-symbols-outlined text-[17px]">notifications_active</span>
-          <span id="ss-notif-badge" class="hidden absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-[#83da85] text-[#08080a] text-[10px] font-extrabold items-center justify-center">0</span>
-        </button>
-        <button type="button" onclick="window.SomaticShell.abrirPreferencias()" class="p-1.5 rounded-full hover:bg-white/[0.08] text-[#ffb961] flex items-center" title="Preferencias Somáticas">
-          <span class="material-symbols-outlined text-[17px]">tune</span>
-        </button>
-        <button type="button" onclick="window.SomaticShell.abrirAtajos()" class="p-1.5 rounded-full hover:bg-white/[0.08] text-[#a855f7] flex items-center" title="Atajos & Modo Focus (Ctrl + /)">
-          <span class="material-symbols-outlined text-[17px]">keyboard</span>
-        </button>
         <button type="button" onclick="if (typeof abrirAccesoRapidoOCR === 'function') abrirAccesoRapidoOCR()" class="px-2.5 py-1.5 rounded-full hover:bg-white/[0.08] text-[#83da85] text-[11px] font-semibold flex items-center gap-1" title="Escanear foto o texto para Notion">
           <span class="material-symbols-outlined text-[16px]">photo_camera</span>
           <span class="hidden sm:inline">Escanear</span>
-        </button>
-        <button id="ss-btn-sync" type="button" onclick="window.AsistenteAuth && window.AsistenteAuth.abrirModalSync()" class="relative p-1.5 rounded-full hover:bg-white/[0.08] text-[#83da85] flex items-center" title="Estado de sincronización con Notion">
-          <span id="ss-sync-icon" class="material-symbols-outlined text-[17px]">cloud_done</span>
-          <span id="ss-sync-badge" class="hidden absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-[#ff5f52] text-white text-[10px] font-extrabold items-center justify-center">0</span>
         </button>
       </div>
 

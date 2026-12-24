@@ -297,30 +297,6 @@
                     </div>
                 </section>
 
-                <!-- 1.2 CONTROLES MÉDICOS Y SALUD PENDIENTES -->
-                <section class="glass-card rounded-2xl p-8 border-l-4 border-l-[#00aaff] space-y-6">
-                    <div class="flex flex-wrap justify-between items-center gap-3">
-                        <div class="space-y-1">
-                            <p class="text-[11px] font-label-caps text-[#8e8e93] tracking-widest">TAREAS MÉDICAS</p>
-                            <h3 class="text-headline-md font-headline-md text-white">Controles médicos y salud pendientes</h3>
-                        </div>
-                        <div class="flex flex-wrap items-center gap-2">
-                            <a href="https://app.notion.com/p/1a8a38bb7a6e804aa8b1cb1e03e94716?v=1a8a38bb7a6e80cc95cf000c48a8ba99&source=copy_link"
-                               target="_blank" rel="noopener"
-                               class="bg-[#1c1c1f] hover:bg-[#232326] border border-[#232326] text-[#e5e2e1] font-semibold text-[13px] px-3.5 py-2.5 rounded-xl flex items-center gap-1.5 transition-all">
-                                <span>Ver en Notion</span>
-                                <span class="material-symbols-outlined text-[16px]">open_in_new</span>
-                            </a>
-                            <button type="button" onclick="abrirModalPendiente()"
-                                    class="bg-primary-container hover:bg-primary-container/90 text-on-primary-container font-bold text-[13px] px-4 py-2.5 rounded-xl flex items-center gap-1.5 transition-all active:scale-95">
-                                <span class="material-symbols-outlined text-[18px]">add</span>
-                                <span>Registrar pendiente</span>
-                            </button>
-                        </div>
-                    </div>
-                    <div id="list-pendientes-salud" class="space-y-3"></div>
-                </section>
-
                 <!-- 1.3 DIARIO DE SESIONES & MOVIMIENTO -->
                 <section class="glass-card rounded-2xl p-8 border-l-4 border-l-[#53a759] space-y-6">
                     <div class="flex flex-wrap justify-between items-center gap-3">
@@ -990,6 +966,7 @@
 
         function renderizarPendientesSalud() {
             const cont = document.getElementById("list-pendientes-salud");
+            if (!cont) return;
             const pendientes = (saludPendientes || []).filter(
                 (p) => (p.estado || "").trim().toLowerCase() === "sin empezar"
             );
