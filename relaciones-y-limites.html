@@ -259,6 +259,24 @@
                 </div>
             </div>
         </footer>
+        <div id="modal-guardrail-relaciones" class="fixed inset-0 z-[55] hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4" onclick="cerrarGuardrailRel()">
+            <div class="glass-card rounded-2xl p-6 w-full max-w-sm space-y-4 border border-[#ff5f52]/30" onclick="event.stopPropagation()">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-[#ff5f52]/15 flex items-center justify-center text-[#ff5f52]">
+                        <span class="material-symbols-outlined text-[20px]">delete_outline</span>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-bold text-white">Confirmar eliminación</h3>
+                        <p class="text-[11px] text-[#8e8e93]">Guardrail compasivo · Notion</p>
+                    </div>
+                </div>
+                <p class="text-[13px] text-[#e5e2e1] leading-relaxed">¿Deseás mandar este registro a la papelera de Notion?</p>
+                <div class="flex gap-2.5 pt-1">
+                    <button type="button" onclick="cerrarGuardrailRel()" class="flex-1 bg-[#1c1c1f] hover:bg-[#232326] text-white font-semibold text-[13px] py-2.5 rounded-xl">Cancelar</button>
+                    <button type="button" onclick="ejecutarEliminarRel()" class="flex-1 bg-[#ff5f52] hover:bg-[#ff4838] text-white font-bold text-[13px] py-2.5 rounded-xl">Mandar a papelera</button>
+                </div>
+            </div>
+        </div>
     </main>
 
     <!-- MODAL AFIRMACIÓN -->
@@ -544,7 +562,24 @@
             await despacharAccionRel(res.payload.page_id ? "actualizar_frase_relacion" : "crear_frase_relacion", res.payload, "¡Frase guardada en Notion!");
         }
 
-        async function eliminarPaginaRel(id) {
+        let _relPendingDeleteId = "";
+
+        function eliminarPaginaRel(id) {
+            if (!id) return;
+            _relPendingDeleteId = id;
+            const m = document.getElementById("modal-guardrail-relaciones");
+            if (m) { m.classList.remove("hidden"); m.classList.add("flex"); }
+        }
+
+        function cerrarGuardrailRel() {
+            _relPendingDeleteId = "";
+            const m = document.getElementById("modal-guardrail-relaciones");
+            if (m) { m.classList.add("hidden"); m.classList.remove("flex"); }
+        }
+
+        async function ejecutarEliminarRel() {
+            const id = _relPendingDeleteId;
+            cerrarGuardrailRel();
             if (!id) return;
             await despacharAccionRel("archivar_pagina", { page_id: id }, "¡Registro enviado a la papelera!");
         }
