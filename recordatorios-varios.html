@@ -213,13 +213,22 @@
                 </div>
             </section>
 
+            <!-- Filtros rápidos por vencimiento (Mobile y Desktop) -->
+            <section class="flex flex-wrap items-center gap-2" aria-label="Filtrar por vencimiento">
+                <button type="button" data-varios-filtro="todos" onclick="filtrarSeccionesVarios('todos')" class="px-3 py-1.5 rounded-full text-xs font-bold bg-[#ff5f52] text-white transition-all">Todos</button>
+                <button type="button" data-varios-filtro="hoy" onclick="filtrarSeccionesVarios('hoy')" class="px-3 py-1.5 rounded-full text-xs font-bold bg-[#18181b] border border-white/[0.08] text-[#a1a1aa] hover:text-white transition-all">Hoy</button>
+                <button type="button" data-varios-filtro="manana" onclick="filtrarSeccionesVarios('manana')" class="px-3 py-1.5 rounded-full text-xs font-bold bg-[#18181b] border border-white/[0.08] text-[#a1a1aa] hover:text-white transition-all">Mañana</button>
+                <button type="button" data-varios-filtro="ayer" onclick="filtrarSeccionesVarios('ayer')" class="px-3 py-1.5 rounded-full text-xs font-bold bg-[#18181b] border border-white/[0.08] text-[#a1a1aa] hover:text-white transition-all">Ayer</button>
+                <button type="button" data-varios-filtro="sin-fecha" onclick="filtrarSeccionesVarios('sin-fecha')" class="px-3 py-1.5 rounded-full text-xs font-bold bg-[#18181b] border border-white/[0.08] text-[#a1a1aa] hover:text-white transition-all">Sin fecha</button>
+            </section>
+
             <!-- =================================================== -->
             <!-- RECORDATORIOS VARIOS: HOY / MAÑANA / AYER / SIN FECHA -->
             <!-- =================================================== -->
             <section class="grid grid-cols-1 gap-grid-gutter">
 
                 <!-- Hoy -->
-                <article class="glass-card rounded-2xl p-5 sm:p-8 border-l-4 border-l-[#ff5f52] flex flex-col gap-5 shadow-2xl">
+                <article id="card-varios-hoy" data-varios-bloque="hoy" class="glass-card rounded-2xl p-5 sm:p-8 border-l-4 border-l-[#ff5f52] flex flex-col gap-5 shadow-2xl">
                     <div class="flex justify-between items-start">
                         <h2 class="text-headline-md font-headline-md text-white">Recordatorios de hoy</h2>
                         <div class="flex items-center gap-2">
@@ -235,7 +244,7 @@
                 </article>
 
                 <!-- Mañana -->
-                <article class="glass-card rounded-2xl p-5 sm:p-8 border-l-4 border-l-[#e49102] flex flex-col gap-5 shadow-2xl">
+                <article id="card-varios-manana" data-varios-bloque="manana" class="glass-card rounded-2xl p-5 sm:p-8 border-l-4 border-l-[#e49102] flex flex-col gap-5 shadow-2xl">
                     <div class="flex justify-between items-start">
                         <h2 class="text-headline-md font-headline-md text-white">Recordatorios de mañana</h2>
                         <div class="flex items-center gap-2">
@@ -251,7 +260,7 @@
                 </article>
 
                 <!-- Ayer -->
-                <article class="glass-card rounded-2xl p-5 sm:p-8 border-l-4 border-l-[#00aaff] flex flex-col gap-5 shadow-2xl">
+                <article id="card-varios-ayer" data-varios-bloque="ayer" class="glass-card rounded-2xl p-5 sm:p-8 border-l-4 border-l-[#00aaff] flex flex-col gap-5 shadow-2xl">
                     <div class="flex justify-between items-start">
                         <h2 class="text-headline-md font-headline-md text-white">Recordatorios de ayer</h2>
                         <div class="flex items-center gap-2">
@@ -447,6 +456,19 @@
         /**
          * Abre/cierra el menú lateral de navegación
          */
+        function filtrarSeccionesVarios(filtro) {
+            document.querySelectorAll("[data-varios-filtro]").forEach((btn) => {
+                const act = btn.getAttribute("data-varios-filtro") === filtro;
+                btn.className = act
+                    ? "px-3 py-1.5 rounded-full text-xs font-bold bg-[#ff5f52] text-white transition-all"
+                    : "px-3 py-1.5 rounded-full text-xs font-bold bg-[#18181b] border border-white/[0.08] text-[#a1a1aa] hover:text-white transition-all";
+            });
+            document.querySelectorAll("[data-varios-bloque]").forEach((card) => {
+                const bloque = card.getAttribute("data-varios-bloque");
+                card.classList.toggle("hidden", filtro !== "todos" && bloque !== filtro);
+            });
+        }
+
         function toggleMenu() {
             const sidebar = document.getElementById('sidebar');
             const overlay = document.getElementById('overlay');

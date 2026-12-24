@@ -436,24 +436,52 @@
         </div>
     </div>
 
-    <!-- SUBMODAL CREACIÓN EN VUELO: AUTOR (CAPA 2) -->
+    <!-- MODAL PASO 2: CREAR AUTORA (FLUJO LIMPIO 2 PASOS) -->
     <div id="modal-ocio-autor-vuelo" class="fixed inset-0 z-[55] hidden items-center justify-center bg-black/75 backdrop-blur-md p-4" onclick="cerrarSubmodalAutorOcio()">
-        <div class="glass-card rounded-2xl p-6 w-full max-w-sm space-y-4 border border-[#ffb961]/40 shadow-2xl" onclick="event.stopPropagation()">
+        <div class="glass-card rounded-2xl p-6 w-full max-w-md space-y-4 border border-[#ff5f52]/30 shadow-2xl" onclick="event.stopPropagation()">
             <div class="flex items-center justify-between">
-                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#ffb961]/15 text-[#ffb961] border border-[#ffb961]/30">CAPA 2 • AUTOR EN VUELO</span>
+                <div class="flex items-center gap-2 text-[11px] font-bold">
+                    <span class="px-2 py-0.5 rounded-full bg-white/[0.06] text-[#a1a1aa]">1 Nuevo libro</span>
+                    <span class="text-[#8e8e93]">→</span>
+                    <span class="px-2 py-0.5 rounded-full bg-[#ff5f52]/20 text-[#ff5f52] border border-[#ff5f52]/30">2 Crear autora</span>
+                </div>
                 <button type="button" onclick="cerrarSubmodalAutorOcio()" class="p-1 hover:bg-white/5 rounded-full text-[#8e8e93]">
                     <span class="material-symbols-outlined text-[18px]">close</span>
                 </button>
             </div>
-            <h3 class="text-base font-bold text-white">Nuevo Autor / Creador</h3>
+            <div>
+                <h3 class="text-base font-bold text-white">Nueva autora</h3>
+                <p class="text-xs text-[#8e8e93]">Al guardar, se vincula automáticamente a tu libro sin perder lo que cargaste.</p>
+            </div>
+            <p id="ocio-av-draft-banner" class="hidden text-xs text-[#ffb961] bg-[#ffb961]/10 border border-[#ffb961]/25 rounded-xl px-3 py-2"></p>
             <form onsubmit="return guardarSubmodalAutorOcio(event)" class="space-y-3">
-                <input id="ocio-av-nombre" type="text" required maxlength="120" placeholder="Nombre del autor (ej. Brené Brown)" class="w-full px-3.5 py-2.5 rounded-xl bg-[#08080a] border border-white/[0.08] text-sm text-white outline-none focus:border-[#ffb961]" />
-                <input id="ocio-av-nota" type="text" maxlength="120" placeholder="Nota o estilo opcional" class="w-full px-3.5 py-2 rounded-xl bg-[#08080a] border border-white/[0.08] text-xs text-white outline-none" />
+                <input id="ocio-av-nombre" type="text" required maxlength="120" placeholder="Nombre completo (ej. Brené Brown)" class="w-full px-3.5 py-2.5 rounded-xl bg-[#08080a] border border-white/[0.08] text-sm text-white outline-none focus:border-[#ff5f52]" />
+                <input id="ocio-av-nota" type="text" maxlength="120" placeholder="Especialidad o nota opcional" class="w-full px-3.5 py-2 rounded-xl bg-[#08080a] border border-white/[0.08] text-xs text-white outline-none" />
                 <div class="flex gap-2 pt-1">
-                    <button type="button" onclick="cerrarSubmodalAutorOcio()" class="flex-1 py-2.5 rounded-xl bg-[#18181d] text-white text-xs font-semibold">Volver</button>
-                    <button type="submit" class="flex-1 py-2.5 rounded-xl bg-[#ffb961] text-[#08080a] text-xs font-bold">Guardar y vincular</button>
+                    <button type="button" onclick="cerrarSubmodalAutorOcio()" class="flex-1 py-2.5 rounded-xl bg-[#18181d] text-white text-xs font-semibold">← Volver al libro</button>
+                    <button type="submit" class="flex-1 py-2.5 rounded-xl bg-[#ff5f52] text-white text-xs font-bold">Guardar autora y vincular</button>
                 </div>
             </form>
+        </div>
+    </div>
+
+    <!-- MODAL GUARDRAIL ELIMINAR OCIO -->
+    <div id="modal-guardrail-ocio" class="fixed inset-0 z-[55] hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4" onclick="cerrarGuardrailOcio()">
+        <div class="glass-card rounded-2xl p-6 w-full max-w-sm space-y-4 border border-[#ff5f52]/30" onclick="event.stopPropagation()">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-[#ff5f52]/15 flex items-center justify-center text-[#ff5f52]">
+                    <span class="material-symbols-outlined text-[20px]">delete_outline</span>
+                </div>
+                <div>
+                    <h3 class="text-base font-bold text-white">Confirmar eliminación</h3>
+                    <p class="text-[11px] text-[#8e8e93]">Guardrail compasivo · Notion</p>
+                </div>
+            </div>
+            <p class="text-[13px] text-[#e5e2e1] leading-relaxed">¿Deseás mandar este registro de Ocio a la papelera de Notion?</p>
+            <div class="flex gap-2.5 pt-1">
+                <button type="button" onclick="cerrarGuardrailOcio()" class="flex-1 bg-[#1c1c1f] hover:bg-[#232326] text-white font-semibold text-[13px] py-2.5 rounded-xl">Cancelar</button>
+                <button type="button" onclick="ejecutarEliminarOcio()" class="flex-1 bg-[#ff5f52] hover:bg-[#ff4838] text-white font-bold text-[13px] py-2.5 rounded-xl">Mandar a papelera</button>
+            </div>
         </div>
     </div>
 
@@ -961,14 +989,31 @@
             await despacharAccionOcioNotion(accion, payload, msgOk);
         }
 
-        async function eliminarItemOcio(tipo, id) {
+        let _ocioPendingDelete = null;
+
+        function eliminarItemOcio(tipo, id) {
             if (id && !id.startsWith("lib-") && !id.startsWith("ser-") && !id.startsWith("pel-") && !id.startsWith("ocio-")) {
-                await despacharAccionOcioNotion("archivar_pagina", { page_id: id }, "¡Registro enviado a la papelera!");
+                _ocioPendingDelete = { tipo, id };
+                const m = document.getElementById("modal-guardrail-ocio");
+                if (m) { m.classList.remove("hidden"); m.classList.add("flex"); }
                 return;
             }
             ocioDatos[tipo] = (ocioDatos[tipo] || []).filter((x) => x.id !== id);
             guardarDatosOcio();
             renderizarTodoOcio();
+        }
+
+        function cerrarGuardrailOcio() {
+            _ocioPendingDelete = null;
+            const m = document.getElementById("modal-guardrail-ocio");
+            if (m) { m.classList.add("hidden"); m.classList.remove("flex"); }
+        }
+
+        async function ejecutarEliminarOcio() {
+            const target = _ocioPendingDelete;
+            cerrarGuardrailOcio();
+            if (!target || !target.id) return;
+            await despacharAccionOcioNotion("archivar_pagina", { page_id: target.id }, "¡Registro enviado a la papelera!");
         }
 
         function moverKanban(id, dir) {
@@ -1056,6 +1101,16 @@
         function abrirSubmodalAutorOcio() {
             document.getElementById("ocio-av-nombre").value = "";
             document.getElementById("ocio-av-nota").value = "";
+            const tituloLibro = (document.getElementById("inputTitle")?.value || "").trim();
+            const banner = document.getElementById("ocio-av-draft-banner");
+            if (banner) {
+                banner.textContent = tituloLibro
+                    ? `Tu libro «${tituloLibro}» queda guardado mientras creás a la autora.`
+                    : "Tu borrador del libro queda guardado mientras creás a la autora.";
+                banner.classList.remove("hidden");
+            }
+            const mediaM = document.getElementById("mediaModal");
+            if (mediaM) { mediaM.classList.add("hidden"); mediaM.classList.remove("flex"); }
             const m = document.getElementById("modal-ocio-autor-vuelo");
             m.classList.remove("hidden"); m.classList.add("flex");
             setTimeout(() => document.getElementById("ocio-av-nombre").focus(), 30);
@@ -1064,6 +1119,8 @@
         function cerrarSubmodalAutorOcio() {
             const m = document.getElementById("modal-ocio-autor-vuelo");
             m.classList.add("hidden"); m.classList.remove("flex");
+            const mediaM = document.getElementById("mediaModal");
+            if (mediaM) { mediaM.classList.remove("hidden"); mediaM.classList.add("flex"); }
         }
 
         function guardarSubmodalAutorOcio(event) {

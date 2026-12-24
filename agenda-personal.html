@@ -406,6 +406,10 @@
                     <span>Eliminar evento</span>
                 </button>
                 <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full sm:w-auto">
+                    <button type="button" onclick="abrirModalCancelarReprogramar()" class="w-full sm:w-auto justify-center px-3.5 py-2.5 rounded-xl bg-[#1c1c1f] hover:bg-[#232326] border border-white/[0.1] text-[#e2beba] text-xs font-bold inline-flex items-center gap-1.5 transition-all">
+                        <span class="material-symbols-outlined text-[16px]">event_repeat</span>
+                        <span>Reprogramar</span>
+                    </button>
                     <button id="det-ev-btn-posponer" type="button" onclick="posponerEvento30Min()" class="w-full sm:w-auto justify-center px-3.5 py-2.5 rounded-xl bg-[#1c1c1f] hover:bg-[#232326] border border-white/[0.1] text-[#ffb961] text-xs font-bold inline-flex items-center gap-1.5 transition-all">
                         <span class="material-symbols-outlined text-[16px]">more_time</span>
                         <span>Posponer 30 min</span>
@@ -417,6 +421,44 @@
                     </button>
                 </div>
             </div>
+        </div>
+    </div>
+
+    <!-- MODAL CANCELAR O REPROGRAMAR EVENTO -->
+    <div id="modal-cancelar-reprogramar" class="fixed inset-0 z-[55] hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4" onclick="cerrarModalCancelarReprogramar()">
+        <div class="glass-card rounded-2xl p-6 w-full max-w-md space-y-4 border border-[#ffb961]/30" onclick="event.stopPropagation()">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <span class="material-symbols-outlined text-[20px] text-[#ffb961]">event_repeat</span>
+                    <h3 class="text-base font-bold text-white">Cancelar o reprogramar evento</h3>
+                </div>
+                <button type="button" onclick="cerrarModalCancelarReprogramar()" class="p-1.5 hover:bg-white/5 rounded-full text-[#8e8e93]">
+                    <span class="material-symbols-outlined text-[20px]">close</span>
+                </button>
+            </div>
+            <p id="cr-ev-nombre" class="text-sm font-semibold text-white bg-[#18181d] border border-white/[0.06] rounded-xl px-3.5 py-2.5"></p>
+            <form onsubmit="return guardarReprogramacionEvento(event)" class="space-y-3">
+                <div>
+                    <label for="cr-ev-fecha" class="block text-[11px] font-label-caps text-[#8e8e93] mb-1">Nueva fecha *</label>
+                    <input id="cr-ev-fecha" type="date" required class="w-full bg-[#1c1c1f] border border-[#232326] rounded-lg px-3 py-2 text-white text-sm" />
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label for="cr-ev-hora-inicio" class="block text-[11px] font-label-caps text-[#8e8e93] mb-1">Hora inicio</label>
+                        <input id="cr-ev-hora-inicio" type="time" class="w-full bg-[#1c1c1f] border border-[#232326] rounded-lg px-3 py-2 text-white text-sm" />
+                    </div>
+                    <div>
+                        <label for="cr-ev-hora-fin" class="block text-[11px] font-label-caps text-[#8e8e93] mb-1">Hora fin</label>
+                        <input id="cr-ev-hora-fin" type="time" class="w-full bg-[#1c1c1f] border border-[#232326] rounded-lg px-3 py-2 text-white text-sm" />
+                    </div>
+                </div>
+                <p id="cr-ev-err" class="hidden text-xs text-[#ff5f52] font-semibold"></p>
+                <div class="flex flex-col sm:flex-row gap-2 pt-2">
+                    <button type="button" onclick="cancelarEventoDesdeCR()" class="px-4 py-2.5 rounded-xl bg-[#ff5f52]/15 hover:bg-[#ff5f52]/25 border border-[#ff5f52]/30 text-[#ff5f52] text-xs font-bold">Cancelar evento</button>
+                    <button type="button" onclick="cerrarModalCancelarReprogramar()" class="flex-1 px-4 py-2.5 rounded-xl bg-[#1c1c1f] hover:bg-[#232326] text-white text-xs font-semibold">Volver</button>
+                    <button type="submit" class="flex-1 px-4 py-2.5 rounded-xl bg-[#ffb961] hover:bg-[#ffb961]/90 text-[#08080a] text-xs font-extrabold">Reprogramar</button>
+                </div>
+            </form>
         </div>
     </div>
 
@@ -1077,6 +1119,66 @@
             if (!_detalleEventoTarget) return;
             const { prefijo, idx } = _detalleEventoTarget;
             cerrarModalDetalleEvento();
+            confirmarEliminarEvento(prefijo, idx);
+        }
+
+        let _crEventoTarget = null;
+
+        function abrirModalCancelarReprogramar() {
+            if (!_detalleEventoTarget) return;
+            _crEventoTarget = { ..._detalleEventoTarget };
+            const { item } = _crEventoTarget;
+            const inicio = extraerFechaYHora(item.inicio);
+            const fin = extraerFechaYHora(item.fin);
+            cerrarModalDetalleEvento();
+            document.getElementById("cr-ev-nombre").textContent = item.nombre || "Evento";
+            document.getElementById("cr-ev-fecha").value = inicio.fecha || "";
+            document.getElementById("cr-ev-hora-inicio").value = inicio.hora || "";
+            document.getElementById("cr-ev-hora-fin").value = fin.hora || "";
+            const err = document.getElementById("cr-ev-err");
+            if (err) { err.textContent = ""; err.classList.add("hidden"); }
+            const m = document.getElementById("modal-cancelar-reprogramar");
+            if (m) { m.classList.remove("hidden"); m.classList.add("flex"); }
+        }
+
+        function cerrarModalCancelarReprogramar() {
+            const m = document.getElementById("modal-cancelar-reprogramar");
+            if (m) { m.classList.add("hidden"); m.classList.remove("flex"); }
+        }
+
+        async function guardarReprogramacionEvento(ev) {
+            if (ev) ev.preventDefault();
+            if (!_crEventoTarget || !_crEventoTarget.item) return false;
+            const { item } = _crEventoTarget;
+            const fecha = document.getElementById("cr-ev-fecha").value;
+            const horaInicio = document.getElementById("cr-ev-hora-inicio").value;
+            const horaFin = document.getElementById("cr-ev-hora-fin").value;
+            const valid = construirPayloadEvento({
+                nombre: item.nombre || "Evento",
+                fecha,
+                horaInicio,
+                horaFin,
+                estado: item.estado || "Sin empezar",
+                tipo: item.tipo || "",
+                prioridad: item.prioridad || "",
+                descripcion: item.descripcion || "",
+            });
+            if (!valid.ok) {
+                const err = document.getElementById("cr-ev-err");
+                if (err) { err.textContent = valid.error; err.classList.remove("hidden"); }
+                return false;
+            }
+            const token = obtenerTokenGuardado();
+            if (!token) { cerrarModalCancelarReprogramar(); abrirModalToken(); return false; }
+            cerrarModalCancelarReprogramar();
+            await ejecutarEscrituraNotion("actualizar_evento", { page_id: item.id, ...valid.payload }, "¡Evento reprogramado en Notion!");
+            return false;
+        }
+
+        function cancelarEventoDesdeCR() {
+            if (!_crEventoTarget) return;
+            const { prefijo, idx } = _crEventoTarget;
+            cerrarModalCancelarReprogramar();
             confirmarEliminarEvento(prefijo, idx);
         }
 

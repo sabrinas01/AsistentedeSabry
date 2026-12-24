@@ -607,7 +607,14 @@
         }
 
         function abrirModal(id) { document.getElementById(id).classList.remove("hidden"); document.getElementById(id).classList.add("flex"); }
-        function cerrarModal(id) { document.getElementById(id).classList.add("hidden"); document.getElementById(id).classList.remove("flex"); }
+        function cerrarModal(id) {
+            document.getElementById(id).classList.add("hidden");
+            document.getElementById(id).classList.remove("flex");
+            if (id === "modal-formacion" && _habitoPausadoParaFormacion) {
+                _habitoPausadoParaFormacion = false;
+                abrirModal("modal-habito");
+            }
+        }
 
         function abrirModalHabito(modPre) {
             document.getElementById("form-habito").reset();
@@ -987,7 +994,16 @@
 
         function abrirFormacionEnVueloDesdeHabito() {
             _habitoPausadoParaFormacion = true;
+            document.getElementById("modal-habito").classList.add("hidden");
+            document.getElementById("modal-habito").classList.remove("flex");
             abrirModalFormacion();
+            const nombreHab = (document.getElementById("hab-nombre")?.value || "").trim();
+            const titEl = document.getElementById("form-modal-titulo");
+            if (titEl) {
+                titEl.textContent = nombreHab
+                    ? `Paso 2: Nueva formación (borrador «${nombreHab}» guardado)`
+                    : "Paso 2: Nueva formación";
+            }
         }
 
         document.addEventListener("DOMContentLoaded", renderizarHeatmapHabitos);
