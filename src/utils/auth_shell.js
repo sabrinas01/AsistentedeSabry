@@ -121,15 +121,7 @@
             </button>
           </div>
 
-          <div class="grid grid-cols-2 gap-2.5">
-            <button type="button" onclick="window.SomaticShell && window.SomaticShell.abrirNotificaciones()" class="relative flex items-center gap-2.5 p-3 rounded-xl bg-[#18181d] hover:bg-[#232326] border border-white/[0.08] text-left transition-all">
-              <span class="material-symbols-outlined text-[18px] text-[#83da85]">notifications_active</span>
-              <div class="min-w-0">
-                <p class="text-xs font-bold text-white truncate">Notificaciones</p>
-                <p class="text-[10px] text-[#8e8e93] truncate">Alertas somáticas</p>
-              </div>
-              <span id="ss-notif-badge" class="hidden ml-auto min-w-[18px] h-4 px-1 rounded-full bg-[#83da85] text-[#08080a] text-[10px] font-extrabold items-center justify-center">0</span>
-            </button>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
             <button type="button" onclick="window.SomaticShell && window.SomaticShell.abrirPreferencias()" class="flex items-center gap-2.5 p-3 rounded-xl bg-[#18181d] hover:bg-[#232326] border border-white/[0.08] text-left transition-all">
               <span class="material-symbols-outlined text-[18px] text-[#ffb961]">tune</span>
               <div class="min-w-0">

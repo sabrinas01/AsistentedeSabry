@@ -217,6 +217,10 @@
           <span class="material-symbols-outlined text-[15px] text-[#ff5f52]">search</span>
           <span class="hidden sm:inline">Ctrl+K</span>
         </button>
+        <button type="button" onclick="window.SomaticShell.abrirNotificaciones()" class="relative p-1.5 rounded-full hover:bg-white/[0.08] text-[#83da85] flex items-center" title="Notificaciones Somáticas (Ctrl + Shift + N)">
+          <span class="material-symbols-outlined text-[17px]">notifications_active</span>
+          <span id="ss-notif-badge" class="hidden absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-[#83da85] text-[#08080a] text-[10px] font-extrabold items-center justify-center">0</span>
+        </button>
         <button type="button" onclick="if (typeof abrirAccesoRapidoOCR === 'function') abrirAccesoRapidoOCR()" class="px-2.5 py-1.5 rounded-full hover:bg-white/[0.08] text-[#83da85] text-[11px] font-semibold flex items-center gap-1" title="Escanear foto o texto para Notion">
           <span class="material-symbols-outlined text-[16px]">photo_camera</span>
           <span class="hidden sm:inline">Escanear</span>
