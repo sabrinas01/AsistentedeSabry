@@ -2987,12 +2987,53 @@ def sincronizar_time_blocks(timestamps=None, app_version=None):
         t for t in _extraer_constante_json_html(BASE_DIR / "recordatorios-diarios.html", "tareasDiariasHoy", [])
         if "sin empezar" in (t.get("estado") or "").lower()
     ]
+    habitos_raw = _extraer_constante_json_html(BASE_DIR / "habitos-y-disciplina.html", "habitosRegistros", [])
+    habitos_tray = [
+        {
+            "id": h.get("id", ""),
+            "nombre": h.get("nombre") or "Hábito",
+            "frecuencia": h.get("categoria") or h.get("modulo") or "Hábito",
+            "estado": h.get("estado") or "",
+        }
+        for h in habitos_raw
+        if isinstance(h, dict) and h.get("id") and (h.get("estado") or "").strip().lower() not in ("completado", "hecho", "hecha")
+    ]
+    ocio_tray = []
+    for key_ocio, tipo_lbl in (
+        ("ocioLibrosNotion", "Libro"),
+        ("ocioSeriesNotion", "Serie"),
+        ("ocioPeliculasNotion", "Película"),
+    ):
+        for it in _extraer_constante_json_html(BASE_DIR / "ocio.html", key_ocio, []):
+            if not isinstance(it, dict) or not it.get("id"):
+                continue
+            est = (it.get("estado") or "").strip().lower()
+            if est in ("leído", "leido", "visto", "vista", "terminado", "terminada", "finalizado", "completado", "abandonado"):
+                continue
+            ocio_tray.append({
+                "id": it.get("id", ""),
+                "titulo": it.get("titulo") or it.get("nombre") or tipo_lbl,
+                "tipo": tipo_lbl,
+                "estado": it.get("estado") or "Pendiente",
+            })
+    relaciones_tray = [
+        {
+            "id": r.get("id", ""),
+            "titulo": r.get("afirmacion") or r.get("titulo") or "Relaciones",
+            "contexto": r.get("categoria") or r.get("contexto") or "Relaciones",
+        }
+        for r in _extraer_constante_json_html(BASE_DIR / "relaciones-y-limites.html", "relacionesAfirmaciones", [])
+        if isinstance(r, dict) and r.get("id")
+    ]
     tray_data = {
         "diariosHoy": diarios_hoy,
         "variosHoy": _extraer_constante_json_html(BASE_DIR / "recordatorios-varios.html", "recordatoriosVariosHoy", []),
         "variosSinFecha": _extraer_constante_json_html(BASE_DIR / "recordatorios-varios.html", "recordatoriosVariosSinFecha", []),
         "agendaHoy": _extraer_constante_json_html(BASE_DIR / "agenda-personal.html", "agendaEventosHoy", []),
         "agendaManana": _extraer_constante_json_html(BASE_DIR / "agenda-personal.html", "agendaEventosManana", []),
+        "habitos": habitos_tray,
+        "ocio": ocio_tray,
+        "relaciones": relaciones_tray,
     }
 
     # Mapa rápido de estados conocidos desde Foco Diario (Metas)
@@ -3146,6 +3187,48 @@ def _construir_propiedades_time_block(datos):
     return props
 
 
+def _sincronizar_sueno_salud_desde_tb(datos):
+    """Si el bloque corresponde a Dormir/Sueño, sincroniza las horas de sueño en Salud (DB_SALUD_ENERGIA)."""
+    if not DB_SALUD_ENERGIA:
+        return
+    titulo = (datos.get("titulo") or "").strip().lower()
+    cat = (datos.get("categoria") or "").strip().lower()
+    if "dormir" not in titulo and "sueño" not in cat and "sueno" not in cat:
+        return
+    try:
+        ini = int(datos.get("inicio_min"))
+        fin = int(datos.get("fin_min"))
+    except (TypeError, ValueError):
+        return
+    if fin <= ini:
+        return
+    horas = round((fin - ini) / 60.0, 2)
+    fecha = (datos.get("fecha") or "").strip() or datetime.now(ZONA_ARGENTINA).strftime("%Y-%m-%d")
+    nombre_reg = f"😴 Horas de sueño ({fecha})"
+    pct = min(100, max(1, round((horas / 8.0) * 100)))
+    props = _construir_propiedades_energia_salud({
+        "nombre": nombre_reg,
+        "tipo": "😴 Horas de sueño",
+        "porcentaje": pct,
+        "detalle": f"{horas:g} hs registradas desde Planificador ({fecha})",
+    })
+    try:
+        existentes, _ = _consultar_bd_salud(DB_SALUD_ENERGIA, "SALUD ENERGIA", page_size=50)
+        page_id = ""
+        for p in existentes:
+            t = "".join(x.get("plain_text", "") for x in ((p.get("properties") or {}).get("Nombre") or {}).get("title", []))
+            if t.strip() == nombre_reg:
+                page_id = p.get("id", "")
+                break
+        if page_id:
+            _ejecutar_request_notion("PATCH", f"https://api.notion.com/v1/pages/{page_id}", {"properties": props}, "SYNC SUENO SALUD")
+        else:
+            _ejecutar_request_notion("POST", "https://api.notion.com/v1/pages", {"parent": {"database_id": DB_SALUD_ENERGIA}, "properties": props}, "SYNC SUENO SALUD")
+        print(f"✅ [SUEÑO → SALUD]: {horas:g} hs sincronizadas para {fecha}.")
+    except Exception as exc:
+        print(f"⚠️ [SUEÑO → SALUD]: no se pudo sincronizar ({exc}).")
+
+
 def crear_time_block(datos):
     if not DB_TIME_BLOCKS:
         print("❌ [CREAR TIME BLOCK]: NOTION_DB_TIME_BLOCKS no configurada.")
@@ -3153,6 +3236,7 @@ def crear_time_block(datos):
     props = _construir_propiedades_time_block(datos)
     res = _ejecutar_request_notion("POST", "https://api.notion.com/v1/pages", {"parent": {"database_id": DB_TIME_BLOCKS}, "icon": {"type": "emoji", "emoji": "⏱️"}, "properties": props}, "CREAR TIME BLOCK")
     print(f"✅ [TIME BLOCK]: '{datos.get('titulo')}' creado ({res.get('id', '?')}).")
+    _sincronizar_sueno_salud_desde_tb(datos)
 
 
 def _buscar_page_id_time_block(datos):
@@ -3194,6 +3278,7 @@ def actualizar_time_block(datos):
     else:
         _ejecutar_request_notion("PATCH", f"https://api.notion.com/v1/pages/{page_id}", {"properties": props}, "ACTUALIZAR TIME BLOCK")
         print(f"✅ [TIME BLOCK]: '{datos.get('titulo')}' ({page_id}) actualizado.")
+    _sincronizar_sueno_salud_desde_tb(datos)
 
     if datos.get("sync_origen"):
         origen = (datos.get("origen") or "").strip()

@@ -261,36 +261,20 @@
                         </section>
                     </div>
 
-                    <!-- VISTA 360 (RELOJ 24 HS) + GRILLA AM/PM 00:00 - 23:45 -->
+                    <!-- VISTA 360 (RELOJ CIRCULAR 24 HS) -->
                     <div id="tb-schedule-panel" role="tabpanel" aria-labelledby="tb-mobile-tab-grilla" tabindex="0" class="lg:col-span-8 rounded-2xl bg-[#111115] border border-white/[0.08] overflow-hidden flex flex-col">
                         <div class="px-4 py-2.5 bg-[#18181d] border-b border-white/[0.06] flex flex-wrap items-center justify-between gap-2 text-xs">
-                            <div class="flex items-center gap-3">
+                            <div class="flex items-center gap-2.5">
                                 <span id="tb-fecha-label" class="font-bold text-white">Hoy</span>
-                                <div class="inline-flex items-center rounded-xl bg-[#111115] border border-white/[0.08] p-0.5 gap-0.5" role="tablist" aria-label="Modo de visualización del día">
-                                    <button id="tb-view-tab-reloj" type="button" onclick="cambiarModoPlanificadorTB('reloj')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-[#ff5f52] text-[#08080a] transition-all">Reloj 24 hs</button>
-                                    <button id="tb-view-tab-grilla" type="button" onclick="cambiarModoPlanificadorTB('grilla')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold text-[#a1a1aa] hover:text-white transition-all">Grilla AM / PM</button>
-                                </div>
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#ff5f52]/15 text-[#ff5f52] border border-[#ff5f52]/30">Vista 360 · Reloj 24 hs</span>
                             </div>
-                            <div class="flex items-center gap-2">
-                                <span class="hidden sm:inline text-[11px] text-[#8e8e93]">Tocá una hora o bloque para crear/editar · Arrastrá en grilla</span>
-                                <button id="tb-mobile-grid-toggle" type="button" onclick="toggleVistaGrillaTB()" aria-expanded="false" aria-controls="tb-grid-scroll" class="hidden px-2.5 py-1.5 rounded-lg bg-[#232326] text-[#ffb4aa] font-bold">Ver grilla horaria</button>
-                            </div>
+                            <span class="text-[11px] text-[#8e8e93]">Tocá una hora para crear/colocar · Tocá un arco para editar o eliminar</span>
                         </div>
                         <div id="tb-reloj-24h-panel" class="p-4 sm:p-6 flex flex-col items-center gap-4">
                             <div id="tb-reloj-24h-svg-wrap" class="w-full max-w-[440px] aspect-square flex items-center justify-center"></div>
                             <div id="tb-reloj-24h-leyenda" class="flex flex-wrap items-center justify-center gap-2 text-[11px]"></div>
+                            <div id="tb-reloj-24h-lista" class="w-full space-y-2 pt-2 border-t border-white/[0.06]"></div>
                         </div>
-                        <div id="tb-grid-scroll" class="hidden h-[560px] overflow-y-auto relative select-none">
-                            <div id="tb-timeline" class="relative" style="height: 2112px;">
-                                <div id="tb-slots-layer" class="absolute inset-0"></div>
-                                <div id="tb-now-line" class="hidden absolute left-14 right-2 z-20 pointer-events-none flex items-center">
-                                    <span class="w-2 h-2 rounded-full bg-[#ff5f52] -ml-1"></span>
-                                    <div class="flex-1 h-[2px] bg-[#ff5f52] shadow-[0_0_8px_#ff5f52]"></div>
-                                </div>
-                                <div id="tb-blocks-layer" class="absolute top-0 bottom-0 left-16 right-2 pointer-events-none z-10"></div>
-                            </div>
-                        </div>
-                        <div id="tb-mobile-list" class="hidden p-3 space-y-3" aria-label="Bloques de tiempo del día"></div>
                     </div>
                 </div>
             </section>

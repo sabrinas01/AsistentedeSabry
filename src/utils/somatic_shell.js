@@ -27,6 +27,7 @@
   const PROTECCION_LUTEA_NOTIF_ID = "n-bio-proteccion-lutea";
   const CERVICAL_NOTIF_ID = "n-bio-cervical";
   const HIDRATACION_NOTIF_ID = "n-bio-hidratacion";
+  const ENERGIA_NOTIF_ID = "n-bio-energia-recarga";
   const GITHUB_OWNER = "sabrinas01";
   const GITHUB_REPO = "Flow_Auditor";
 
@@ -51,6 +52,8 @@
     sobrecargaVFC: true,
     hidratacion: true,
     tensionCervical: true,
+    energiaRecarga: true,
+    energiaIntervaloHoras: 4,
     loteCompasivo: true,
     ceroCulpa: true,
     blindajeNocturno: true,
@@ -446,11 +449,12 @@
         const t = document.getElementById("ss-toast-pausa");
         if (t) t.classList.add("hidden");
       }
-      if (id === CERVICAL_NOTIF_ID || id === HIDRATACION_NOTIF_ID) {
+      if (id === CERVICAL_NOTIF_ID || id === HIDRATACION_NOTIF_ID || id === ENERGIA_NOTIF_ID) {
         try {
           const timers = JSON.parse(localStorage.getItem(TIMERS_KEY) || "{}");
           if (id === CERVICAL_NOTIF_ID) timers.lastCervicalMs = Date.now();
           if (id === HIDRATACION_NOTIF_ID) timers.lastHydrationMs = Date.now();
+          if (id === ENERGIA_NOTIF_ID) timers.lastEnergiaMs = Date.now();
           localStorage.setItem(TIMERS_KEY, JSON.stringify(timers));
         } catch (e) {}
       }
@@ -677,13 +681,14 @@
       let timersDirty = false;
       if (!Number.isFinite(Number(timers.lastCervicalMs))) { timers.lastCervicalMs = ahoraMs; timersDirty = true; }
       if (!Number.isFinite(Number(timers.lastHydrationMs))) { timers.lastHydrationMs = ahoraMs; timersDirty = true; }
+      if (!Number.isFinite(Number(timers.lastEnergiaMs))) { timers.lastEnergiaMs = ahoraMs; timersDirty = true; }
       if (timersDirty) {
         try { localStorage.setItem(TIMERS_KEY, JSON.stringify(timers)); } catch (e) {}
       }
 
       const existentes = leerNotifs();
       const mapExist = new Map(existentes.map((n) => [n.id, n]));
-      const idsControlados = new Set([TRANSICION_NOTIF_ID, PROTECCION_LUTEA_NOTIF_ID, CERVICAL_NOTIF_ID, HIDRATACION_NOTIF_ID, "n-bio-1"]);
+      const idsControlados = new Set([TRANSICION_NOTIF_ID, PROTECCION_LUTEA_NOTIF_ID, CERVICAL_NOTIF_ID, HIDRATACION_NOTIF_ID, ENERGIA_NOTIF_ID, "n-bio-1"]);
       const base = existentes.filter((n) => !idsControlados.has(n.id));
       const nuevas = [];
 
@@ -744,6 +749,23 @@
             hora: "Cada 2h",
             titulo: "Hidratación & enraizamiento",
             detalle: "Tomá un vaso de agua y apoyá los pies firmes en el suelo.",
+          });
+        }
+      }
+
+      // 5. Energía y Factor de Recarga (cada 4 o 5 horas)
+      if (prefs.energiaRecarga) {
+        const yaExiste = mapExist.get(ENERGIA_NOTIF_ID);
+        const intervaloHs = Number(prefs.energiaIntervaloHoras) === 5 ? 5 : 4;
+        const elapsedEnergia = (ahoraMs - Number(timers.lastEnergiaMs)) >= intervaloHs * 3600000;
+        if (yaExiste || (permiteDisparoAuto && elapsedEnergia)) {
+          nuevas.push(yaExiste || {
+            id: ENERGIA_NOTIF_ID,
+            cat: "Biológicas",
+            hora: `Cada ${intervaloHs}h`,
+            titulo: "⚡ Registrar Energía y Factor de recarga",
+            detalle: "¿Cómo está tu energía ahora y qué factor te ayuda a recargar?",
+            href: "salud.html#modal-energia",
           });
         }
       }
@@ -1347,6 +1369,7 @@
       const items = [
         ["transicionHormonal", "Transición Hormonal (Ciclo Femenino)", "Aviso en badge y drawer 1 día antes de fase lútea"],
         ["sobrecargaVFC", "Detector de Sobrecarga Simpática", "Alerta ≥ 2h continuas sin pausa en el planificador"],
+        ["energiaRecarga", "Energía y Factor de Recarga", "Recordatorio cada 4 o 5 hs para registrar energía en Salud"],
         ["hidratacion", "Hidratación & Enraizamiento", "Recordatorio en badge y drawer cada 120 min"],
         ["tensionCervical", "Tensión Cervical & Postura", "Sugerencia en badge y drawer cada 90 min"],
         ["loteCompasivo", "Lote Compasivo (Batching Calmado)", "Agrupa avisos automáticos en 09:30 • 14:00 • 19:30"],
@@ -1372,7 +1395,20 @@
           <p id="ss-push-status-msg" class="text-[11px] hidden"></p>
         </div>`;
 
-      document.getElementById("ss-prefs-list").innerHTML = cardPushHtml + items.map(([key, tit, desc]) => `
+      const intervaloEnergia = Number(prefs.energiaIntervaloHoras) === 5 ? 5 : 4;
+      const cardEnergiaHtml = `
+        <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-[#18181d] border border-[#ffb961]/25">
+          <div>
+            <p class="text-[12px] font-bold text-[#ffb961]">Frecuencia de aviso Energía &amp; Recarga</p>
+            <p class="text-[11px] text-[#8e8e93]">Elegí cada cuántas horas recibir el recordatorio</p>
+          </div>
+          <select aria-label="Intervalo de recordatorio de energía" onchange="window.SomaticShell._setEnergiaIntervalo(this.value)" class="bg-[#111115] border border-white/[0.12] rounded-lg px-2.5 py-1.5 text-xs font-bold text-white">
+            <option value="4" ${intervaloEnergia === 4 ? "selected" : ""}>Cada 4 hs</option>
+            <option value="5" ${intervaloEnergia === 5 ? "selected" : ""}>Cada 5 hs</option>
+          </select>
+        </div>`;
+
+      document.getElementById("ss-prefs-list").innerHTML = cardPushHtml + cardEnergiaHtml + items.map(([key, tit, desc]) => `
         <label class="flex items-center justify-between gap-3 p-3 rounded-xl bg-[#18181d] border border-white/[0.06] cursor-pointer">
           <div>
             <p class="text-[13px] font-bold text-white">${tit}</p>
@@ -1381,6 +1417,12 @@
           <input type="checkbox" ${prefs[key] ? "checked" : ""} onchange="window.SomaticShell._setPref('${key}', this.checked)" class="w-4 h-4 accent-[#83da85]" />
         </label>`).join("");
       this._actualizarEstadoPushUI();
+    },
+    _setEnergiaIntervalo(horas) {
+      const p = leerPrefs();
+      p.energiaIntervaloHoras = Number(horas) === 5 ? 5 : 4;
+      guardarPrefs(p);
+      this.evaluarAlertasBiologicas();
     },
     _setPref(key, val) {
       const p = leerPrefs();
@@ -1392,7 +1434,7 @@
       if (key === "ceroCulpa") {
         this.sincronizarEstadoHabitos();
       }
-      if (["transicionHormonal", "hidratacion", "tensionCervical", "loteCompasivo", "proteccionLutea", "blindajeNocturno"].includes(key)) {
+      if (["transicionHormonal", "hidratacion", "tensionCervical", "energiaRecarga", "loteCompasivo", "proteccionLutea", "blindajeNocturno"].includes(key)) {
         this.sincronizarPreferenciasBiologicas();
       }
       this._actualizarBadgeNotifs();

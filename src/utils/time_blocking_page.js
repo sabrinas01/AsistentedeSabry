@@ -270,29 +270,50 @@ function eliminarBloqueDesdeModalTB() {
     }
 }
 
+function _clickHoraReloj24TB(minInicio) {
+    const ini = redondearSlot15(minInicio, false);
+    if (_tbCardSeleccionada) {
+        const card = (_tbCardsUltimas || []).find((c) => c.uid === _tbCardSeleccionada);
+        if (card) {
+            _colocarCardEnSlot(card, ini, 30);
+            return;
+        }
+    }
+    abrirModalBloqueManual(ini);
+}
+
 function renderizarReloj24HorasTB(bloquesDia, fechaSel, hoyIso) {
     const wrap = document.getElementById("tb-reloj-24h-svg-wrap");
     const ley = document.getElementById("tb-reloj-24h-leyenda");
+    const listaEl = document.getElementById("tb-reloj-24h-lista");
     if (!wrap) return;
 
     const cx = 200;
     const cy = 200;
-    const baseR = 148;
+    const baseR = 144;
     const conCols = typeof asignarColumnasSolapamiento === "function" ? asignarColumnasSolapamiento(bloquesDia) : (bloquesDia || []);
+
+    const etiquetaHora = (h) => {
+        if (h === 0) return "00";
+        if (h < 12) return h % 6 === 0 ? `${String(h).padStart(2, "0")} AM` : String(h).padStart(2, "0");
+        if (h === 12) return "12 PM";
+        return h % 6 === 0 ? `${String(h).padStart(2, "0")} PM` : String(h).padStart(2, "0");
+    };
 
     let hourTicks = "";
     for (let h = 0; h < 24; h++) {
         const ang = ((h / 24) * 360 - 90) * (Math.PI / 180);
-        const x1 = cx + 172 * Math.cos(ang);
-        const y1 = cy + 172 * Math.sin(ang);
-        const x2 = cx + 162 * Math.cos(ang);
-        const y2 = cy + 162 * Math.sin(ang);
-        const lx = cx + 186 * Math.cos(ang);
-        const ly = cy + 186 * Math.sin(ang) + 4;
+        const x1 = cx + 170 * Math.cos(ang);
+        const y1 = cy + 170 * Math.sin(ang);
+        const x2 = cx + 160 * Math.cos(ang);
+        const y2 = cy + 160 * Math.sin(ang);
+        const lx = cx + 185 * Math.cos(ang);
+        const ly = cy + 185 * Math.sin(ang) + 4;
         const esCardinal = h % 6 === 0;
+        const esMuestra = h % 3 === 0;
         hourTicks += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${esCardinal ? "#ffb961" : "rgba(255,255,255,0.22)"}" stroke-width="${esCardinal ? 2 : 1}" />`;
-        if (h % 2 === 0) {
-            hourTicks += `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" fill="${esCardinal ? "#ffffff" : "#8e8e93"}" font-size="${esCardinal ? "12" : "10"}" font-weight="${esCardinal ? "800" : "600"}" class="cursor-pointer" onclick="abrirModalBloqueManual(${h * 60})">${String(h).padStart(2, "0")}</text>`;
+        if (esMuestra || h % 2 === 0) {
+            hourTicks += `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" fill="${esCardinal ? "#ffffff" : "#8e8e93"}" font-size="${esCardinal ? "10.5" : "9"}" font-weight="${esCardinal ? "800" : "600"}" class="cursor-pointer" onclick="_clickHoraReloj24TB(${h * 60})">${etiquetaHora(h)}</text>`;
         }
     }
 
@@ -312,33 +333,59 @@ function renderizarReloj24HorasTB(bloquesDia, fechaSel, hoyIso) {
     });
 
     let agujaSvg = "";
+    let horaNowTxt = "";
     if (fechaSel === hoyIso) {
         const now = new Date();
         const minNow = now.getHours() * 60 + now.getMinutes();
+        horaNowTxt = formatearHoraMin(minNow);
         const angNow = ((minNow / 1440) * 360 - 90) * (Math.PI / 180);
-        const nx = cx + 168 * Math.cos(angNow);
-        const ny = cy + 168 * Math.sin(angNow);
+        const nx = cx + 166 * Math.cos(angNow);
+        const ny = cy + 166 * Math.sin(angNow);
         agujaSvg = `<line x1="${cx}" y1="${cy}" x2="${nx.toFixed(1)}" y2="${ny.toFixed(1)}" stroke="#ff5f52" stroke-width="2" stroke-dasharray="4 3" /><circle cx="${nx.toFixed(1)}" cy="${ny.toFixed(1)}" r="4" fill="#ff5f52" />`;
     }
 
-    const hrsTxt = `${(totalMin / 60).toFixed(1)}h`;
+    const hrsPlan = (totalMin / 60).toFixed(1).replace(".0", "");
+    const hrsLibres = Math.max(0, 24 - totalMin / 60).toFixed(1).replace(".0", "");
+    const nowMinDef = redondearSlot15(new Date().getHours() * 60 + new Date().getMinutes(), false);
     wrap.innerHTML = `
       <svg viewBox="0 0 400 400" class="w-full h-full select-none" role="img" aria-label="Reloj circular 24 horas">
-        <circle cx="${cx}" cy="${cy}" r="${baseR}" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="16" class="cursor-pointer" onclick="abrirModalBloqueManual(redondearSlot15(new Date().getHours()*60 + new Date().getMinutes(), false))" />
+        <circle cx="${cx}" cy="${cy}" r="${baseR}" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="16" class="cursor-pointer" onclick="_clickHoraReloj24TB(${nowMinDef})" />
         <circle cx="${cx}" cy="${cy}" r="${baseR - 22}" fill="none" stroke="rgba(255,255,255,0.03)" stroke-width="14" />
         ${hourTicks}
         ${arcosSvg}
         ${agujaSvg}
         <circle cx="${cx}" cy="${cy}" r="66" fill="#18181d" stroke="rgba(255,255,255,0.08)" stroke-width="1.5" />
-        <text x="${cx}" y="${cy - 10}" text-anchor="middle" fill="#ffffff" font-size="20" font-weight="800">${conCols.length} bloques</text>
-        <text x="${cx}" y="${cy + 12}" text-anchor="middle" fill="#a1a1aa" font-size="11" font-weight="600">${hrsTxt} planificadas</text>
-        <text x="${cx}" y="${cy + 32}" text-anchor="middle" fill="#ff5f52" font-size="11" font-weight="800" class="cursor-pointer" onclick="abrirModalBloqueManual(redondearSlot15(new Date().getHours()*60 + new Date().getMinutes(), false))">+ Bloque manual</text>
+        ${horaNowTxt ? `<text x="${cx}" y="${cy - 22}" text-anchor="middle" fill="#ff5f52" font-size="11" font-weight="800">${horaNowTxt}</text>` : ""}
+        <text x="${cx}" y="${cy - 3}" text-anchor="middle" fill="#ffffff" font-size="18" font-weight="800">${conCols.length} bloques</text>
+        <text x="${cx}" y="${cy + 14}" text-anchor="middle" fill="#a1a1aa" font-size="10.5" font-weight="600">${hrsPlan}h planif. · ${hrsLibres}h libres</text>
+        <text x="${cx}" y="${cy + 34}" text-anchor="middle" fill="#ffb961" font-size="11" font-weight="800" class="cursor-pointer" onclick="abrirModalBloqueManual(${nowMinDef})">+ Bloque manual</text>
       </svg>`;
 
     if (ley && typeof CATEGORIAS_TIME_BLOCK !== "undefined") {
         ley.innerHTML = CATEGORIAS_TIME_BLOCK.map((c) =>
             `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#18181d] border border-white/[0.06] text-[#e5e2e1]"><span class="w-2 h-2 rounded-full" style="background:${c.color}"></span>${escapeHtml(c.label)}</span>`
         ).join("");
+    }
+
+    if (listaEl) {
+        const ordenados = [...(bloquesDia || [])].sort((a, b) => (Number(a.inicio_min) || 0) - (Number(b.inicio_min) || 0));
+        listaEl.innerHTML = ordenados.length === 0
+            ? `<p class="text-xs text-[#8e8e93] text-center py-2">Sin bloques en este día. Tocá una hora del reloj o elegí una card de la bandeja.</p>`
+            : ordenados.map((b) => {
+                const color = typeof obtenerColorCategoriaTB === "function" ? obtenerColorCategoriaTB(b.categoria, b.origen) : "#ff5f52";
+                const rango = `${formatearHoraMin(b.inicio_min)} - ${formatearHoraMin(b.fin_min)}`;
+                return `<div onclick="abrirModalEditarBloqueTB('${escapeHtml(b.id || "")}')" class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#18181d] border border-white/[0.06] hover:border-white/20 cursor-pointer transition-colors ${b.completado ? "opacity-60" : ""}">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <button type="button" onclick="event.stopPropagation(); completarBloqueTB('${escapeHtml(b.id || "")}')" class="w-4 h-4 rounded-full border flex-shrink-0 flex items-center justify-center text-[10px] ${b.completado ? "bg-[#83da85] text-[#111115] border-[#83da85]" : "border-white/40 text-transparent hover:border-white"}" title="Marcar completado">✓</button>
+                        <span class="w-2 h-2 rounded-full flex-shrink-0" style="background:${color}"></span>
+                        <span class="text-xs font-semibold text-white truncate ${b.completado ? "line-through" : ""}">${escapeHtml(b.titulo || "Bloque")}</span>
+                    </div>
+                    <div class="flex items-center gap-2 flex-shrink-0">
+                        <span class="text-[11px] font-mono text-[#a1a1aa]">${rango}</span>
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-white/5 text-[#d4d4d8]">${escapeHtml(b.categoria || b.origen || "Manual")}</span>
+                    </div>
+                </div>`;
+            }).join("");
     }
 }
 
@@ -783,14 +830,34 @@ function guardarBloqueManualTB(event) {
     const bloquesDia = _obtenerBloquesCombinadosDia(fechaSel, hoyIso);
     cerrarModalTBManual();
 
+    const esSueno = (tit, cat) => tit.toLowerCase().includes("dormir") || cat.toLowerCase().includes("sueño");
     if (editId) {
         const finEdit = Math.max(ini + 15, finRaw);
-        const res = construirPayloadTimeBlock({ pageId: editId, titulo, fecha: fechaSel, inicio_min: ini, fin_min: finEdit, origen: "Manual", categoria });
-        if (!res.ok) return false;
         const idx = _tbBloquesLocales.findIndex((b) => b.id === editId);
-        if (idx >= 0) _tbBloquesLocales[idx] = { ..._tbBloquesLocales[idx], ...res.payload };
+        const prev = idx >= 0 ? _tbBloquesLocales[idx] : {};
+        const res = construirPayloadTimeBlock({
+            pageId: editId,
+            titulo,
+            fecha: prev.fecha || fechaSel,
+            inicio_min: ini,
+            fin_min: finEdit,
+            origen: prev.origen || "Manual",
+            origen_id: prev.origen_id || "",
+            completado: Boolean(prev.completado),
+            nota: prev.nota || "",
+            estado_anterior: prev.estado_anterior,
+            categoria,
+        });
+        if (!res.ok) return false;
+        if (idx >= 0) {
+            _tbBloquesLocales[idx] = { ..._tbBloquesLocales[idx], ...res.payload };
+            _guardarCacheLocalTB(_tbBloquesLocales[idx]);
+        }
         renderizarTimeBlocking();
-        _enviarAccionBackgroundTB("actualizar_time_block", res.payload, `Bloque "${titulo}" actualizado en Notion`);
+        const msgOk = esSueno(titulo, categoria)
+            ? `Bloque "${titulo}" actualizado y ${((finEdit - ini) / 60).toFixed(1).replace(".0", "")} hs de sueño sincronizadas en Salud`
+            : `Bloque "${titulo}" actualizado en Notion`;
+        _enviarAccionBackgroundTB("actualizar_time_block", res.payload, msgOk);
         return false;
     }
 
@@ -812,7 +879,10 @@ function guardarBloqueManualTB(event) {
             const nuevo = { id: `tb-loc-${Date.now()}-${seg.fecha}`, ...res.payload };
             _tbBloquesLocales.push(nuevo);
             _guardarCacheLocalTB(nuevo);
-            _enviarAccionBackgroundTB("crear_time_block", res.payload, `Bloque "${titulo}" guardado en Notion`);
+            const msgOk = esSueno(titulo, categoria)
+                ? `Bloque "${titulo}" guardado y ${((seg.fin_min - seg.inicio_min) / 60).toFixed(1).replace(".0", "")} hs de sueño sincronizadas en Salud`
+                : `Bloque "${titulo}" guardado en Notion`;
+            _enviarAccionBackgroundTB("crear_time_block", res.payload, msgOk);
         });
         renderizarTimeBlocking();
     });
