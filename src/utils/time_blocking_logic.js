@@ -283,6 +283,48 @@ function construirBandejaCards(trayData, focoDia, bloquesDia, fechaSel, hoyIso) 
     });
   }
 
+  // Hábitos activos
+  (data.habitos || []).forEach((h) => {
+    if (!h || !h.id || _estaHecha(h, h.id)) return;
+    cards.push({
+      uid: `habito:${h.id}`,
+      origen: "Hábitos",
+      origen_id: h.id,
+      titulo: h.nombre || "Hábito",
+      subtitulo: h.frecuencia || h.categoria || "Hábito diario",
+      categoria: "Hábitos",
+      enGrilla: colocadosIds.has(h.id),
+    });
+  });
+
+  // Ocio (libros/series/películas en curso o pendientes)
+  (data.ocio || []).forEach((o) => {
+    if (!o || !o.id || _estaHecha(o, o.id)) return;
+    cards.push({
+      uid: `ocio:${o.id}`,
+      origen: "Ocio",
+      origen_id: o.id,
+      titulo: o.titulo || "Ocio",
+      subtitulo: o.tipo || o.estado || "Ocio",
+      categoria: "Ocio",
+      enGrilla: colocadosIds.has(o.id),
+    });
+  });
+
+  // Relaciones (afirmaciones / salidas / vínculos)
+  (data.relaciones || []).forEach((r) => {
+    if (!r || !r.id) return;
+    cards.push({
+      uid: `relaciones:${r.id}`,
+      origen: "Relaciones",
+      origen_id: r.id,
+      titulo: r.titulo || r.afirmacion || "Relaciones",
+      subtitulo: r.contexto || "Relaciones",
+      categoria: "Relaciones",
+      enGrilla: colocadosIds.has(r.id),
+    });
+  });
+
   return { cards, eventosPrecolocados };
 }
 
@@ -484,6 +526,7 @@ function construirPayloadTimeBlock(datos) {
   };
   const pageId = (datos.pageId || "").trim();
   if (pageId) payload.page_id = pageId;
+  if (datos.categoria) payload.categoria = String(datos.categoria).trim();
   if (datos.estado_anterior !== undefined) payload.estado_anterior = String(datos.estado_anterior || "").trim();
   if (datos.sync_origen) payload.sync_origen = true;
   if (datos.estado_destino) payload.estado_destino = String(datos.estado_destino).trim();
@@ -531,6 +574,67 @@ function reconciliarBloquesLocales(baseBlocks, localItems) {
   return { bloques: [...porId.values()], itemsRestantes };
 }
 
+const CATEGORIAS_TIME_BLOCK = [
+  { id: "Sueño", label: "Sueño", color: "#a855f7" },
+  { id: "Comidas", label: "Comidas", color: "#ffb961" },
+  { id: "Sabri Studios", label: "Sabri Studios", color: "#ff5f52" },
+  { id: "Estudio", label: "Estudio", color: "#38bdf8" },
+  { id: "Hábitos", label: "Hábitos", color: "#53a759" },
+  { id: "Ocio", label: "Ocio", color: "#f472b6" },
+  { id: "Relaciones", label: "Relaciones", color: "#eab308" },
+  { id: "Salidas", label: "Salidas", color: "#fb923c" },
+  { id: "Otros", label: "Otros", color: "#8e8e93" },
+];
+
+function obtenerColorCategoriaTB(categoria, origen) {
+  const cat = String(categoria || "").trim();
+  const encontrada = CATEGORIAS_TIME_BLOCK.find((c) => c.id.toLowerCase() === cat.toLowerCase());
+  if (encontrada) return encontrada.color;
+  const orig = String(origen || "").toLowerCase();
+  if (orig.includes("hábit") || orig.includes("habit")) return "#53a759";
+  if (orig.includes("ocio")) return "#f472b6";
+  if (orig.includes("relacion")) return "#eab308";
+  if (orig.includes("agenda")) return "#38bdf8";
+  if (orig.includes("meta")) return "#ffb961";
+  return "#ff5f52";
+}
+
+function sumarUnDiaIso(fechaIso) {
+  const [a, m, d] = String(fechaIso || "").slice(0, 10).split("-").map(Number);
+  if (!a || !m || !d) return "";
+  const dt = new Date(Date.UTC(a, m - 1, d + 1));
+  return dt.toISOString().slice(0, 10);
+}
+
+/**
+ * Si finMin <= inicioMin (ej. Sueño 23:30 a 07:30), divide en dos bloques:
+ * [inicioMin..1440] en fechaBaseIso y [0..finMin] en el día siguiente.
+ */
+function dividirBloqueMedianoche(inicioMin, finMin, fechaBaseIso) {
+  const ini = redondearSlot15(inicioMin, false);
+  const finRaw = Math.round((Number(finMin) || 0) / SLOT_MIN) * SLOT_MIN;
+  if (finRaw > ini && finRaw <= 1440) {
+    return [{ fecha: fechaBaseIso, inicio_min: ini, fin_min: finRaw }];
+  }
+  const siguiente = sumarUnDiaIso(fechaBaseIso);
+  const parte1 = { fecha: fechaBaseIso, inicio_min: ini, fin_min: 1440 };
+  if (finRaw <= 0) return [parte1];
+  return [parte1, { fecha: siguiente, inicio_min: 0, fin_min: Math.min(1440, finRaw) }];
+}
+
+function calcularArcoReloj24(inicioMin, finMin, cx, cy, radio) {
+  const ini = Math.max(0, Math.min(1440, Number(inicioMin) || 0));
+  const fin = Math.max(ini + 15, Math.min(1440, Number(finMin) || ini + 15));
+  const a1 = ((ini / 1440) * 360 - 90) * (Math.PI / 180);
+  const a2 = ((fin / 1440) * 360 - 90) * (Math.PI / 180);
+  const x1 = cx + radio * Math.cos(a1);
+  const y1 = cy + radio * Math.sin(a1);
+  const x2 = cx + radio * Math.cos(a2);
+  const y2 = cy + radio * Math.sin(a2);
+  const largeArc = fin - ini > 720 ? 1 : 0;
+  return `M ${x1.toFixed(2)} ${y1.toFixed(2)} A ${radio} ${radio} 0 ${largeArc} 1 ${x2.toFixed(2)} ${y2.toFixed(2)}`;
+}
+
 if (typeof module !== "undefined" && module.exports) {
   module.exports = {
     SLOT_MIN,
@@ -540,6 +644,10 @@ if (typeof module !== "undefined" && module.exports) {
     UMBRAL_SIN_PAUSA_MIN,
     BLOQUES_MANUALES_PRESETS,
     ORIGEN_A_RELACION_TB,
+    CATEGORIAS_TIME_BLOCK,
+    obtenerColorCategoriaTB,
+    dividirBloqueMedianoche,
+    calcularArcoReloj24,
     formatearHoraMin,
     parsearHoraAMin,
     redondearSlot15,

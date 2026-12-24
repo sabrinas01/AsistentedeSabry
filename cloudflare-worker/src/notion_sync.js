@@ -648,7 +648,7 @@ function _esItemCompletado(it) {
 async function syncPlanificador(env, fetchFn) {
   const hoy = hoyArgentinaIso();
   const ayer = offsetDiaIso(hoy, -1);
-  const [tbRaw, inicioData, diariosData, variosData, agendaData] = await Promise.all([
+  const [tbRaw, inicioData, diariosData, variosData, agendaData, habData, ocioData, relData] = await Promise.all([
     queryAllPages(env, env.NOTION_DB_TIME_BLOCKS, {
       filter: { property: "Fecha", date: { on_or_after: ayer } },
       sorts: [{ property: "Fecha", direction: "descending" }],
@@ -659,6 +659,9 @@ async function syncPlanificador(env, fetchFn) {
     syncRecordatoriosDiarios(env, fetchFn),
     syncRecordatoriosVarios(env, fetchFn),
     syncAgendaPersonal(env, fetchFn),
+    syncHabitosDisciplina(env, fetchFn).catch(() => ({ habitosRegistros: [] })),
+    syncOcio(env, fetchFn).catch(() => ({ ocioLibrosNotion: [], ocioSeriesNotion: [], ocioPeliculasNotion: [] })),
+    syncRelaciones(env, fetchFn).catch(() => ({ relacionesAfirmaciones: [] })),
   ]);
 
   const itemPorId = new Map();
@@ -698,6 +701,7 @@ async function syncPlanificador(env, fetchFn) {
       completado,
       origen,
       origen_id: origenId,
+      categoria: selectName(pr["Categoría"]),
       nota: richText(pr.Nota),
       estado_anterior: richText(pr["Estado anterior"]),
     };
@@ -716,6 +720,13 @@ async function syncPlanificador(env, fetchFn) {
     variosSinFecha: todosVarios.filter((v) => !v.fecha),
     agendaHoy: (agendaData.agendaEventosHoy || []).filter((e) => !_esItemCompletado(e)).map(mapAgendaTray),
     agendaManana: (agendaData.agendaEventosManana || []).filter((e) => !_esItemCompletado(e)).map(mapAgendaTray),
+    habitos: (habData.habitosRegistros || []).filter((h) => !(h.estado || "").toLowerCase().includes("pausa")),
+    ocio: [
+      ...(ocioData.ocioLibrosNotion || []).filter((l) => (l.estado || "").toLowerCase() === "leyendo").map((l) => ({ ...l, tipo: "Libro" })),
+      ...(ocioData.ocioSeriesNotion || []).filter((s) => (s.estado || "").toLowerCase() === "viendo").map((s) => ({ ...s, tipo: "Serie" })),
+      ...(ocioData.ocioPeliculasNotion || []).filter((p) => (p.estado || "").toLowerCase() === "por ver").map((p) => ({ ...p, tipo: "Película" })),
+    ],
+    relaciones: (relData.relacionesAfirmaciones || []).slice(0, 10),
   };
 
   return {

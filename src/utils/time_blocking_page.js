@@ -190,10 +190,13 @@ function _obtenerFocoParaFechaTB(fechaSel, hoyIso) {
     return (inicioFocoHistorial || []).find((r) => r.fecha === fechaSel) || null;
 }
 
+let _tbModoPlanificador = "reloj";
+let _tbUltimoBloquesDia = [];
+
 function cambiarDiaTimeBlock(offset) {
-    _tbOffsetDias = offset === 1 ? 1 : 0;
+    _tbOffsetDias = offset === -1 ? -1 : (offset === 1 ? 1 : 0);
     _tbCardSeleccionada = null;
-    [[0, "tb-btn-hoy"], [1, "tb-btn-manana"]].forEach(([val, id]) => {
+    [[-1, "tb-btn-ayer"], [0, "tb-btn-hoy"], [1, "tb-btn-manana"]].forEach(([val, id]) => {
         const btn = document.getElementById(id);
         if (!btn) return;
         btn.setAttribute("aria-pressed", String(val === _tbOffsetDias));
@@ -201,7 +204,142 @@ function cambiarDiaTimeBlock(offset) {
             ? "px-3 py-1.5 rounded-lg text-xs font-bold bg-[#ff5f52] text-[#08080a] transition-all"
             : "px-3 py-1.5 rounded-lg text-xs font-bold text-[#a1a1aa] hover:text-white transition-all";
     });
+    const lbl = document.getElementById("tb-fecha-label");
+    if (lbl) lbl.textContent = _tbOffsetDias === -1 ? "Ayer" : (_tbOffsetDias === 1 ? "Mañana" : "Hoy");
     renderizarTimeBlocking();
+}
+
+function cambiarModoPlanificadorTB(modo) {
+    _tbModoPlanificador = modo === "grilla" ? "grilla" : "reloj";
+    const relojPanel = document.getElementById("tb-reloj-24h-panel");
+    const gridScroll = document.getElementById("tb-grid-scroll");
+    const btnReloj = document.getElementById("tb-view-tab-reloj");
+    const btnGrilla = document.getElementById("tb-view-tab-grilla");
+    if (relojPanel) relojPanel.classList.toggle("hidden", _tbModoPlanificador !== "reloj");
+    if (gridScroll) gridScroll.classList.toggle("hidden", _tbModoPlanificador !== "grilla");
+    if (btnReloj) {
+        btnReloj.className = _tbModoPlanificador === "reloj"
+            ? "px-2.5 py-1 rounded-lg text-[11px] font-bold bg-[#ff5f52] text-[#08080a] transition-all"
+            : "px-2.5 py-1 rounded-lg text-[11px] font-bold text-[#a1a1aa] hover:text-white transition-all";
+    }
+    if (btnGrilla) {
+        btnGrilla.className = _tbModoPlanificador === "grilla"
+            ? "px-2.5 py-1 rounded-lg text-[11px] font-bold bg-[#ff5f52] text-[#08080a] transition-all"
+            : "px-2.5 py-1 rounded-lg text-[11px] font-bold text-[#a1a1aa] hover:text-white transition-all";
+    }
+    renderizarTimeBlocking();
+}
+
+function abrirQuickBlockTB(titulo, categoria, iniMin, finMin) {
+    abrirModalBloqueManual(iniMin);
+    const titEl = document.getElementById("tb-manual-titulo");
+    const catEl = document.getElementById("tb-man-categoria");
+    const finEl = document.getElementById("tb-manual-fin");
+    if (titEl) titEl.value = titulo;
+    if (catEl) catEl.value = categoria || "";
+    if (finEl) finEl.value = String(redondearSlot15(finMin, true));
+}
+
+function abrirModalEditarBloqueTB(bloqueId) {
+    const b = (_tbUltimoBloquesDia || []).find((x) => x.id === bloqueId);
+    if (!b) return;
+    abrirModalBloqueManual(b.inicio_min || 0);
+    document.getElementById("tb-manual-edit-id").value = b.id || "";
+    document.getElementById("tb-manual-titulo").value = b.titulo || "";
+    const catEl = document.getElementById("tb-man-categoria");
+    if (catEl) catEl.value = b.categoria || "";
+    document.getElementById("tb-manual-fin").value = String(b.fin_min || Math.min(1440, (b.inicio_min || 0) + 30));
+    document.getElementById("tb-manual-heading").textContent = "Editar bloque de tiempo";
+    document.getElementById("tb-manual-submit").textContent = "Guardar cambios";
+    const delBtn = document.getElementById("tb-manual-delete-btn");
+    if (delBtn) delBtn.classList.remove("hidden");
+}
+
+function eliminarBloqueDesdeModalTB() {
+    const editId = (document.getElementById("tb-manual-edit-id")?.value || "").trim();
+    cerrarModalTBManual();
+    if (!editId) return;
+    if (typeof eliminarBloqueTB === "function") {
+        eliminarBloqueTB(editId);
+    } else {
+        _tbBloquesLocales = _tbBloquesLocales.filter((x) => x.id !== editId);
+        renderizarTimeBlocking();
+        if (!editId.startsWith("tb-loc-")) {
+            _enviarAccionBackgroundTB("archivar_pagina", { page_id: editId }, "Bloque eliminado de Notion");
+        }
+    }
+}
+
+function renderizarReloj24HorasTB(bloquesDia, fechaSel, hoyIso) {
+    const wrap = document.getElementById("tb-reloj-24h-svg-wrap");
+    const ley = document.getElementById("tb-reloj-24h-leyenda");
+    if (!wrap) return;
+
+    const cx = 200;
+    const cy = 200;
+    const baseR = 148;
+    const conCols = typeof asignarColumnasSolapamiento === "function" ? asignarColumnasSolapamiento(bloquesDia) : (bloquesDia || []);
+
+    let hourTicks = "";
+    for (let h = 0; h < 24; h++) {
+        const ang = ((h / 24) * 360 - 90) * (Math.PI / 180);
+        const x1 = cx + 172 * Math.cos(ang);
+        const y1 = cy + 172 * Math.sin(ang);
+        const x2 = cx + 162 * Math.cos(ang);
+        const y2 = cy + 162 * Math.sin(ang);
+        const lx = cx + 186 * Math.cos(ang);
+        const ly = cy + 186 * Math.sin(ang) + 4;
+        const esCardinal = h % 6 === 0;
+        hourTicks += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${esCardinal ? "#ffb961" : "rgba(255,255,255,0.22)"}" stroke-width="${esCardinal ? 2 : 1}" />`;
+        if (h % 2 === 0) {
+            hourTicks += `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" fill="${esCardinal ? "#ffffff" : "#8e8e93"}" font-size="${esCardinal ? "12" : "10"}" font-weight="${esCardinal ? "800" : "600"}" class="cursor-pointer" onclick="abrirModalBloqueManual(${h * 60})">${String(h).padStart(2, "0")}</text>`;
+        }
+    }
+
+    let arcosSvg = "";
+    let totalMin = 0;
+    conCols.forEach((b) => {
+        const ini = Math.max(0, Number(b.inicio_min) || 0);
+        const fin = Math.min(1440, Number(b.fin_min) || ini + 15);
+        totalMin += Math.max(0, fin - ini);
+        const r = Math.max(82, baseR - (b.colIndex || 0) * 18);
+        const dPath = typeof calcularArcoReloj24 === "function" ? calcularArcoReloj24(ini, fin, cx, cy, r) : "";
+        const color = typeof obtenerColorCategoriaTB === "function" ? obtenerColorCategoriaTB(b.categoria, b.origen) : "#ff5f52";
+        const op = b.completado ? "0.45" : "0.92";
+        if (dPath) {
+            arcosSvg += `<path d="${dPath}" fill="none" stroke="${color}" stroke-width="14" stroke-linecap="round" opacity="${op}" class="cursor-pointer hover:opacity-100 transition-opacity" onclick="abrirModalEditarBloqueTB('${escapeHtml(b.id || "")}')"><title>${escapeHtml(b.titulo || "Bloque")} (${formatearHoraMin(ini)}–${formatearHoraMin(fin)})</title></path>`;
+        }
+    });
+
+    let agujaSvg = "";
+    if (fechaSel === hoyIso) {
+        const now = new Date();
+        const minNow = now.getHours() * 60 + now.getMinutes();
+        const angNow = ((minNow / 1440) * 360 - 90) * (Math.PI / 180);
+        const nx = cx + 168 * Math.cos(angNow);
+        const ny = cy + 168 * Math.sin(angNow);
+        agujaSvg = `<line x1="${cx}" y1="${cy}" x2="${nx.toFixed(1)}" y2="${ny.toFixed(1)}" stroke="#ff5f52" stroke-width="2" stroke-dasharray="4 3" /><circle cx="${nx.toFixed(1)}" cy="${ny.toFixed(1)}" r="4" fill="#ff5f52" />`;
+    }
+
+    const hrsTxt = `${(totalMin / 60).toFixed(1)}h`;
+    wrap.innerHTML = `
+      <svg viewBox="0 0 400 400" class="w-full h-full select-none" role="img" aria-label="Reloj circular 24 horas">
+        <circle cx="${cx}" cy="${cy}" r="${baseR}" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="16" class="cursor-pointer" onclick="abrirModalBloqueManual(redondearSlot15(new Date().getHours()*60 + new Date().getMinutes(), false))" />
+        <circle cx="${cx}" cy="${cy}" r="${baseR - 22}" fill="none" stroke="rgba(255,255,255,0.03)" stroke-width="14" />
+        ${hourTicks}
+        ${arcosSvg}
+        ${agujaSvg}
+        <circle cx="${cx}" cy="${cy}" r="66" fill="#18181d" stroke="rgba(255,255,255,0.08)" stroke-width="1.5" />
+        <text x="${cx}" y="${cy - 10}" text-anchor="middle" fill="#ffffff" font-size="20" font-weight="800">${conCols.length} bloques</text>
+        <text x="${cx}" y="${cy + 12}" text-anchor="middle" fill="#a1a1aa" font-size="11" font-weight="600">${hrsTxt} planificadas</text>
+        <text x="${cx}" y="${cy + 32}" text-anchor="middle" fill="#ff5f52" font-size="11" font-weight="800" class="cursor-pointer" onclick="abrirModalBloqueManual(redondearSlot15(new Date().getHours()*60 + new Date().getMinutes(), false))">+ Bloque manual</text>
+      </svg>`;
+
+    if (ley && typeof CATEGORIAS_TIME_BLOCK !== "undefined") {
+        ley.innerHTML = CATEGORIAS_TIME_BLOCK.map((c) =>
+            `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#18181d] border border-white/[0.06] text-[#e5e2e1]"><span class="w-2 h-2 rounded-full" style="background:${c.color}"></span>${escapeHtml(c.label)}</span>`
+        ).join("");
+    }
 }
 
 function filtrarBandejaTB(cat) {
@@ -604,6 +742,12 @@ function cerrarModalTBManual() {
     const m = document.getElementById("modal-tb-manual");
     m.classList.add("hidden"); m.classList.remove("flex");
     _tbModalCardUid = "";
+    const editIdEl = document.getElementById("tb-manual-edit-id");
+    if (editIdEl) editIdEl.value = "";
+    const catEl = document.getElementById("tb-man-categoria");
+    if (catEl) catEl.value = "";
+    const delBtn = document.getElementById("tb-manual-delete-btn");
+    if (delBtn) delBtn.classList.add("hidden");
     document.getElementById("tb-manual-titulo").readOnly = false;
     document.getElementById("tb-manual-titulo").placeholder = "Ej. Descanso, Almuerzo, Actividad no planeada...";
     document.getElementById("tb-manual-heading").textContent = "Nuevo bloque manual";
@@ -617,7 +761,9 @@ function guardarBloqueManualTB(event) {
     event.preventDefault();
     const titulo = document.getElementById("tb-manual-titulo").value.trim();
     const ini = Number(document.getElementById("tb-manual-inicio").value);
-    const fin = Math.max(ini + 15, Number(document.getElementById("tb-manual-fin").value));
+    const finRaw = Number(document.getElementById("tb-manual-fin").value);
+    const categoria = (document.getElementById("tb-man-categoria")?.value || "").trim();
+    const editId = (document.getElementById("tb-manual-edit-id")?.value || "").trim();
     const cardUid = _tbModalCardUid;
     const card = cardUid ? _tbCardsUltimas.find((c) => c.uid === cardUid) : null;
     if (cardUid && !card) {
@@ -628,7 +774,8 @@ function guardarBloqueManualTB(event) {
     }
     if (card) {
         cerrarModalTBManual();
-        _colocarCardEnSlot(card, ini, fin - ini);
+        const dur = finRaw > ini ? finRaw - ini : 30;
+        _colocarCardEnSlot(card, ini, dur);
         return false;
     }
     const hoyIso = _tbFechaOffsetISO(0);
@@ -636,14 +783,38 @@ function guardarBloqueManualTB(event) {
     const bloquesDia = _obtenerBloquesCombinadosDia(fechaSel, hoyIso);
     cerrarModalTBManual();
 
-    _confirmarOEjecutarConSolapamiento(bloquesDia, { inicio_min: ini, fin_min: fin }, "", () => {
-        const res = construirPayloadTimeBlock({ titulo, fecha: fechaSel, inicio_min: ini, fin_min: fin, origen: "Manual" });
-        if (!res.ok) return;
-        const nuevo = { id: `tb-loc-${Date.now()}`, ...res.payload };
-        _tbBloquesLocales.push(nuevo);
-        _guardarCacheLocalTB(nuevo);
+    if (editId) {
+        const finEdit = Math.max(ini + 15, finRaw);
+        const res = construirPayloadTimeBlock({ pageId: editId, titulo, fecha: fechaSel, inicio_min: ini, fin_min: finEdit, origen: "Manual", categoria });
+        if (!res.ok) return false;
+        const idx = _tbBloquesLocales.findIndex((b) => b.id === editId);
+        if (idx >= 0) _tbBloquesLocales[idx] = { ..._tbBloquesLocales[idx], ...res.payload };
         renderizarTimeBlocking();
-        _enviarAccionBackgroundTB("crear_time_block", res.payload, `Bloque "${titulo}" guardado en Notion`);
+        _enviarAccionBackgroundTB("actualizar_time_block", res.payload, `Bloque "${titulo}" actualizado en Notion`);
+        return false;
+    }
+
+    const segmentos = typeof dividirBloqueMedianoche === "function"
+        ? dividirBloqueMedianoche(ini, finRaw, fechaSel)
+        : [{ fecha: fechaSel, inicio_min: ini, fin_min: Math.max(ini + 15, finRaw) }];
+
+    _confirmarOEjecutarConSolapamiento(bloquesDia, segmentos[0], "", () => {
+        segmentos.forEach((seg) => {
+            const res = construirPayloadTimeBlock({
+                titulo,
+                fecha: seg.fecha,
+                inicio_min: seg.inicio_min,
+                fin_min: seg.fin_min,
+                origen: "Manual",
+                categoria,
+            });
+            if (!res.ok) return;
+            const nuevo = { id: `tb-loc-${Date.now()}-${seg.fecha}`, ...res.payload };
+            _tbBloquesLocales.push(nuevo);
+            _guardarCacheLocalTB(nuevo);
+            _enviarAccionBackgroundTB("crear_time_block", res.payload, `Bloque "${titulo}" guardado en Notion`);
+        });
+        renderizarTimeBlocking();
     });
     return false;
 }
@@ -1091,6 +1262,10 @@ function renderizarTimeBlocking(hacerScrollInicial = false) {
     const badge2Min = document.getElementById("tb-2min-counter");
     if (badge2Min) badge2Min.textContent = `⚡ ${total2Min} resueltas (2 min)`;
     const todosBloques = [...manualesYCards, ...eventosPrecolocados];
+    _tbUltimoBloquesDia = todosBloques;
+    if (typeof renderizarReloj24HorasTB === "function") {
+        renderizarReloj24HorasTB(todosBloques, fechaSel, hoyIso);
+    }
 
     // Aviso >= 2 hs sin pausa
     const alertaInfo = evaluarAlertaSinPausaDetallada(todosBloques);
@@ -1146,7 +1321,7 @@ function renderizarTimeBlocking(hacerScrollInicial = false) {
     }
 
     // Filtros bandeja
-    const filtros = ["Todos", "Diario", "Varios", "Agenda", "Meta"];
+    const filtros = ["Todos", "Diario", "Varios", "Agenda", "Meta", "Hábitos", "Ocio", "Relaciones"];
     const fltCont = document.getElementById("tb-filtros");
     if (fltCont) {
         fltCont.innerHTML = filtros.map((f) => {

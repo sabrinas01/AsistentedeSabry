@@ -247,4 +247,18 @@ describe('time_blocking_logic', () => {
     expect(result.payload).toMatchObject({ origen_id: 'page-1', foco_page_id: 'foco-1', microtareas_2min: 3 });
     expect(completarMicrotarea2MinTB(result.state, card, '2026-12-01', 3).ok).toBe(false);
   });
+
+  test('dividirBloqueMedianoche divide bloques que cruzan las 00:00 en dos días', () => {
+    const { dividirBloqueMedianoche, calcularArcoReloj24, obtenerColorCategoriaTB } = require('../../src/utils/time_blocking_logic');
+    const segs = dividirBloqueMedianoche(23 * 60 + 30, 7 * 60 + 30, '2026-12-24');
+    expect(segs).toEqual([
+      { fecha: '2026-12-24', inicio_min: 1410, fin_min: 1440 },
+      { fecha: '2026-12-25', inicio_min: 0, fin_min: 450 },
+    ]);
+    expect(dividirBloqueMedianoche(9 * 60, 10 * 60, '2026-12-24')).toEqual([
+      { fecha: '2026-12-24', inicio_min: 540, fin_min: 600 },
+    ]);
+    expect(calcularArcoReloj24(0, 360, 200, 200, 148)).toMatch(/^M /);
+    expect(obtenerColorCategoriaTB('Sueño', 'Manual')).toBe('#a855f7');
+  });
 });

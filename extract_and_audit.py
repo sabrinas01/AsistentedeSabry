@@ -3073,6 +3073,7 @@ def sincronizar_time_blocks(timestamps=None, app_version=None):
                 "fin_min": (pr.get("Fin min") or {}).get("number"),
                 "origen": origen,
                 "origen_id": origen_id,
+                "categoria": ((pr.get("Categoría") or {}).get("select") or {}).get("name") or "",
                 "completado": completado,
                 "estado_anterior": estado_anterior,
                 "estado_origen_actual": estado_origen_actual,
@@ -3121,6 +3122,9 @@ def _construir_propiedades_time_block(datos):
         props["Fin min"] = {"number": int(datos["fin_min"])}
     if origen:
         props["Origen"] = {"select": {"name": origen}}
+    categoria = (datos.get("categoria") or "").strip()
+    if categoria:
+        props["Categoría"] = {"select": {"name": categoria}}
     if origen_id is not None:
         props["Origen ID"] = {"rich_text": [{"text": {"content": str(origen_id)}}] if origen_id else []}
     if datos.get("nota") is not None:

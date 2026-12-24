@@ -327,6 +327,7 @@ async function buildTimeBlockProps(env, datos, fetchFn) {
   if (datos.inicio_min !== undefined && datos.inicio_min !== null) props["Inicio min"] = { number: parseInt(datos.inicio_min, 10) };
   if (datos.fin_min !== undefined && datos.fin_min !== null) props["Fin min"] = { number: parseInt(datos.fin_min, 10) };
   if (origen) props.Origen = { select: { name: origen } };
+  if (datos.categoria) props["Categoría"] = { select: { name: String(datos.categoria).trim() } };
   if (origenId !== undefined && origenId !== null) props["Origen ID"] = { rich_text: origenId ? [{ text: { content: String(origenId) } }] : [] };
   if (datos.nota !== undefined && datos.nota !== null) props.Nota = { rich_text: datos.nota ? [{ text: { content: String(datos.nota) } }] : [] };
   if (datos.estado_anterior !== undefined && datos.estado_anterior !== null) {

@@ -163,9 +163,16 @@
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
                         <div class="inline-flex items-center rounded-xl bg-[#18181f] border border-white/[0.08] p-1 gap-1">
+                            <button id="tb-btn-ayer" type="button" onclick="cambiarDiaTimeBlock(-1)" aria-pressed="false" class="px-3 py-1.5 rounded-lg text-xs font-bold text-[#a1a1aa] hover:text-white transition-all">← Ayer</button>
                             <button id="tb-btn-hoy" type="button" onclick="cambiarDiaTimeBlock(0)" aria-pressed="true" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-[#ff5f52] text-[#08080a] transition-all">Hoy</button>
                             <button id="tb-btn-manana" type="button" onclick="cambiarDiaTimeBlock(1)" aria-pressed="false" class="px-3 py-1.5 rounded-lg text-xs font-bold text-[#a1a1aa] hover:text-white transition-all">Mañana →</button>
                         </div>
+                        <button type="button" onclick="abrirQuickBlockTB('😴 Dormir', 'Sueño', 23*60+30, 7*60+30)" class="px-3 py-2 rounded-xl bg-[#a855f7]/15 hover:bg-[#a855f7]/25 border border-[#a855f7]/35 text-[#e9d5ff] text-xs font-bold inline-flex items-center gap-1 transition-all">
+                            <span>😴 Hs que dormí</span>
+                        </button>
+                        <button type="button" onclick="abrirQuickBlockTB('🌙 Salida no agendada', 'Salidas', 20*60, 22*60)" class="px-3 py-2 rounded-xl bg-[#fb923c]/15 hover:bg-[#fb923c]/25 border border-[#fb923c]/35 text-[#fed7aa] text-xs font-bold inline-flex items-center gap-1 transition-all">
+                            <span>🌙 Salida no agendada</span>
+                        </button>
                         <button type="button" onclick="abrirModalBloqueManual(redondearSlot15(new Date().getHours()*60 + new Date().getMinutes(), false))" class="px-3.5 py-2 rounded-xl bg-[#ff5f52] hover:brightness-105 text-[#08080a] text-xs font-extrabold inline-flex items-center gap-1.5 transition-all">
                             <span class="material-symbols-outlined text-[16px]">add</span>
                             <span>Nuevo bloque manual</span>
@@ -254,16 +261,26 @@
                         </section>
                     </div>
 
-                    <!-- GRILLA HORARIA 00:00 - 23:45 -->
+                    <!-- VISTA 360 (RELOJ 24 HS) + GRILLA AM/PM 00:00 - 23:45 -->
                     <div id="tb-schedule-panel" role="tabpanel" aria-labelledby="tb-mobile-tab-grilla" tabindex="0" class="lg:col-span-8 rounded-2xl bg-[#111115] border border-white/[0.08] overflow-hidden flex flex-col">
-                        <div class="px-4 py-2.5 bg-[#18181d] border-b border-white/[0.06] flex items-center justify-between text-xs">
-                            <span id="tb-fecha-label" class="font-bold text-white">Hoy</span>
+                        <div class="px-4 py-2.5 bg-[#18181d] border-b border-white/[0.06] flex flex-wrap items-center justify-between gap-2 text-xs">
+                            <div class="flex items-center gap-3">
+                                <span id="tb-fecha-label" class="font-bold text-white">Hoy</span>
+                                <div class="inline-flex items-center rounded-xl bg-[#111115] border border-white/[0.08] p-0.5 gap-0.5" role="tablist" aria-label="Modo de visualización del día">
+                                    <button id="tb-view-tab-reloj" type="button" onclick="cambiarModoPlanificadorTB('reloj')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-[#ff5f52] text-[#08080a] transition-all">Reloj 24 hs</button>
+                                    <button id="tb-view-tab-grilla" type="button" onclick="cambiarModoPlanificadorTB('grilla')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold text-[#a1a1aa] hover:text-white transition-all">Grilla AM / PM</button>
+                                </div>
+                            </div>
                             <div class="flex items-center gap-2">
-                                <span class="hidden sm:inline text-[11px] text-[#8e8e93]">Tocá un espacio libre para crear bloque manual · Arrastrá bordes para ajustar duración</span>
+                                <span class="hidden sm:inline text-[11px] text-[#8e8e93]">Tocá una hora o bloque para crear/editar · Arrastrá en grilla</span>
                                 <button id="tb-mobile-grid-toggle" type="button" onclick="toggleVistaGrillaTB()" aria-expanded="false" aria-controls="tb-grid-scroll" class="hidden px-2.5 py-1.5 rounded-lg bg-[#232326] text-[#ffb4aa] font-bold">Ver grilla horaria</button>
                             </div>
                         </div>
-                        <div id="tb-grid-scroll" class="h-[560px] overflow-y-auto relative select-none">
+                        <div id="tb-reloj-24h-panel" class="p-4 sm:p-6 flex flex-col items-center gap-4">
+                            <div id="tb-reloj-24h-svg-wrap" class="w-full max-w-[440px] aspect-square flex items-center justify-center"></div>
+                            <div id="tb-reloj-24h-leyenda" class="flex flex-wrap items-center justify-center gap-2 text-[11px]"></div>
+                        </div>
+                        <div id="tb-grid-scroll" class="hidden h-[560px] overflow-y-auto relative select-none">
                             <div id="tb-timeline" class="relative" style="height: 2112px;">
                                 <div id="tb-slots-layer" class="absolute inset-0"></div>
                                 <div id="tb-now-line" class="hidden absolute left-14 right-2 z-20 pointer-events-none flex items-center">
@@ -326,9 +343,25 @@
                 <div id="tb-manual-presets" class="flex flex-wrap gap-1.5"></div>
             </div>
             <form onsubmit="return guardarBloqueManualTB(event)" class="space-y-3">
+                <input id="tb-manual-edit-id" type="hidden" value="" />
                 <div>
                     <label id="tb-manual-title-label" for="tb-manual-titulo" class="block text-xs font-semibold text-[#8e8e93] mb-1">Actividad *</label>
                     <input id="tb-manual-titulo" type="text" required maxlength="140" placeholder="Ej. Descanso, Almuerzo, Actividad no planeada..." class="w-full bg-[#18181d] border border-white/[0.1] rounded-lg px-3 py-2.5 text-[13px] text-white" />
+                </div>
+                <div>
+                    <label for="tb-man-categoria" class="block text-xs font-semibold text-[#8e8e93] mb-1">Categoría</label>
+                    <select id="tb-man-categoria" class="w-full bg-[#18181d] border border-white/[0.1] rounded-lg px-3 py-2 text-[13px] text-white">
+                        <option value="">Sin categoría</option>
+                        <option value="Sueño">Sueño</option>
+                        <option value="Comidas">Comidas</option>
+                        <option value="Sabri Studios">Sabri Studios</option>
+                        <option value="Estudio">Estudio</option>
+                        <option value="Hábitos">Hábitos</option>
+                        <option value="Ocio">Ocio</option>
+                        <option value="Relaciones">Relaciones</option>
+                        <option value="Salidas">Salidas</option>
+                        <option value="Otros">Otros</option>
+                    </select>
                 </div>
                 <p id="tb-manual-error" class="hidden text-[12px] text-[#ffb4aa]" role="alert"></p>
                 <div class="grid grid-cols-2 gap-3">
@@ -337,11 +370,14 @@
                         <select id="tb-manual-inicio" class="w-full bg-[#18181d] border border-white/[0.1] rounded-lg px-3 py-2 text-[13px] text-white"></select>
                     </div>
                     <div>
-                        <label for="tb-manual-fin" class="block text-xs font-semibold text-[#8e8e93] mb-1">Fin</label>
+                        <label for="tb-manual-fin" class="block text-xs font-semibold text-[#8e8e93] mb-1">Fin (acepta cruce de medianoche)</label>
                         <select id="tb-manual-fin" class="w-full bg-[#18181d] border border-white/[0.1] rounded-lg px-3 py-2 text-[13px] text-white"></select>
                     </div>
                 </div>
                 <div class="flex gap-2 pt-2">
+                    <button id="tb-manual-delete-btn" type="button" onclick="eliminarBloqueDesdeModalTB()" class="hidden px-3.5 py-2.5 rounded-xl bg-[#ff5f52]/15 hover:bg-[#ff5f52]/25 text-[#ff5f52] text-xs font-bold" title="Eliminar bloque">
+                        <span class="material-symbols-outlined text-[18px] align-middle">delete</span>
+                    </button>
                     <button type="button" onclick="cerrarModalTBManual()" class="flex-1 py-2.5 rounded-xl bg-[#1c1c1f] text-white text-xs font-semibold">Cancelar</button>
                     <button id="tb-manual-submit" type="submit" class="flex-1 py-2.5 rounded-xl bg-[#ffb961] text-[#2b1700] text-xs font-extrabold">Agregar bloque</button>
                 </div>
