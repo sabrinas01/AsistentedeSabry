@@ -82,7 +82,95 @@ function construirPayloadSesion(datos) {
     duracion: Number.isFinite(durRaw) && durRaw >= 0 ? durRaw : null,
     estado: (datos.estado || "").trim() || "Hecha",
   };
+  if (Array.isArray(datos.ejerciciosIds)) {
+    payload.ejercicios_ids = datos.ejerciciosIds.filter(Boolean);
+  }
   const pageId = (datos.pageId || "").trim();
+  if (pageId) payload.page_id = pageId;
+
+  return { ok: true, payload };
+}
+
+const ORDEN_CATEGORIAS_EJERCICIO = [
+  "Calentamiento y Movilidad",
+  "Ejercicios Principales",
+  "Estiramientos y Relajación",
+];
+
+function calcularSiguienteOrdenEjercicio(ejercicios, categoria) {
+  const lista = Array.isArray(ejercicios) ? ejercicios : [];
+  const catNorm = (categoria || "").trim().toLowerCase();
+  let maxOrden = 0;
+  for (const ej of lista) {
+    const ejCat = (ej.categoria || "").trim().toLowerCase();
+    if (ejCat === catNorm) {
+      const n = Number(ej.orden);
+      if (Number.isFinite(n) && n > maxOrden) {
+        maxOrden = Math.floor(n);
+      }
+    }
+  }
+  return maxOrden + 1;
+}
+
+function agruparYOrdenarEjercicios(ejercicios) {
+  const lista = Array.isArray(ejercicios) ? ejercicios : [];
+  const mapa = new Map();
+  for (const ej of lista) {
+    const cat = (ej.categoria || "").trim() || "Sin categoría";
+    if (!mapa.has(cat)) mapa.set(cat, []);
+    mapa.get(cat).push(ej);
+  }
+
+  const compararOrden = (a, b) => {
+    const oa = a.orden !== null && a.orden !== undefined && a.orden !== "" ? Number(a.orden) : Number.POSITIVE_INFINITY;
+    const ob = b.orden !== null && b.orden !== undefined && b.orden !== "" ? Number(b.orden) : Number.POSITIVE_INFINITY;
+    if (oa !== ob) return oa - ob;
+    return (a.nombre || "").localeCompare(b.nombre || "", "es");
+  };
+
+  const grupos = [];
+  for (const catBase of ORDEN_CATEGORIAS_EJERCICIO) {
+    if (mapa.has(catBase)) {
+      grupos.push({ categoria: catBase, ejercicios: mapa.get(catBase).toSorted(compararOrden) });
+      mapa.delete(catBase);
+    }
+  }
+  for (const [cat, items] of [...mapa.entries()].sort((a, b) => a[0].localeCompare(b[0], "es"))) {
+    grupos.push({ categoria: cat, ejercicios: items.toSorted(compararOrden) });
+  }
+  return grupos;
+}
+
+function construirPayloadEjercicio(datos, ejerciciosExistentes = []) {
+  const nombre = (datos.nombre || "").trim();
+  if (!nombre) return { ok: false, error: "El nombre del ejercicio es obligatorio." };
+
+  const categoria = (datos.categoria || "").trim();
+  const enfoque = (datos.enfoque || "").trim();
+  const parametros = (datos.parametros || "").trim();
+  const instrucciones = (datos.instrucciones || "").trim();
+  const pageId = (datos.pageId || "").trim();
+
+  let orden = null;
+  if (datos.orden !== "" && datos.orden !== null && datos.orden !== undefined) {
+    const num = Number(datos.orden);
+    if (!Number.isFinite(num) || num < 0) {
+      return { ok: false, error: "El orden debe ser un número válido." };
+    }
+    orden = Math.floor(num);
+  } else if (!pageId) {
+    orden = calcularSiguienteOrdenEjercicio(ejerciciosExistentes, categoria);
+  }
+
+  const payload = {
+    nombre,
+    categoria,
+    enfoque,
+    orden,
+    parametros,
+    instrucciones,
+  };
   if (pageId) payload.page_id = pageId;
 
   return { ok: true, payload };
@@ -327,9 +415,13 @@ function construirPayloadEnergiaSalud(datos) {
 if (typeof module !== "undefined" && module.exports) {
   module.exports = {
     FASES_CICLO,
+    ORDEN_CATEGORIAS_EJERCICIO,
     clasificarFasePorNombre,
     obtenerResumenCiclo,
     construirPayloadSesion,
+    calcularSiguienteOrdenEjercicio,
+    agruparYOrdenarEjercicios,
+    construirPayloadEjercicio,
     construirPayloadCiclo,
     construirPayloadPendienteSalud,
     calcularMetricasSesiones,

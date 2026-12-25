@@ -61,8 +61,9 @@
         const saludPendientes = [];
         const saludMenteRegistros = [];
         const saludEnergiaRegistros = [];
-        const saludOpciones = {"estados_sesion": ["Hecha", "Sin empezar"], "sintomas": ["Hinchazón abdominal", "Dolor abdominal", "Cansancio físico", "Cansancio Mental"], "tipos_pendiente": ["💻 Pedir autorización", "💬 Pedir turno", "🗓️TURNO AGENDADO", "📄Fichadetratamiento", "Única vez", "💊Medicación", "Estudio"], "estados_pendiente": ["Pendiente", "Sin empezar", "En curso", "Listo"]};
-        Object.assign(window, { saludSesiones, saludCiclo, saludPendientes, saludMenteRegistros, saludEnergiaRegistros, saludOpciones });
+        const saludEjercicios = [];
+        const saludOpciones = {"estados_sesion": ["Hecha", "Sin empezar"], "sintomas": ["Hinchazón abdominal", "Dolor abdominal", "Cansancio físico", "Cansancio Mental"], "tipos_pendiente": ["💻 Pedir autorización", "💬 Pedir turno", "🗓️TURNO AGENDADO", "📄Fichadetratamiento", "Única vez", "💊Medicación", "Estudio"], "estados_pendiente": ["Pendiente", "Sin empezar", "En curso", "Listo"], "categorias_ejercicio": ["Calentamiento y Movilidad", "Ejercicios Principales", "Estiramientos y Relajación"], "enfoques_ejercicio": ["Cuello/Cervical", "Hombros / Escápulas", "Columna Torácica / Pecho", "Pelvis / Zona Lumbar Baja", "Muñecas / Tobillos (articulaciones distales)", "Caderas / Flexores de Cadera", "Tobillo Específico", "Isquiotibiales / Cadena Posterior", "Hombros / Deltoides", "Respiración / Movilidad Torácica", "Core / Estabilidad Lumbar", "Glúteos / Cadena Posterior", "Abductores de Cadera (Glúteo Medio)", "Cervical / Trapecio Superior", "Columna / Caderas / Tobillos", "Glúteos / Piriforme", "Isquiotibiales / Columna Lumbar (Pasivo)", "Relajación / Sistema Nervioso"]};
+        Object.assign(window, { saludSesiones, saludCiclo, saludPendientes, saludMenteRegistros, saludEnergiaRegistros, saludEjercicios, saludOpciones });
     </script>
 
     <!-- SIDEBAR -->
@@ -334,6 +335,29 @@
                     </div>
                     <div id="list-sesiones" class="space-y-3"></div>
                 </section>
+
+                <!-- 1.4 CATÁLOGO DE EJERCICIOS (BD DE EJERCICIOS) -->
+                <section class="glass-card rounded-2xl p-6 sm:p-8 border-l-4 border-l-[#00aaff] space-y-6">
+                    <div class="flex flex-wrap justify-between items-center gap-4">
+                        <div>
+                            <p class="text-[11px] font-label-caps text-[#8e8e93] tracking-widest">BD DE EJERCICIOS</p>
+                            <h3 class="text-headline-md font-headline-md text-white">Catálogo de Ejercicios</h3>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <a href="https://www.notion.so/2a6a38bb7a6e809eb679ce887309c81b" target="_blank" rel="noopener noreferrer"
+                               class="bg-[#1c1c1f] hover:bg-[#232326] border border-[#232326] text-[#e5e2e1] font-semibold text-[13px] px-3.5 py-2.5 rounded-xl flex items-center gap-1.5 transition-all">
+                                <span>Ver en Notion</span>
+                                <span class="material-symbols-outlined text-[16px]">open_in_new</span>
+                            </a>
+                            <button type="button" onclick="abrirModalEjercicio()"
+                                    class="bg-[#00aaff] hover:bg-[#00aaff]/90 text-[#08080a] font-bold text-[13px] px-4 py-2.5 rounded-xl flex items-center gap-1.5 transition-all active:scale-95">
+                                <span class="material-symbols-outlined text-[18px]">add</span>
+                                <span>Nuevo ejercicio</span>
+                            </button>
+                        </div>
+                    </div>
+                    <div id="list-ejercicios" class="space-y-5"></div>
+                </section>
             </div>
 
             <!-- ==========================================
@@ -480,10 +504,60 @@
                     <label for="ses-estado" class="block text-[12px] font-semibold text-[#8e8e93] mb-1.5">Estado de la sesión</label>
                     <select id="ses-estado" class="w-full bg-[#1c1c1f] border border-[#232326] rounded-lg px-3 py-2.5 text-white text-[14px]"></select>
                 </div>
+                <div>
+                    <label class="block text-[12px] font-semibold text-[#8e8e93] mb-1.5">Ejercicios realizados</label>
+                    <div id="ses-ejercicios-list" class="max-h-48 overflow-y-auto bg-[#1c1c1f] border border-[#232326] rounded-lg p-3 space-y-3"></div>
+                </div>
                 <p id="ses-mensaje" class="text-[13px] hidden"></p>
                 <div class="flex gap-3 pt-1">
                     <button type="button" onclick="cerrarModal('modal-sesion')" class="flex-1 bg-[#1c1c1f] hover:bg-[#232326] text-white font-semibold text-[14px] py-3 rounded-xl">Cancelar</button>
                     <button type="submit" class="flex-1 bg-[#53a759] hover:bg-[#53a759]/90 text-white font-bold text-[14px] py-3 rounded-xl">Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL EJERCICIO (BD DE EJERCICIOS) -->
+    <div id="modal-ejercicio" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4 overflow-y-auto" onclick="cerrarModal('modal-ejercicio')">
+        <div class="glass-card rounded-2xl p-6 w-full max-w-md my-8" onclick="event.stopPropagation()">
+            <div class="flex justify-between items-center mb-5">
+                <h3 id="ej-modal-titulo" class="text-headline-md font-headline-md text-white">Nuevo ejercicio</h3>
+                <button type="button" onclick="cerrarModal('modal-ejercicio')" class="p-1.5 hover:bg-white/5 rounded-full text-[#8e8e93]">
+                    <span class="material-symbols-outlined text-[20px]">close</span>
+                </button>
+            </div>
+            <form id="form-ejercicio" class="space-y-4" onsubmit="return manejarSubmitEjercicio(event)">
+                <input id="ej-page-id" type="hidden" value="" />
+                <div>
+                    <label for="ej-nombre" class="block text-[12px] font-semibold text-[#8e8e93] mb-1.5">Nombre *</label>
+                    <input id="ej-nombre" type="text" required maxlength="200" class="w-full bg-[#1c1c1f] border border-[#232326] rounded-lg px-3 py-2.5 text-white text-[14px]" />
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label for="ej-categoria" class="block text-[12px] font-semibold text-[#8e8e93] mb-1.5">Categoría</label>
+                        <select id="ej-categoria" class="w-full bg-[#1c1c1f] border border-[#232326] rounded-lg px-3 py-2.5 text-white text-[14px]"></select>
+                    </div>
+                    <div>
+                        <label for="ej-orden" class="block text-[12px] font-semibold text-[#8e8e93] mb-1.5">Orden (auto si vacío)</label>
+                        <input id="ej-orden" type="number" min="1" step="1" placeholder="Auto" class="w-full bg-[#1c1c1f] border border-[#232326] rounded-lg px-3 py-2.5 text-white text-[14px]" />
+                    </div>
+                </div>
+                <div>
+                    <label for="ej-enfoque" class="block text-[12px] font-semibold text-[#8e8e93] mb-1.5">Enfoque</label>
+                    <select id="ej-enfoque" class="w-full bg-[#1c1c1f] border border-[#232326] rounded-lg px-3 py-2.5 text-white text-[14px]"></select>
+                </div>
+                <div>
+                    <label for="ej-parametros" class="block text-[12px] font-semibold text-[#8e8e93] mb-1.5">Parámetros</label>
+                    <input id="ej-parametros" type="text" maxlength="250" placeholder="Ej. 3 series x 10 reps o 30 seg" class="w-full bg-[#1c1c1f] border border-[#232326] rounded-lg px-3 py-2.5 text-white text-[14px]" />
+                </div>
+                <div>
+                    <label for="ej-instrucciones" class="block text-[12px] font-semibold text-[#8e8e93] mb-1.5">Instrucciones</label>
+                    <textarea id="ej-instrucciones" rows="3" maxlength="1000" class="w-full bg-[#1c1c1f] border border-[#232326] rounded-lg px-3 py-2.5 text-white text-[14px]"></textarea>
+                </div>
+                <p id="ej-mensaje" class="text-[13px] hidden"></p>
+                <div class="flex gap-3 pt-1">
+                    <button type="button" onclick="cerrarModal('modal-ejercicio')" class="flex-1 bg-[#1c1c1f] hover:bg-[#232326] text-white font-semibold text-[14px] py-3 rounded-xl">Cancelar</button>
+                    <button type="submit" class="flex-1 bg-[#00aaff] hover:bg-[#00aaff]/90 text-[#08080a] font-bold text-[14px] py-3 rounded-xl">Guardar</button>
                 </div>
             </form>
         </div>
@@ -803,16 +877,25 @@
             if (elCons) elCons.textContent = `${met.consistenciaPct}%`;
 
             const cont = document.getElementById("list-sesiones");
+            const mapaEjercicios = new Map((saludEjercicios || []).map((e) => [e.id, e.nombre]));
             cont.innerHTML = saludSesiones.length === 0
                 ? `<div class="status-row flex items-center justify-center py-3.5 px-4 text-[#8e8e93] text-[13px]">Sin sesiones registradas</div>`
                 : saludSesiones.slice(0, 8).map((s) => {
                     const semTxt = s.semana !== null && s.semana !== undefined ? `Sem. ${s.semana}` : null;
                     const meta = [s.fecha, s.duracion ? `${s.duracion} min` : null, semTxt, s.estado].filter(Boolean).map(escapeHtml).join(" · ");
+                    const nombresEj = (Array.isArray(s.ejercicios_ids) ? s.ejercicios_ids : [])
+                        .map((id) => mapaEjercicios.get(id))
+                        .filter(Boolean);
+                    const totalEj = Array.isArray(s.ejercicios_ids) ? s.ejercicios_ids.length : 0;
+                    const ejHtml = totalEj > 0
+                        ? `<p class="text-[12px] text-[#83da85] truncate mt-0.5">${totalEj} ${totalEj === 1 ? "ejercicio" : "ejercicios"}${nombresEj.length > 0 ? `: ${escapeHtml(nombresEj.join(", "))}` : ""}</p>`
+                        : "";
                     return `
                         <div class="status-row flex items-center justify-between px-4 py-3 gap-3">
                             <div class="min-w-0 flex-1">
                                 <p class="text-white font-semibold truncate">${escapeHtml(s.nombre)}</p>
                                 <p class="text-[12px] text-[#8e8e93] truncate">${meta}</p>
+                                ${ejHtml}
                             </div>
                             <div class="flex items-center gap-1 flex-shrink-0">
                                 <button type="button" onclick="abrirModalEditarSesion('${escapeHtml(s.id || "")}')" class="p-1.5 hover:bg-white/10 rounded-lg text-[#8e8e93] hover:text-white" title="Editar"><span class="material-symbols-outlined text-[18px]">edit</span></button>
@@ -821,6 +904,52 @@
                         </div>
                     `;
                 }).join("");
+        }
+
+        function renderizarEjercicios() {
+            const cont = document.getElementById("list-ejercicios");
+            if (!cont) return;
+            const grupos = agruparYOrdenarEjercicios(saludEjercicios || []);
+            if (grupos.length === 0) {
+                cont.innerHTML = `<div class="status-row flex items-center justify-center py-4 px-4 text-[#8e8e93] text-[13px]">Sin ejercicios cargados en BD de Ejercicios</div>`;
+                return;
+            }
+            cont.innerHTML = grupos.map((g) => {
+                const filas = g.ejercicios.map((e) => {
+                    const ordenTxt = e.orden !== null && e.orden !== undefined && e.orden !== "" ? `#${escapeHtml(String(e.orden))}` : "#—";
+                    const enfoqueHtml = e.enfoque
+                        ? `<span class="bg-[#00aaff]/15 text-[#00aaff] border border-[#00aaff]/30 px-2 py-0.5 rounded-full text-[11px] font-semibold flex-shrink-0">${escapeHtml(e.enfoque)}</span>`
+                        : "";
+                    const detalle = [e.parametros, e.instrucciones].filter(Boolean).map(escapeHtml).join(" · ");
+                    return `
+                        <div class="status-row flex items-center justify-between px-4 py-3 gap-3">
+                            <div class="flex items-center gap-3 min-w-0 flex-1">
+                                <span class="text-[12px] font-bold text-[#ffb961] bg-[#ffb961]/10 border border-[#ffb961]/25 px-2 py-0.5 rounded-md flex-shrink-0">${ordenTxt}</span>
+                                <div class="min-w-0 flex-1">
+                                    <div class="flex items-center gap-2 flex-wrap">
+                                        <p class="text-white font-semibold truncate">${escapeHtml(e.nombre)}</p>
+                                        ${enfoqueHtml}
+                                    </div>
+                                    ${detalle ? `<p class="text-[12px] text-[#8e8e93] truncate mt-0.5">${detalle}</p>` : ""}
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-1 flex-shrink-0">
+                                <button type="button" onclick="abrirModalEditarEjercicio('${escapeHtml(e.id || "")}')" class="p-1.5 hover:bg-white/10 rounded-lg text-[#8e8e93] hover:text-white" title="Editar"><span class="material-symbols-outlined text-[18px]">edit</span></button>
+                                <button type="button" onclick="eliminarItemSalud('${escapeHtml(e.id || "")}')" class="p-1.5 hover:bg-[#ff5f52]/15 rounded-lg text-[#8e8e93] hover:text-[#ff5f52]" title="Mandar a papelera"><span class="material-symbols-outlined text-[18px]">delete</span></button>
+                            </div>
+                        </div>
+                    `;
+                }).join("");
+                return `
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between px-1">
+                            <p class="text-[11px] font-label-caps text-[#8e8e93] tracking-widest uppercase">${escapeHtml(g.categoria)}</p>
+                            <span class="text-[11px] text-[#8e8e93]">${g.ejercicios.length}</span>
+                        </div>
+                        <div class="space-y-2">${filas}</div>
+                    </div>
+                `;
+            }).join("");
         }
 
         function _fechaISO(d) {
@@ -1080,6 +1209,7 @@
             document.getElementById("footer-version").innerText = appVersionStr;
             const hv = document.getElementById("header-version"); if (hv) hv.innerText = appVersionStr;
             renderizarSesiones();
+            renderizarEjercicios();
             renderizarCicloResumen();
             renderizarPendientesSalud();
             renderizarMenteSalud();
@@ -1111,12 +1241,35 @@
             document.getElementById(id).classList.remove("flex");
         }
 
+        function _poblarChecklistEjerciciosSesion(seleccionados) {
+            const cont = document.getElementById("ses-ejercicios-list");
+            if (!cont) return;
+            const setSel = new Set(Array.isArray(seleccionados) ? seleccionados : []);
+            const grupos = agruparYOrdenarEjercicios(saludEjercicios || []);
+            if (grupos.length === 0) {
+                cont.innerHTML = `<p class="text-[12px] text-[#8e8e93]">No hay ejercicios cargados en BD de Ejercicios.</p>`;
+                return;
+            }
+            cont.innerHTML = grupos.map((g) => `
+                <div class="space-y-1">
+                    <p class="text-[10px] font-label-caps text-[#8e8e93] uppercase tracking-wider px-1">${escapeHtml(g.categoria)}</p>
+                    ${g.ejercicios.map((e) => `
+                        <label class="flex items-center gap-2 text-[13px] text-[#e5e2e1] cursor-pointer px-1.5 py-1 rounded hover:bg-white/5">
+                            <input type="checkbox" name="ses-ejercicio" value="${escapeHtml(e.id)}"${setSel.has(e.id) ? " checked" : ""} class="accent-[#53a759] rounded" />
+                            <span class="truncate">${escapeHtml(e.nombre)}</span>
+                        </label>
+                    `).join("")}
+                </div>
+            `).join("");
+        }
+
         function abrirModalSesion() {
             document.getElementById("form-sesion").reset();
             document.getElementById("ses-page-id").value = "";
             document.getElementById("ses-modal-titulo").textContent = "Registrar sesión";
             document.getElementById("ses-fecha").value = hoyLocalISO();
             _poblarSelect("ses-estado", saludOpciones.estados_sesion, false, "Hecha");
+            _poblarChecklistEjerciciosSesion([]);
             document.getElementById("ses-mensaje").classList.add("hidden");
             abrirModal("modal-sesion");
         }
@@ -1131,8 +1284,35 @@
             document.getElementById("ses-fecha").value = s.fecha || "";
             document.getElementById("ses-duracion").value = s.duracion !== null && s.duracion !== undefined ? s.duracion : "";
             _poblarSelect("ses-estado", saludOpciones.estados_sesion, false, s.estado || "Hecha");
+            _poblarChecklistEjerciciosSesion(s.ejercicios_ids || []);
             document.getElementById("ses-mensaje").classList.add("hidden");
             abrirModal("modal-sesion");
+        }
+
+        function abrirModalEjercicio() {
+            document.getElementById("form-ejercicio").reset();
+            document.getElementById("ej-page-id").value = "";
+            document.getElementById("ej-modal-titulo").textContent = "Nuevo ejercicio";
+            _poblarSelect("ej-categoria", saludOpciones.categorias_ejercicio, true, "");
+            _poblarSelect("ej-enfoque", saludOpciones.enfoques_ejercicio, true, "");
+            document.getElementById("ej-mensaje").classList.add("hidden");
+            abrirModal("modal-ejercicio");
+        }
+
+        function abrirModalEditarEjercicio(id) {
+            const ej = (saludEjercicios || []).find((x) => x.id === id);
+            if (!ej) return;
+            document.getElementById("form-ejercicio").reset();
+            document.getElementById("ej-page-id").value = ej.id;
+            document.getElementById("ej-modal-titulo").textContent = "Editar ejercicio";
+            document.getElementById("ej-nombre").value = ej.nombre || "";
+            _poblarSelect("ej-categoria", saludOpciones.categorias_ejercicio, true, ej.categoria || "");
+            _poblarSelect("ej-enfoque", saludOpciones.enfoques_ejercicio, true, ej.enfoque || "");
+            document.getElementById("ej-orden").value = ej.orden !== null && ej.orden !== undefined ? ej.orden : "";
+            document.getElementById("ej-parametros").value = ej.parametros || "";
+            document.getElementById("ej-instrucciones").value = ej.instrucciones || "";
+            document.getElementById("ej-mensaje").classList.add("hidden");
+            abrirModal("modal-ejercicio");
         }
 
         function _poblarCheckboxesSintomas(seleccionados) {
@@ -1388,12 +1568,14 @@
         async function manejarSubmitSesion(event) {
             event.preventDefault();
             const pageId = document.getElementById("ses-page-id").value.trim();
+            const ejerciciosIds = [...document.querySelectorAll('input[name="ses-ejercicio"]:checked')].map((el) => el.value);
             const res = construirPayloadSesion({
                 pageId,
                 nombre: document.getElementById("ses-nombre").value,
                 fecha: document.getElementById("ses-fecha").value,
                 duracion: document.getElementById("ses-duracion").value,
                 estado: document.getElementById("ses-estado").value,
+                ejerciciosIds,
             });
             if (!res.ok) {
                 const msg = document.getElementById("ses-mensaje");
@@ -1404,6 +1586,30 @@
             if (!obtenerTokenGuardado()) { abrirModal("modal-token-notion"); return false; }
             cerrarModal("modal-sesion");
             await ejecutarEscrituraConSpinner(pageId ? "actualizar_sesion_salud" : "crear_sesion_salud", res.payload);
+            return false;
+        }
+
+        async function manejarSubmitEjercicio(event) {
+            event.preventDefault();
+            const pageId = document.getElementById("ej-page-id").value.trim();
+            const res = construirPayloadEjercicio({
+                pageId,
+                nombre: document.getElementById("ej-nombre").value,
+                categoria: document.getElementById("ej-categoria").value,
+                enfoque: document.getElementById("ej-enfoque").value,
+                orden: document.getElementById("ej-orden").value,
+                parametros: document.getElementById("ej-parametros").value,
+                instrucciones: document.getElementById("ej-instrucciones").value,
+            }, saludEjercicios || []);
+            if (!res.ok) {
+                const msg = document.getElementById("ej-mensaje");
+                msg.textContent = res.error;
+                msg.className = "text-[13px] text-[#ff5f52]";
+                return false;
+            }
+            if (!obtenerTokenGuardado()) { abrirModal("modal-token-notion"); return false; }
+            cerrarModal("modal-ejercicio");
+            await ejecutarEscrituraConSpinner(pageId ? "actualizar_ejercicio_salud" : "crear_ejercicio_salud", res.payload);
             return false;
         }
 

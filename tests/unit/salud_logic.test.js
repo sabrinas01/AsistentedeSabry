@@ -5,6 +5,9 @@ const {
   clasificarFasePorNombre,
   obtenerResumenCiclo,
   construirPayloadSesion,
+  calcularSiguienteOrdenEjercicio,
+  agruparYOrdenarEjercicios,
+  construirPayloadEjercicio,
   construirPayloadCiclo,
   construirPayloadPendienteSalud,
   calcularMetricasSesiones,
@@ -198,6 +201,97 @@ describe('Salud reagrupada (Sesiones, Mente y Energía)', () => {
   });
 });
 
+describe('CRUD de ejercicios y vinculación con sesiones', () => {
+  test('calcularSiguienteOrdenEjercicio calcula max + 1 dentro de la categoría', () => {
+    const lista = [
+      { id: '1', nombre: 'Movilidad cervical', categoria: 'Calentamiento y Movilidad', orden: 1 },
+      { id: '2', nombre: 'Rotaciones de hombros', categoria: 'Calentamiento y Movilidad', orden: 3 },
+      { id: '3', nombre: 'Puente de glúteos', categoria: 'Ejercicios Principales', orden: 2 },
+    ];
+    expect(calcularSiguienteOrdenEjercicio(lista, 'Calentamiento y Movilidad')).toBe(4);
+    expect(calcularSiguienteOrdenEjercicio(lista, 'Estiramientos y Relajación')).toBe(1);
+  });
+
+  test('agruparYOrdenarEjercicios agrupa por categoría oficial y ordena por Orden ascendente', () => {
+    const lista = [
+      { id: 'a', nombre: 'Estiramiento', categoria: 'Estiramientos y Relajación', orden: 1 },
+      { id: 'b', nombre: 'Abrazos', categoria: 'Calentamiento y Movilidad', orden: 3 },
+      { id: 'c', nombre: 'Cervical', categoria: 'Calentamiento y Movilidad', orden: 1 },
+      { id: 'd', nombre: 'Extra', categoria: '', orden: null },
+    ];
+    const grupos = agruparYOrdenarEjercicios(lista);
+    expect(grupos.map((g) => g.categoria)).toEqual([
+      'Calentamiento y Movilidad',
+      'Estiramientos y Relajación',
+      'Sin categoría',
+    ]);
+    expect(grupos[0].ejercicios.map((e) => e.id)).toEqual(['c', 'b']);
+  });
+
+  test('construirPayloadEjercicio valida nombre obligatorio y autocalcula orden al crear', () => {
+    expect(construirPayloadEjercicio({ nombre: '   ' }).ok).toBe(false);
+
+    const existentes = [
+      { id: '1', nombre: 'Puente', categoria: 'Ejercicios Principales', orden: 2 },
+    ];
+    expect(construirPayloadEjercicio({
+      nombre: 'Plancha',
+      categoria: 'Ejercicios Principales',
+      enfoque: 'Core / Estabilidad Lumbar',
+      orden: '',
+      parametros: '3x30s',
+      instrucciones: 'Mantener abdomen firme',
+    }, existentes)).toEqual({
+      ok: true,
+      payload: {
+        nombre: 'Plancha',
+        categoria: 'Ejercicios Principales',
+        enfoque: 'Core / Estabilidad Lumbar',
+        orden: 3,
+        parametros: '3x30s',
+        instrucciones: 'Mantener abdomen firme',
+      },
+    });
+
+    expect(construirPayloadEjercicio({
+      pageId: 'ej-1',
+      nombre: 'Plancha modificada',
+      categoria: 'Ejercicios Principales',
+      orden: '5',
+    }, existentes)).toEqual({
+      ok: true,
+      payload: {
+        page_id: 'ej-1',
+        nombre: 'Plancha modificada',
+        categoria: 'Ejercicios Principales',
+        enfoque: '',
+        orden: 5,
+        parametros: '',
+        instrucciones: '',
+      },
+    });
+  });
+
+  test('construirPayloadSesion incluye ejercicios_ids cuando se pasan', () => {
+    expect(construirPayloadSesion({
+      nombre: 'Rutina mañana',
+      fecha: '2026-12-24',
+      duracion: '30',
+      estado: 'Hecha',
+      ejerciciosIds: ['ej-1', '', 'ej-2'],
+    })).toEqual({
+      ok: true,
+      payload: {
+        nombre: 'Rutina mañana',
+        fecha: '2026-12-24',
+        duracion: 30,
+        estado: 'Hecha',
+        ejercicios_ids: ['ej-1', 'ej-2'],
+      },
+    });
+  });
+});
+
 describe('construirPayloadPendienteSalud', () => {
   test('valida nombre obligatorio y arma payload', () => {
     expect(construirPayloadPendienteSalud({}).ok).toBe(false);
@@ -332,5 +426,96 @@ describe('Salud reagrupada (Sesiones, Mente y Energía)', () => {
       sugerencia: 'Mañana - registro numero 3',
     });
     expect(detectarDuplicadoEnergia(regs, { nombre: 'Mañana', fase: '🌸 Folicular', pageId: '1' }).duplicado).toBe(false);
+  });
+});
+
+describe('CRUD de ejercicios y vinculación con sesiones', () => {
+  test('calcularSiguienteOrdenEjercicio calcula max + 1 dentro de la categoría', () => {
+    const lista = [
+      { id: '1', nombre: 'Movilidad cervical', categoria: 'Calentamiento y Movilidad', orden: 1 },
+      { id: '2', nombre: 'Rotaciones de hombros', categoria: 'Calentamiento y Movilidad', orden: 3 },
+      { id: '3', nombre: 'Puente de glúteos', categoria: 'Ejercicios Principales', orden: 2 },
+    ];
+    expect(calcularSiguienteOrdenEjercicio(lista, 'Calentamiento y Movilidad')).toBe(4);
+    expect(calcularSiguienteOrdenEjercicio(lista, 'Estiramientos y Relajación')).toBe(1);
+  });
+
+  test('agruparYOrdenarEjercicios agrupa por categoría oficial y ordena por Orden ascendente', () => {
+    const lista = [
+      { id: 'a', nombre: 'Estiramiento', categoria: 'Estiramientos y Relajación', orden: 1 },
+      { id: 'b', nombre: 'Abrazos', categoria: 'Calentamiento y Movilidad', orden: 3 },
+      { id: 'c', nombre: 'Cervical', categoria: 'Calentamiento y Movilidad', orden: 1 },
+      { id: 'd', nombre: 'Extra', categoria: '', orden: null },
+    ];
+    const grupos = agruparYOrdenarEjercicios(lista);
+    expect(grupos.map((g) => g.categoria)).toEqual([
+      'Calentamiento y Movilidad',
+      'Estiramientos y Relajación',
+      'Sin categoría',
+    ]);
+    expect(grupos[0].ejercicios.map((e) => e.id)).toEqual(['c', 'b']);
+  });
+
+  test('construirPayloadEjercicio valida nombre obligatorio y autocalcula orden al crear', () => {
+    expect(construirPayloadEjercicio({ nombre: '   ' }).ok).toBe(false);
+
+    const existentes = [
+      { id: '1', nombre: 'Puente', categoria: 'Ejercicios Principales', orden: 2 },
+    ];
+    expect(construirPayloadEjercicio({
+      nombre: 'Plancha',
+      categoria: 'Ejercicios Principales',
+      enfoque: 'Core / Estabilidad Lumbar',
+      orden: '',
+      parametros: '3x30s',
+      instrucciones: 'Mantener abdomen firme',
+    }, existentes)).toEqual({
+      ok: true,
+      payload: {
+        nombre: 'Plancha',
+        categoria: 'Ejercicios Principales',
+        enfoque: 'Core / Estabilidad Lumbar',
+        orden: 3,
+        parametros: '3x30s',
+        instrucciones: 'Mantener abdomen firme',
+      },
+    });
+
+    expect(construirPayloadEjercicio({
+      pageId: 'ej-1',
+      nombre: 'Plancha modificada',
+      categoria: 'Ejercicios Principales',
+      orden: '5',
+    }, existentes)).toEqual({
+      ok: true,
+      payload: {
+        page_id: 'ej-1',
+        nombre: 'Plancha modificada',
+        categoria: 'Ejercicios Principales',
+        enfoque: '',
+        orden: 5,
+        parametros: '',
+        instrucciones: '',
+      },
+    });
+  });
+
+  test('construirPayloadSesion incluye ejercicios_ids cuando se pasan', () => {
+    expect(construirPayloadSesion({
+      nombre: 'Rutina mañana',
+      fecha: '2026-12-24',
+      duracion: '30',
+      estado: 'Hecha',
+      ejerciciosIds: ['ej-1', '', 'ej-2'],
+    })).toEqual({
+      ok: true,
+      payload: {
+        nombre: 'Rutina mañana',
+        fecha: '2026-12-24',
+        duracion: 30,
+        estado: 'Hecha',
+        ejercicios_ids: ['ej-1', 'ej-2'],
+      },
+    });
   });
 });

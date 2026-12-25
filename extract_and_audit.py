@@ -106,6 +106,7 @@ DB_DESARROLLO_PERSONAL = os.getenv("NOTION_DB_DESARROLLO_PERSONAL")
 DB_HABITOS = os.getenv("NOTION_DB_HABITOS")
 DB_FORMACIONES = os.getenv("NOTION_DB_FORMACIONES")
 DB_SALUD_ENERGIA = os.getenv("NOTION_DB_SALUD_ENERGIA")
+DB_EJERCICIOS = os.getenv("NOTION_DB_EJERCICIOS") or "2a6a38bb7a6e809eb679ce887309c81b"
 DB_FOCO_DIARIO = os.getenv("NOTION_DB_FOCO_DIARIO")
 DB_TIME_BLOCKS = os.getenv("NOTION_DB_TIME_BLOCKS")
 DB_ACCESOS_DIRECTOS = os.getenv("NOTION_DB_ACCESOS_DIRECTOS") or "436a38bb7a6e810580ddd1b23717ded6"
@@ -114,7 +115,7 @@ DB_ACCESOS_DIRECTOS = os.getenv("NOTION_DB_ACCESOS_DIRECTOS") or "436a38bb7a6e81
 def validar_credenciales():
     try:
         # Uso de helper interno para resolución robusta de variables de entorno
-        global NOTION_API_KEY, DB_RECORDATORIOS_DIARIOS, DB_RECORDATORIOS_VARIOS, DB_AGENDA_EVENTOS, DB_INGRESOS, DB_EGRESOS, DB_CUOTAS_TARJETA, DB_SESIONES, DB_CICLO, DB_SALUD_PENDIENTES, DB_LIBROS, DB_SERIES, DB_PELICULAS, DB_GESTION_EMOCIONAL, DB_EMOCIONES, DB_RELACIONES, DB_FRASES, DB_DESARROLLO_PERSONAL, DB_HABITOS, DB_FORMACIONES, DB_SALUD_ENERGIA, DB_FOCO_DIARIO, DB_TIME_BLOCKS, DB_ACCESOS_DIRECTOS
+        global NOTION_API_KEY, DB_RECORDATORIOS_DIARIOS, DB_RECORDATORIOS_VARIOS, DB_AGENDA_EVENTOS, DB_INGRESOS, DB_EGRESOS, DB_CUOTAS_TARJETA, DB_SESIONES, DB_CICLO, DB_SALUD_PENDIENTES, DB_LIBROS, DB_SERIES, DB_PELICULAS, DB_GESTION_EMOCIONAL, DB_EMOCIONES, DB_RELACIONES, DB_FRASES, DB_DESARROLLO_PERSONAL, DB_HABITOS, DB_FORMACIONES, DB_SALUD_ENERGIA, DB_EJERCICIOS, DB_FOCO_DIARIO, DB_TIME_BLOCKS, DB_ACCESOS_DIRECTOS
         NOTION_API_KEY = get_env_var(["NOTION_API_KEY", "NOTION_TOKEN"], required=True, min_length=20)
         DB_RECORDATORIOS_DIARIOS = get_env_var(["NOTION_DB_RECORDATORIOS_DIARIOS", "NOTION_DATABASE_ID", "NOTION_DB_ID"], required=True, min_length=32)
         # Opcionales: su ausencia (o cualquier fallo al consultarlas) no debe abortar
@@ -139,6 +140,7 @@ def validar_credenciales():
         DB_HABITOS = get_env_var(["NOTION_DB_HABITOS"], required=False)
         DB_FORMACIONES = get_env_var(["NOTION_DB_FORMACIONES"], required=False)
         DB_SALUD_ENERGIA = get_env_var(["NOTION_DB_SALUD_ENERGIA"], required=False)
+        DB_EJERCICIOS = get_env_var(["NOTION_DB_EJERCICIOS"], required=False) or "2a6a38bb7a6e809eb679ce887309c81b"
         DB_FOCO_DIARIO = get_env_var(["NOTION_DB_FOCO_DIARIO"], required=False)
         DB_TIME_BLOCKS = get_env_var(["NOTION_DB_TIME_BLOCKS"], required=False)
         DB_ACCESOS_DIRECTOS = get_env_var(["NOTION_DB_ACCESOS_DIRECTOS"], required=False) or "436a38bb7a6e810580ddd1b23717ded6"
@@ -1347,6 +1349,22 @@ _SALUD_OPCIONES_FALLBACK = {
         "📄Fichadetratamiento", "Única vez", "💊Medicación", "Estudio",
     ],
     "estados_pendiente": ["Pendiente", "Sin empezar", "En curso", "Listo"],
+    "categorias_ejercicio": [
+        "Calentamiento y Movilidad",
+        "Ejercicios Principales",
+        "Estiramientos y Relajación",
+    ],
+    "enfoques_ejercicio": [
+        "Cuello/Cervical", "Hombros / Escápulas", "Columna Torácica / Pecho",
+        "Pelvis / Zona Lumbar Baja", "Muñecas / Tobillos (articulaciones distales)",
+        "Caderas / Flexores de Cadera", "Tobillo Específico",
+        "Isquiotibiales / Cadena Posterior", "Hombros / Deltoides",
+        "Respiración / Movilidad Torácica", "Core / Estabilidad Lumbar",
+        "Glúteos / Cadena Posterior", "Abductores de Cadera (Glúteo Medio)",
+        "Cervical / Trapecio Superior", "Columna / Caderas / Tobillos",
+        "Glúteos / Piriforme", "Isquiotibiales / Columna Lumbar (Pasivo)",
+        "Relajación / Sistema Nervioso",
+    ],
 }
 
 
@@ -1399,6 +1417,7 @@ def sincronizar_salud(timestamps, app_version):
     res_ses, sch_ses = _consultar_bd_salud(DB_SESIONES, "SALUD SESIONES", sorts=[{"property": "Fecha", "direction": "descending"}], page_size=20)
     res_cic, sch_cic = _consultar_bd_salud(DB_CICLO, "SALUD CICLO", sorts=[{"property": "Duración de la fase", "direction": "descending"}], page_size=30)
     res_pen, sch_pen = _consultar_bd_salud(DB_SALUD_PENDIENTES, "SALUD PENDIENTES", page_size=50)
+    res_ej, sch_ej = _consultar_bd_salud(DB_EJERCICIOS, "SALUD EJERCICIOS", sorts=[{"property": "Orden", "direction": "ascending"}], page_size=100, paginar=True)
 
     sesiones = []
     for p in res_ses:
@@ -1411,6 +1430,20 @@ def sincronizar_salud(timestamps, app_version):
             "estado": ((pr.get("Estado de la sesión") or {}).get("select") or {}).get("name"),
             "semana": _valor_formula(pr.get("Semana del año")),
             "completadas": _valor_formula(pr.get("Completadas")),
+            "ejercicios_ids": [rel.get("id") for rel in ((pr.get("👟 Ejercicios") or {}).get("relation") or []) if rel.get("id")],
+        })
+
+    ejercicios = []
+    for p in res_ej:
+        pr = p.get("properties", {})
+        ejercicios.append({
+            "id": p.get("id"),
+            "nombre": "".join(t.get("plain_text", "") for t in (pr.get("Nombre") or {}).get("title", [])) or "Sin nombre",
+            "categoria": ((pr.get("Categoría") or {}).get("select") or {}).get("name") or "",
+            "enfoque": ((pr.get("Enfoque") or {}).get("select") or {}).get("name") or "",
+            "orden": (pr.get("Orden") or {}).get("number"),
+            "parametros": "".join(t.get("plain_text", "") for t in (pr.get("Parámetros") or {}).get("rich_text", [])),
+            "instrucciones": "".join(t.get("plain_text", "") for t in (pr.get("Instrucciones") or {}).get("rich_text", [])),
         })
 
     fases_ciclo = []
@@ -1449,6 +1482,8 @@ def sincronizar_salud(timestamps, app_version):
         "sintomas": _opciones_de_schema(sch_cic, "Síntomas", "multi_select", _SALUD_OPCIONES_FALLBACK["sintomas"]),
         "tipos_pendiente": _opciones_de_schema(sch_pen, "Tipo de tarea", "select", _SALUD_OPCIONES_FALLBACK["tipos_pendiente"]),
         "estados_pendiente": _opciones_de_schema(sch_pen, "Estado", "status", _SALUD_OPCIONES_FALLBACK["estados_pendiente"]),
+        "categorias_ejercicio": _opciones_de_schema(sch_ej, "Categoría", "select", _SALUD_OPCIONES_FALLBACK["categorias_ejercicio"]),
+        "enfoques_ejercicio": _opciones_de_schema(sch_ej, "Enfoque", "select", _SALUD_OPCIONES_FALLBACK["enfoques_ejercicio"]),
     }
 
     mente_registros = []
@@ -1497,6 +1532,7 @@ def sincronizar_salud(timestamps, app_version):
         ("saludPendientes", pendientes),
         ("saludMenteRegistros", mente_registros),
         ("saludEnergiaRegistros", energia_registros),
+        ("saludEjercicios", ejercicios),
         ("saludOpciones", opciones),
     ):
         json_val = json.dumps(valor, ensure_ascii=False).replace("</", "<\\/")
@@ -1544,7 +1580,89 @@ def _construir_propiedades_sesion(datos):
         props["Duración (en min)"] = {"number": float(datos["duracion"])}
     if datos.get("estado"):
         props["Estado de la sesión"] = {"select": {"name": datos["estado"]}}
+    if "ejercicios_ids" in datos and isinstance(datos["ejercicios_ids"], list):
+        props["👟 Ejercicios"] = {"relation": [{"id": eid} for eid in datos["ejercicios_ids"] if eid]}
     return nombre, props
+
+
+def _siguiente_orden_ejercicio(categoria):
+    """Calcula el siguiente número de Orden dentro de una Categoría en BD de Ejercicios."""
+    if not DB_EJERCICIOS or not NOTION_API_KEY:
+        return 1
+    res_ej, _ = _consultar_bd_salud(DB_EJERCICIOS, "SALUD EJERCICIOS", page_size=100, paginar=True)
+    cat_norm = (categoria or "").strip().lower()
+    max_orden = 0
+    for p in res_ej:
+        pr = p.get("properties", {})
+        p_cat = (((pr.get("Categoría") or {}).get("select") or {}).get("name") or "").strip().lower()
+        if p_cat == cat_norm:
+            val = (pr.get("Orden") or {}).get("number")
+            if isinstance(val, (int, float)) and val > max_orden:
+                max_orden = int(val)
+    return max_orden + 1
+
+
+def _construir_propiedades_ejercicio(datos, modo_edicion=False):
+    nombre = (datos.get("nombre") or "").strip()
+    if not nombre:
+        print("❌ [EJERCICIO]: falta nombre.")
+        sys.exit(1)
+
+    categoria = (datos.get("categoria") or "").strip()
+    enfoque = (datos.get("enfoque") or "").strip()
+    orden = datos.get("orden")
+    parametros = (datos.get("parametros") or "").strip()
+    instrucciones = (datos.get("instrucciones") or "").strip()
+
+    if orden is None and not modo_edicion:
+        orden = _siguiente_orden_ejercicio(categoria)
+
+    props = {"Nombre": {"title": [{"text": {"content": nombre}}]}}
+    if categoria:
+        props["Categoría"] = {"select": {"name": categoria}}
+    elif modo_edicion:
+        props["Categoría"] = {"select": None}
+
+    if enfoque:
+        props["Enfoque"] = {"select": {"name": enfoque}}
+    elif modo_edicion:
+        props["Enfoque"] = {"select": None}
+
+    if orden is not None:
+        props["Orden"] = {"number": float(orden)}
+    elif modo_edicion:
+        props["Orden"] = {"number": None}
+
+    if parametros:
+        props["Parámetros"] = {"rich_text": [{"text": {"content": parametros}}]}
+    elif modo_edicion:
+        props["Parámetros"] = {"rich_text": []}
+
+    if instrucciones:
+        props["Instrucciones"] = {"rich_text": [{"text": {"content": instrucciones}}]}
+    elif modo_edicion:
+        props["Instrucciones"] = {"rich_text": []}
+
+    return nombre, props
+
+
+def crear_ejercicio_salud(datos):
+    if not DB_EJERCICIOS:
+        print("❌ [CREAR EJERCICIO]: NOTION_DB_EJERCICIOS no configurada.")
+        sys.exit(1)
+    nombre, props = _construir_propiedades_ejercicio(datos, modo_edicion=False)
+    res = _ejecutar_request_notion("POST", "https://api.notion.com/v1/pages", {"parent": {"database_id": DB_EJERCICIOS}, "properties": props}, "CREAR EJERCICIO")
+    print(f"✅ [CREAR EJERCICIO]: '{nombre}' creado ({res.get('id', '?')}).")
+
+
+def actualizar_ejercicio_salud(datos):
+    page_id = (datos.get("page_id") or "").strip()
+    if not page_id:
+        print("❌ [ACTUALIZAR EJERCICIO]: falta page_id.")
+        sys.exit(1)
+    nombre, props = _construir_propiedades_ejercicio(datos, modo_edicion=True)
+    _ejecutar_request_notion("PATCH", f"https://api.notion.com/v1/pages/{page_id}", {"properties": props}, "ACTUALIZAR EJERCICIO")
+    print(f"✅ [ACTUALIZAR EJERCICIO]: '{nombre}' ({page_id}) actualizado.")
 
 
 def crear_sesion_salud(datos):
@@ -2233,6 +2351,10 @@ def ejecutar_accion_notion(payload):
         crear_sesion_salud(datos)
     elif accion == "actualizar_sesion_salud":
         actualizar_sesion_salud(datos)
+    elif accion == "crear_ejercicio_salud":
+        crear_ejercicio_salud(datos)
+    elif accion == "actualizar_ejercicio_salud":
+        actualizar_ejercicio_salud(datos)
     elif accion == "crear_fase_ciclo":
         crear_fase_ciclo(datos)
     elif accion == "actualizar_fase_ciclo":
