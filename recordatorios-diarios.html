@@ -75,23 +75,23 @@
     <!-- =================================================== -->
     <script>
         // Declaración estricta compatible con las expresiones regulares de extract_and_audit.py
-        const timestampLocalStr = "18/08/2026 20:20:23";
-        const appVersionStr = "dev";// extract_and_audit.py inyecta acá el tag real (git describe --tags)
-        const timestampNextStr = "18/08/2026 21:20:23";
-        const timestampServerStr = "18/08/2026 23:20:23";
+        const timestampLocalStr = "26/12/2026 18:25:57";
+        const appVersionStr = "v4.108";// extract_and_audit.py inyecta acá el tag real (git describe --tags)
+        const timestampNextStr = "26/12/2026 19:25:57";
+        const timestampServerStr = "26/12/2026 21:25:57";
 
         // Estructuras JSON reales de distribución por estados (Notion DB) - Telemetría de peticiones eliminada
-        const conteoAyer = {"Sin empezar": 13, "⏭️ No necesaria": 4, "Hecha": 4, "❌ Fallida / Vencida": 6};
-        const conteoHoy = {"Sin empezar": 20};
+        const conteoAyer = {"Sin empezar": 11, "Hecha": 7, "❌ Fallida / Vencida": 2, "⏭️ No necesaria": 3, "En ejecución": 1};
+        const conteoHoy = {"Sin empezar": 17};
         const conteoManana = {};
 
         // Nombres de las tareas de hoy en estado "Sin empezar" (lista colapsable
         // dentro de "Progreso de hoy"). Solo el nombre, sin otros datos.
-        const tareasHoySinEmpezar = [];
+        const tareasHoySinEmpezar = ["[SOLO PREGUNTAR] Ropa tendida afuera", "Trabajar en SS", "[SOLO PREGUNTAR] Llenar tanque y bidones de agua-Tarde", "Colación-Tarde ", "[ABRIR]-Gastos", "Merendar", "Actividad fisica", "Limpiar piso de habitación", "Vestirme", "Tomar T4", "Skincare - Mañana", "Guardar ropa limpia", "Cepillado de dientes - [Mañana]", "Colación-Mañana", "[SOLO PREGUNTAR] Llenar tanque y bidones de agua-Mañana", "Desayunar", "Armar cama"];
         // Tareas de Ayer y Hoy con id y estado para desplegable editable (Etapa 3)
-        const tareasDiariasAyer = [];
-        const tareasDiariasHoy = [];
-        const recordatoriosDiariosEstados = ["Sin empezar", "En ejecución", "Hecha por otra persona", "⏭️ No necesaria", "Hecha", "❌ Fallida / Vencida"];
+        const tareasDiariasAyer = [{"id": "442a38bb-7a6e-81ac-b6cd-e9b3a04dc8f0", "nombre": "Apagar teclado", "estado": "Sin empezar", "tipo_estado": "status"}, {"id": "442a38bb-7a6e-8174-b9b0-e331d92824ca", "nombre": "Apagar y desenchufar monitor", "estado": "Sin empezar", "tipo_estado": "status"}, {"id": "442a38bb-7a6e-8100-964d-f39d02b0b432", "nombre": "Desenchufar cargador notebook", "estado": "Sin empezar", "tipo_estado": "status"}, {"id": "442a38bb-7a6e-813f-83de-dac0152a2106", "nombre": "Apagar mousse", "estado": "Sin empezar", "tipo_estado": "status"}, {"id": "442a38bb-7a6e-8183-aab3-c33fd62e16bc", "nombre": "Cepillado de dientes-Noche", "estado": "Sin empezar", "tipo_estado": "status"}, {"id": "442a38bb-7a6e-814e-a1ae-fe4286924432", "nombre": "Completar registro emocional y hábitos", "estado": "Sin empezar", "tipo_estado": "status"}, {"id": "442a38bb-7a6e-8146-b980-f5e93a1a04db", "nombre": "Skincare-Noche", "estado": "Sin empezar", "tipo_estado": "status"}, {"id": "441a38bb-7a6e-818a-ab6e-f917c4c0aa32", "nombre": "[SOLO PREGUNTAR] Llenar tanque y bidones de agua-Tarde", "estado": "Sin empezar", "tipo_estado": "status"}, {"id": "441a38bb-7a6e-810c-b486-d49738acc73a", "nombre": "Actividad fisica", "estado": "Sin empezar", "tipo_estado": "status"}, {"id": "441a38bb-7a6e-8175-a2e2-f27d12c3b441", "nombre": "Colación-Tarde ", "estado": "Hecha", "tipo_estado": "status"}, {"id": "441a38bb-7a6e-81f4-a18e-f6e2578f1e95", "nombre": "Merendar", "estado": "Sin empezar", "tipo_estado": "status"}, {"id": "441a38bb-7a6e-8127-9360-c088c314fba5", "nombre": "[SOLO PREGUNTAR] Ropa tendida afuera", "estado": "Sin empezar", "tipo_estado": "status"}, {"id": "441a38bb-7a6e-81c7-bcda-cd0727287d13", "nombre": "[ABRIR]-Gastos", "estado": "❌ Fallida / Vencida", "tipo_estado": "status"}, {"id": "441a38bb-7a6e-8112-b3e8-f22b278f0337", "nombre": "Trabajar en SS", "estado": "⏭️ No necesaria", "tipo_estado": "status"}, {"id": "441a38bb-7a6e-8104-b454-f29acbe0adfd", "nombre": "Limpiar piso de habitación", "estado": "⏭️ No necesaria", "tipo_estado": "status"}, {"id": "441a38bb-7a6e-8185-bc68-dc56025af5c2", "nombre": "Vestirme", "estado": "Hecha", "tipo_estado": "status"}, {"id": "441a38bb-7a6e-8152-aceb-c9d090310689", "nombre": "Tomar T4", "estado": "Hecha", "tipo_estado": "status"}, {"id": "441a38bb-7a6e-8172-86ae-dc12905d5984", "nombre": "Skincare - Mañana", "estado": "Hecha", "tipo_estado": "status"}, {"id": "441a38bb-7a6e-81e5-8b78-e89304a3032a", "nombre": "Guardar ropa limpia", "estado": "Hecha", "tipo_estado": "status"}, {"id": "441a38bb-7a6e-81d9-bbc2-c976cb5f572c", "nombre": "Cepillado de dientes - [Mañana]", "estado": "❌ Fallida / Vencida", "tipo_estado": "status"}, {"id": "441a38bb-7a6e-81b3-aa7f-e0abbb8d1e28", "nombre": "Colación-Mañana", "estado": "En ejecución", "tipo_estado": "status"}, {"id": "441a38bb-7a6e-8158-9faa-ed34787685bc", "nombre": "[SOLO PREGUNTAR] Llenar tanque y bidones de agua-Mañana", "estado": "⏭️ No necesaria", "tipo_estado": "status"}, {"id": "441a38bb-7a6e-810d-b934-ddbba5b8d609", "nombre": "Desayunar", "estado": "Hecha", "tipo_estado": "status"}, {"id": "441a38bb-7a6e-81f4-b4e6-eabf6d0de7dc", "nombre": "Armar cama", "estado": "Hecha", "tipo_estado": "status"}];
+        const tareasDiariasHoy = [{"id": "442a38bb-7a6e-8140-a2e0-c3ad4264b6b1", "nombre": "[SOLO PREGUNTAR] Ropa tendida afuera", "estado": "Sin empezar", "tipo_estado": "status"}, {"id": "442a38bb-7a6e-818a-85d7-fbcc0aa0b6ac", "nombre": "Trabajar en SS", "estado": "Sin empezar", "tipo_estado": "status"}, {"id": "442a38bb-7a6e-81a6-818d-f9a3d033c549", "nombre": "[SOLO PREGUNTAR] Llenar tanque y bidones de agua-Tarde", "estado": "Sin empezar", "tipo_estado": "status"}, {"id": "442a38bb-7a6e-816a-9394-d06eb7a07403", "nombre": "Colación-Tarde ", "estado": "Sin empezar", "tipo_estado": "status"}, {"id": "442a38bb-7a6e-819f-a3a0-f5479e795523", "nombre": "[ABRIR]-Gastos", "estado": "Sin empezar", "tipo_estado": "status"}, {"id": "442a38bb-7a6e-8156-b405-d1dc5798396e", "nombre": "Merendar", "estado": "Sin empezar", "tipo_estado": "status"}, {"id": "442a38bb-7a6e-81ee-8ecf-e67c4b1d845f", "nombre": "Actividad fisica", "estado": "Sin empezar", "tipo_estado": "status"}, {"id": "442a38bb-7a6e-818a-ac5a-dda4488a1bbd", "nombre": "Limpiar piso de habitación", "estado": "Sin empezar", "tipo_estado": "status"}, {"id": "442a38bb-7a6e-817b-a31d-c372cb510953", "nombre": "Vestirme", "estado": "Sin empezar", "tipo_estado": "status"}, {"id": "442a38bb-7a6e-8123-b9a4-e66424795827", "nombre": "Tomar T4", "estado": "Sin empezar", "tipo_estado": "status"}, {"id": "442a38bb-7a6e-8177-a281-f527f4518ecb", "nombre": "Skincare - Mañana", "estado": "Sin empezar", "tipo_estado": "status"}, {"id": "442a38bb-7a6e-8152-8009-f766a4242589", "nombre": "Guardar ropa limpia", "estado": "Sin empezar", "tipo_estado": "status"}, {"id": "442a38bb-7a6e-811d-b79e-cff57d0f3681", "nombre": "Cepillado de dientes - [Mañana]", "estado": "Sin empezar", "tipo_estado": "status"}, {"id": "442a38bb-7a6e-81d8-9651-c3eb3a16871a", "nombre": "Colación-Mañana", "estado": "Sin empezar", "tipo_estado": "status"}, {"id": "442a38bb-7a6e-8133-8b2f-f43dc5ef9e5c", "nombre": "[SOLO PREGUNTAR] Llenar tanque y bidones de agua-Mañana", "estado": "Sin empezar", "tipo_estado": "status"}, {"id": "442a38bb-7a6e-810a-8135-f3e99aa7f978", "nombre": "Desayunar", "estado": "Sin empezar", "tipo_estado": "status"}, {"id": "442a38bb-7a6e-819c-b2e9-de218357b3ce", "nombre": "Armar cama", "estado": "Sin empezar", "tipo_estado": "status"}];
+        const recordatoriosDiariosEstados = ["Sin empezar", "❌ Fallida / Vencida", "En ejecución", "⏭️ No necesaria", "Hecha por otra persona", "Hecha"];
         Object.assign(window, { conteoAyer, conteoHoy, conteoManana, tareasHoySinEmpezar, tareasDiariasAyer, tareasDiariasHoy, recordatoriosDiariosEstados });
     </script>
 
@@ -103,7 +103,7 @@
             <img src="./grafica/logo 1-1 NF.png" alt="Logo AsistenteSabry" class="w-10 h-10 rounded-lg object-cover">
             <div>
                 <h2 class="font-display-lg text-white text-[17px] font-bold leading-tight">Asistente de Sabry</h2>
-                <p class="text-[10px] text-[#8e8e93] tracking-widest uppercase mt-0.5">v4.87</p>
+                <p class="text-[10px] text-[#8e8e93] tracking-widest uppercase mt-0.5">v4.108</p>
             </div>
         </div>
 

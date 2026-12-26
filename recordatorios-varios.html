@@ -69,10 +69,10 @@
     <!-- =================================================== -->
     <script>
         // Declaración estricta compatible con las expresiones regulares de extract_and_audit.py
-        const timestampLocalStr = "18/08/2026 20:20:23";
-        const appVersionStr = "dev";// extract_and_audit.py inyecta acá el tag real (git describe --tags)
-        const timestampNextStr = "18/08/2026 21:20:23";
-        const timestampServerStr = "18/08/2026 23:20:23";
+        const timestampLocalStr = "26/12/2026 18:25:57";
+        const appVersionStr = "v4.108";// extract_and_audit.py inyecta acá el tag real (git describe --tags)
+        const timestampNextStr = "26/12/2026 19:25:57";
+        const timestampServerStr = "26/12/2026 21:25:57";
 
         // Recordatorios varios (BD "Mis Recordatorios varios V0"), clasificados por
         // la propiedad Fecha (v4.26; hasta v4.25 se clasificaba por created_time)
@@ -82,10 +82,10 @@
         // — a diferencia de index.html, acá no se agrega por estado. La UI muestra
         // solo el Nombre de cada ítem (v4.29).
         const recordatoriosVariosAyer = [];
-        const recordatoriosVariosHoy = [];
+        const recordatoriosVariosHoy = [{"id": "442a38bb-7a6e-81c1-89ca-f60456b2d84c", "nombre": "Limpiar filtros aire acondicionado", "estado": "Sin empezar", "prioridad": "MEDIA", "area": "Hogar", "periodo": "QUINCENAL", "fecha": "2026-12-26"}, {"id": "442a38bb-7a6e-8174-9800-e5f0e2027afe", "nombre": "Lavar zapatillas jaguar de salir", "estado": "Sin empezar", "prioridad": "MEDIA", "area": "Higiene", "periodo": "MENSUAL", "fecha": "2026-12-26"}, {"id": "442a38bb-7a6e-8122-a57c-f1c543c7a9d9", "nombre": "Limpiar y acondicionar mi bici", "estado": "Sin empezar", "prioridad": "MEDIA", "area": "Hogar", "periodo": "QUINCENAL", "fecha": "2026-12-26"}, {"id": "442a38bb-7a6e-81ce-9232-d2f3e7023401", "nombre": "Lavar o repasar baño", "estado": "Sin empezar", "prioridad": "BAJA", "area": "Higiene", "periodo": "SEMANAL", "fecha": "2026-12-26"}, {"id": "442a38bb-7a6e-81f6-8c0c-f6f25718c763", "nombre": "Lavar peines", "estado": "Sin empezar", "prioridad": "MEDIA", "area": "Higiene", "periodo": "QUINCENAL", "fecha": "2026-12-26"}, {"id": "43ea38bb-7a6e-81c7-bcdd-e2e66b676ddf", "nombre": "Desodorizar colchón", "estado": "Sin empezar", "prioridad": "MEDIA", "area": "Higiene", "periodo": "QUINCENAL", "fecha": "2026-12-26"}, {"id": "43ea38bb-7a6e-814f-bc4c-d783f18a4de1", "nombre": "Girar colchón", "estado": "Sin empezar", "prioridad": "MEDIA", "area": "Higiene", "periodo": "QUINCENAL", "fecha": "2026-12-26"}];
         const recordatoriosVariosManana = [];
-        const recordatoriosVariosSinFecha = [];
-        const recordatoriosVariosEstados = ["Sin empezar", "⏳ Pospuesta", "En ejecución", "En espera", "Hecha por otra persona", "⏭️ No necesaria", "Hecha", "❌ Fallida / Vencida"];
+        const recordatoriosVariosSinFecha = [{"id": "436a38bb-7a6e-812d-9f47-c4e86a1bf1c3", "nombre": "Sacar turno con ginecolog@", "estado": "Sin empezar", "prioridad": null, "area": "Salud", "periodo": "OCASIONAL", "fecha": null}, {"id": "436a38bb-7a6e-8140-b79c-d393e3abadc0", "nombre": "Sacar turno con Oculista", "estado": "Sin empezar", "prioridad": null, "area": "Salud", "periodo": "OCASIONAL", "fecha": null}, {"id": "436a38bb-7a6e-8145-a90e-cda549c3b7ee", "nombre": "Sacar turno con Odontologa para limpieza bucal", "estado": "Sin empezar", "prioridad": null, "area": "Salud", "periodo": "OCASIONAL", "fecha": null}, {"id": "436a38bb-7a6e-8167-8acc-ce005ba43904", "nombre": "Sacar turno con un endocrinologo", "estado": "Sin empezar", "prioridad": null, "area": "Salud", "periodo": "OCASIONAL", "fecha": null}];
+        const recordatoriosVariosEstados = ["⏳ Pospuesta", "Sin empezar", "❌ Fallida / Vencida", "En ejecución", "En espera", "⏭️ No necesaria", "Hecha por otra persona", "Hecha"];
         Object.assign(window, { recordatoriosVariosAyer, recordatoriosVariosHoy, recordatoriosVariosManana, recordatoriosVariosSinFecha, recordatoriosVariosEstados });
     </script>
 
@@ -97,7 +97,7 @@
             <img src="./grafica/logo 1-1 NF.png" alt="Logo AsistenteSabry" class="w-10 h-10 rounded-lg object-cover">
             <div>
                 <h2 class="font-display-lg text-white text-[17px] font-bold leading-tight">Asistente de Sabry</h2>
-                <p class="text-[10px] text-[#8e8e93] tracking-widest uppercase mt-0.5">v4.87</p>
+                <p class="text-[10px] text-[#8e8e93] tracking-widest uppercase mt-0.5">v4.108</p>
             </div>
         </div>
 
