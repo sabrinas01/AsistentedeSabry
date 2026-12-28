@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html class="dark" lang="es">
+<head>
+    <meta charset="utf-8"/>
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' https://*.workers.dev https://*.sabridev01.workers.dev https://api.github.com https://oauth2.googleapis.com https://accounts.google.com http://localhost:* http://127.0.0.1:*; frame-src https://accounts.google.com; object-src 'none'; base-uri 'self';">
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Proyectos - AsistenteSabry</title>
+    <link rel="icon" type="image/png" href="./grafica/logo 1-1 NF.png">
+    <link rel="manifest" href="./manifest.json">
+    <meta name="theme-color" content="#08080a">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="AsistenteSabry">
+    <link rel="apple-touch-icon" href="./grafica/icons/apple-touch-icon.png">
+    <link rel="stylesheet" href="./styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+    <style>
+        body {
+            background-color: #08080a;
+            color: #e5e2e1;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+        }
+        .glass-card {
+            background: rgba(17, 17, 21, 0.9);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(20px);
+        }
+        #sidebar { transition: transform 0.3s ease; }
+    </style>
+</head>
+<body class="bg-[#08080a] text-[#e5e2e1] selection:bg-[#ff5f52]/30 selection:text-white antialiased">
+    <!-- SIDEBAR -->
+    <aside id="sidebar" class="fixed inset-y-0 left-0 z-50 flex flex-col p-4 bg-[#0c0c0f]/95 backdrop-blur-2xl w-64 border-r border-white/[0.08] transform -translate-x-full lg:translate-x-0">
+        <div class="flex items-center gap-3 px-2 mb-5">
+            <img src="./grafica/logo 1-1 NF.png" alt="Logo AsistenteSabry" class="w-9 h-9 rounded-lg object-cover shadow-md">
+            <div>
+                <h2 class="font-display-lg text-white text-[17px] font-bold leading-tight">Asistente de Sabry</h2>
+                <p class="text-[11px] text-[#8e8e93] font-medium">v4.103</p>
+            </div>
+        </div>
+
+        <nav class="flex-1 space-y-2">
+            <a href="inicio.html" class="flex items-center gap-3 px-4 py-2 text-[#a1a1aa] hover:bg-white/[0.05] hover:text-white rounded-xl transition-all">
+                <span class="material-symbols-outlined">home</span>
+                <span>Inicio</span>
+            </a>
+            <a href="agenda-personal.html" class="flex items-center gap-3 px-4 py-2 text-[#a1a1aa] hover:bg-white/[0.05] hover:text-white rounded-xl transition-all">
+                <span class="material-symbols-outlined">calendar_month</span>
+                <span>Agenda personal</span>
+            </a>
+            <a href="planificador.html" class="flex items-center gap-3 px-4 py-2 text-[#a1a1aa] hover:bg-white/[0.05] hover:text-white rounded-xl transition-all">
+                <span class="material-symbols-outlined">view_timeline</span>
+                <span>Planificador</span>
+            </a>
+            <a href="recordatorios-diarios.html" class="flex items-center gap-3 px-4 py-2 text-[#a1a1aa] hover:bg-white/[0.05] hover:text-white rounded-xl transition-all">
+                <span class="material-symbols-outlined">alarm</span>
+                <span>Recordatorios diarios</span>
+            </a>
+            <a href="recordatorios-varios.html" class="flex items-center gap-3 px-4 py-2 text-[#a1a1aa] hover:bg-white/[0.05] hover:text-white rounded-xl transition-all">
+                <span class="material-symbols-outlined">check_box</span>
+                <span>Recordatorios varios</span>
+            </a>
+            <a href="finanzas.html" class="flex items-center gap-3 px-4 py-2 text-[#a1a1aa] hover:bg-white/[0.05] hover:text-white rounded-xl transition-all">
+                <span class="material-symbols-outlined">account_balance_wallet</span>
+                <span>Finanzas</span>
+            </a>
+            <a href="salud.html" class="flex items-center gap-3 px-4 py-2 text-[#a1a1aa] hover:bg-white/[0.05] hover:text-white rounded-xl transition-all">
+                <span class="material-symbols-outlined">favorite</span>
+                <span>Salud</span>
+            </a>
+            <a href="ocio.html" class="flex items-center gap-3 px-4 py-2 text-[#a1a1aa] hover:bg-white/[0.05] hover:text-white rounded-xl transition-all">
+                <span class="material-symbols-outlined">local_library</span>
+                <span>Ocio</span>
+            </a>
+            <a href="gestion-emocional.html" class="flex items-center gap-3 px-4 py-2 text-[#a1a1aa] hover:bg-white/[0.05] hover:text-white rounded-xl transition-all">
+                <span class="material-symbols-outlined">psychology</span>
+                <span>Gestión emocional</span>
+            </a>
+            <a href="relaciones-y-limites.html" class="flex items-center gap-3 px-4 py-2 text-[#a1a1aa] hover:bg-white/[0.05] hover:text-white rounded-xl transition-all">
+                <span class="material-symbols-outlined">shield</span>
+                <span>Relaciones y límites</span>
+            </a>
+            <a href="desarrollo-personal.html" class="flex items-center gap-3 px-4 py-2 text-[#a1a1aa] hover:bg-white/[0.05] hover:text-white rounded-xl transition-all">
+                <span class="material-symbols-outlined">trending_up</span>
+                <span>Desarrollo personal</span>
+            </a>
+            <a href="habitos-y-disciplina.html" class="flex items-center gap-3 px-4 py-2 text-[#a1a1aa] hover:bg-white/[0.05] hover:text-white rounded-xl transition-all">
+                <span class="material-symbols-outlined">local_fire_department</span>
+                <span>Hábitos y disciplina</span>
+            </a>
+            <a href="proyectos.html" class="flex items-center gap-3 px-4 py-2 text-[#ff5f52] bg-[#ff5f52]/10 border border-[#ff5f52]/20 rounded-xl font-semibold transition-all">
+                <span class="material-symbols-outlined">folder_open</span>
+                <span>Proyectos</span>
+            </a>
+            <a href="accesos-directos.html" class="flex items-center gap-3 px-4 py-2 text-[#a1a1aa] hover:bg-white/[0.05] hover:text-white rounded-xl transition-all">
+                <span class="material-symbols-outlined">bolt</span>
+                <span>Accesos directos</span>
+            </a>
+        </nav>
+
+        <div class="pt-3 mt-3 border-t border-white/[0.08] flex items-center gap-3 px-2">
+            <div class="w-8 h-8 rounded-full bg-[#ff5f52]/15 border border-[#ff5f52]/30 flex items-center justify-center text-[#ff5f52] font-bold text-xs">S</div>
+            <div class="min-w-0">
+                <p class="text-[13px] font-semibold text-white leading-tight">Sabry</p>
+                <p class="text-[10px] text-[#83da85] flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-[#83da85] inline-block"></span>Sistema activo</p>
+            </div>
+        </div>
+    </aside>
+
+    <div id="overlay" class="fixed inset-0 bg-black/60 z-40 hidden lg:hidden backdrop-blur-sm" onclick="toggleMenu()"></div>
+
+    <!-- MAIN CONTENT -->
+    <main class="min-h-screen lg:ml-64 flex flex-col">
+        <!-- TOP APP BAR -->
+        <header class="bg-[#08080a]/90 backdrop-blur-md border-b border-white/[0.08] sticky top-0 z-30">
+            <div class="flex justify-between items-center w-full px-container-padding py-4 max-w-[1200px] mx-auto">
+                <div class="flex items-center gap-3">
+                    <button onclick="toggleMenu()" class="lg:hidden p-2 hover:bg-white/5 rounded-full transition-colors active:scale-95 text-[#ffb4aa]" title="Menú" aria-label="Abrir menú">
+                        <span class="material-symbols-outlined text-[20px]">menu</span>
+                    </button>
+                    <div>
+                        <div class="flex items-center gap-1.5 text-[10px] font-label-caps tracking-widest uppercase">
+                            <span class="text-[#a1a1aa]">ASISTENTESABRY</span>
+                            <span class="text-[#a1a1aa]/40">/</span>
+                            <span class="text-white font-bold">PROYECTOS</span>
+                        </div>
+                        <p class="sm:hidden text-sm font-extrabold text-white leading-tight mt-0.5">Proyectos</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2.5">
+                    <button type="button" onclick="window.SomaticShell && window.SomaticShell.abrirSpotlight()" class="hidden sm:inline-flex items-center gap-1.5 bg-[#1c1c1f] hover:bg-[#232326] border border-white/[0.08] text-[#a1a1aa] hover:text-white text-xs font-semibold px-3 py-1.5 rounded-full transition-all" title="Buscar módulos o acciones (Ctrl + K)">
+                        <span class="material-symbols-outlined text-[14px]">search</span>
+                        <span>Ctrl + K</span>
+                    </button>
+                    <button type="button" onclick="window.AsistenteAuth && window.AsistenteAuth.sincronizarAhora()" class="p-2 bg-[#1c1c1f] hover:bg-[#232326] border border-white/[0.08] rounded-full transition-colors active:scale-95 text-[#e5e2e1]" title="Sincronizar con Notion" aria-label="Sincronizar con Notion">
+                        <span class="material-symbols-outlined text-[18px]">sync</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <div class="flex-1 max-w-[1200px] w-full mx-auto px-4 sm:px-8 py-8 sm:py-10 space-y-6">
+            <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-5">
+                <div class="flex flex-col gap-2">
+                    <h1 class="font-display-lg text-3xl sm:text-4xl font-extrabold tracking-tight text-white">Proyectos</h1>
+                    <p id="proy-subtitulo" class="text-sm text-[#a1a1aa] max-w-2xl leading-relaxed">Tus proyectos de Notion agrupados por estado. Tocá uno para editarlo.</p>
+                </div>
+                <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0">
+                    <nav aria-label="Vistas" class="inline-flex gap-1 p-1 rounded-xl bg-[#111115] border border-white/[0.08]">
+                        <button id="tab-estado" type="button" onclick="cambiarVistaProyectos('estado')" aria-pressed="true" class="flex-1 px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors">Por estado</button>
+                        <button id="tab-tablero" type="button" onclick="cambiarVistaProyectos('tablero')" aria-pressed="false" class="flex-1 px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors">Tablero de tareas</button>
+                    </nav>
+                    <button id="btn-nuevo-proyecto" type="button" onclick="abrirModalProyecto()" class="inline-flex items-center justify-center gap-2 bg-[#ff5f52] hover:bg-[#ff4838] text-white text-sm font-semibold px-4 py-2.5 rounded-xl shadow-lg shadow-[#ff5f52]/20 transition-all active:scale-95">
+                        <span class="material-symbols-outlined text-[18px]">add</span>
+                        <span>Nuevo proyecto</span>
+                    </button>
+                </div>
+            </div>
+
+            <div id="proy-resumen" class="flex flex-wrap gap-2"></div>
+
+            <!-- VISTA POR ESTADO -->
+            <section id="vista-estado" aria-label="Proyectos por estado" class="flex flex-col gap-4">
+                <div id="proy-filtro-movil" class="flex gap-2 overflow-x-auto -mx-4 px-4 sm:hidden"></div>
+                <div id="proy-columnas-estado" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 items-start"></div>
+            </section>
+
+            <!-- VISTA TABLERO -->
+            <section id="vista-tablero" aria-label="Tablero de tareas" class="hidden flex-col gap-4">
+                <div class="flex flex-wrap items-center gap-4">
+                    <label class="flex items-center gap-2 text-xs text-[#e5e2e1]">
+                        <input id="tablero-ocultar-listas" type="checkbox" checked class="w-4 h-4 rounded accent-[#ff5f52]" onchange="renderizarProyectos()">
+                        Ocultar tareas listas
+                    </label>
+                    <label class="flex items-center gap-2 text-xs text-[#e5e2e1]">Proyectos
+                        <select id="tablero-filtro-estado" onchange="renderizarProyectos()" class="bg-[#111115] border border-white/[0.08] rounded-lg px-2.5 py-1.5 text-xs text-white">
+                            <option value="activos">En curso y En espera</option>
+                            <option value="todos">Todos</option>
+                        </select>
+                    </label>
+                    <button type="button" onclick="abrirModalTarea()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-white/[0.12] text-xs font-semibold text-[#e5e2e1] hover:bg-white/[0.05]">
+                        <span class="material-symbols-outlined text-[16px]">add_task</span>Nueva tarea
+                    </button>
+                </div>
+                <div id="proy-tablero" class="flex gap-4 overflow-x-auto pb-2 items-start snap-x snap-mandatory sm:snap-none"></div>
+                <p class="text-[11px] text-[#8e8e93]">Las tareas Sin empezar y En curso también aparecen en la bandeja del Planificador, con el filtro Proyectos.</p>
+            </section>
+
+            <div id="proy-vacio" class="hidden bg-[#111115] border border-white/[0.08] rounded-2xl p-8 text-center flex-col items-center gap-2">
+                <span class="material-symbols-outlined text-[24px] text-[#8e8e93]">folder_off</span>
+                <p class="text-sm font-semibold text-white">Todavía no hay proyectos sincronizados</p>
+                <p class="text-xs text-[#8e8e93]">Tocá sincronizar o creá tu primer proyecto.</p>
+            </div>
+        </div>
+
+        <!-- MODAL PROYECTO -->
+        <div id="modal-proyecto" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="modal-proyecto-titulo">
+            <div class="w-full max-w-xl max-h-[92vh] overflow-y-auto bg-[#161618] border border-white/[0.1] rounded-2xl shadow-2xl">
+                <div class="flex items-center justify-between px-6 py-4 border-b border-white/[0.08]">
+                    <h2 id="modal-proyecto-titulo" class="font-headline-md text-base font-bold text-white">Nuevo proyecto</h2>
+                    <button type="button" onclick="cerrarModalProyecto()" class="p-1.5 rounded-lg text-[#8e8e93] hover:text-white hover:bg-white/[0.06]" aria-label="Cerrar">
+                        <span class="material-symbols-outlined text-[20px]">close</span>
+                    </button>
+                </div>
+                <form id="form-proyecto" onsubmit="guardarProyecto(event)" class="p-6 space-y-4">
+                    <div>
+                        <label for="proy-nombre" class="block text-xs font-semibold text-[#e5e2e1] mb-1.5">Nombre del proyecto <span class="text-[#ff5f52]">*</span></label>
+                        <input id="proy-nombre" type="text" maxlength="200" required class="w-full bg-[#111115] border border-white/[0.08] focus:border-[#ff5f52]/60 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none">
+                    </div>
+                    <fieldset id="proy-plantillas-wrap" class="space-y-2">
+                        <legend class="text-xs font-semibold text-[#e5e2e1] mb-1.5">Plantilla de Notion</legend>
+                        <div id="proy-plantillas" class="grid grid-cols-1 sm:grid-cols-3 gap-2"></div>
+                    </fieldset>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="proy-estado" class="block text-xs font-semibold text-[#e5e2e1] mb-1.5">Estado</label>
+                            <select id="proy-estado" class="w-full bg-[#111115] border border-white/[0.08] rounded-xl px-3 py-2.5 text-sm text-white"></select>
+                        </div>
+                        <div>
+                            <label for="proy-prioridad" class="block text-xs font-semibold text-[#e5e2e1] mb-1.5">Prioridad</label>
+                            <select id="proy-prioridad" class="w-full bg-[#111115] border border-white/[0.08] rounded-xl px-3 py-2.5 text-sm text-white"></select>
+                        </div>
+                        <div>
+                            <label for="proy-fecha-inicio" class="block text-xs font-semibold text-[#e5e2e1] mb-1.5">Fecha de inicio</label>
+                            <input id="proy-fecha-inicio" type="date" class="w-full bg-[#111115] border border-white/[0.08] rounded-xl px-3 py-2.5 text-sm text-white [color-scheme:dark]">
+                        </div>
+                        <div>
+                            <label for="proy-fecha-fin" class="block text-xs font-semibold text-[#e5e2e1] mb-1.5">Fecha de finalización</label>
+                            <input id="proy-fecha-fin" type="date" class="w-full bg-[#111115] border border-white/[0.08] rounded-xl px-3 py-2.5 text-sm text-white [color-scheme:dark]">
+                        </div>
+                    </div>
+                    <div>
+                        <label for="proy-equipo" class="block text-xs font-semibold text-[#e5e2e1] mb-1.5">Equipo</label>
+                        <select id="proy-equipo" class="w-full bg-[#111115] border border-white/[0.08] rounded-xl px-3 py-2.5 text-sm text-white">
+                            <option value="">Sin equipo</option>
+                            <option>Portfolio</option>
+                            <option>Desarrollo de negocios</option>
+                            <option>Diseño de producto</option>
+                            <option>Recursos humanos</option>
+                        </select>
+                    </div>
+                    <div id="proy-error" class="hidden rounded-xl bg-[#ff5f52]/10 border border-[#ff5f52]/30 px-3.5 py-2.5 text-xs text-[#ffb4aa]"></div>
+                    <div class="flex flex-wrap items-center justify-between gap-2.5 pt-2">
+                        <a id="proy-abrir-notion" href="#" target="_blank" rel="noopener noreferrer" class="hidden items-center gap-1 text-xs text-[#a1a1aa] hover:text-white"><span class="material-symbols-outlined text-[16px]">open_in_new</span>Abrir en Notion</a>
+                        <div class="flex gap-2.5 ml-auto">
+                            <button type="button" onclick="cerrarModalProyecto()" class="px-4 py-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.08] text-xs font-semibold text-[#e5e2e1]">Cancelar</button>
+                            <button id="btn-guardar-proyecto" type="submit" class="px-4 py-2 rounded-xl bg-[#ff5f52] hover:bg-[#ff4838] text-xs font-semibold text-white disabled:opacity-60">Crear en Notion</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- MODAL TAREA -->
+        <div id="modal-tarea" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="modal-tarea-titulo">
+            <div class="w-full max-w-lg max-h-[92vh] overflow-y-auto bg-[#161618] border border-white/[0.1] rounded-2xl shadow-2xl">
+                <div class="flex items-center justify-between px-6 py-4 border-b border-white/[0.08]">
+                    <h2 id="modal-tarea-titulo" class="font-headline-md text-base font-bold text-white">Nueva tarea</h2>
+                    <button type="button" onclick="cerrarModalTarea()" class="p-1.5 rounded-lg text-[#8e8e93] hover:text-white hover:bg-white/[0.06]" aria-label="Cerrar">
+                        <span class="material-symbols-outlined text-[20px]">close</span>
+                    </button>
+                </div>
+                <form id="form-tarea" onsubmit="guardarTarea(event)" class="p-6 space-y-4">
+                    <div>
+                        <label for="tarea-nombre" class="block text-xs font-semibold text-[#e5e2e1] mb-1.5">Tarea <span class="text-[#ff5f52]">*</span></label>
+                        <input id="tarea-nombre" type="text" maxlength="200" required class="w-full bg-[#111115] border border-white/[0.08] focus:border-[#ff5f52]/60 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none">
+                    </div>
+                    <div>
+                        <label for="tarea-proyecto" class="block text-xs font-semibold text-[#e5e2e1] mb-1.5">Proyecto</label>
+                        <select id="tarea-proyecto" class="w-full bg-[#111115] border border-white/[0.08] rounded-xl px-3 py-2.5 text-sm text-white"></select>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="tarea-prioridad" class="block text-xs font-semibold text-[#e5e2e1] mb-1.5">Prioridad</label>
+                            <select id="tarea-prioridad" class="w-full bg-[#111115] border border-white/[0.08] rounded-xl px-3 py-2.5 text-sm text-white"></select>
+                        </div>
+                        <div>
+                            <label for="tarea-estado" class="block text-xs font-semibold text-[#e5e2e1] mb-1.5">Estado</label>
+                            <select id="tarea-estado" class="w-full bg-[#111115] border border-white/[0.08] rounded-xl px-3 py-2.5 text-sm text-white"></select>
+                        </div>
+                    </div>
+                    <div>
+                        <label for="tarea-fecha" class="block text-xs font-semibold text-[#e5e2e1] mb-1.5">Fecha</label>
+                        <input id="tarea-fecha" type="date" class="w-full bg-[#111115] border border-white/[0.08] rounded-xl px-3 py-2.5 text-sm text-white [color-scheme:dark]">
+                    </div>
+                    <fieldset id="tarea-subtareas-wrap" class="hidden space-y-2">
+                        <legend class="text-xs font-semibold text-[#e5e2e1] mb-1.5">Subtareas <span id="tarea-subtareas-conteo" class="font-normal text-[#8e8e93]"></span></legend>
+                        <div id="tarea-subtareas" class="space-y-2"></div>
+                        <div class="flex gap-2">
+                            <label for="tarea-nueva-subtarea" class="sr-only">Nueva subtarea</label>
+                            <input id="tarea-nueva-subtarea" type="text" maxlength="200" placeholder="Nueva subtarea" class="flex-1 min-w-0 bg-[#111115] border border-white/[0.08] rounded-xl px-3 py-2 text-sm text-white placeholder-[#8e8e93]">
+                            <button type="button" onclick="agregarSubtarea()" class="px-3 py-2 rounded-xl border border-dashed border-white/[0.2] text-xs font-semibold text-[#e5e2e1] hover:bg-white/[0.05]">Agregar</button>
+                        </div>
+                        <p class="text-[11px] text-[#8e8e93] leading-relaxed">Cada subtarea entra sola a la bandeja del Planificador. Cuando completás todas, esta tarea pasa a Listo.</p>
+                    </fieldset>
+                    <div id="tarea-error" class="hidden rounded-xl bg-[#ff5f52]/10 border border-[#ff5f52]/30 px-3.5 py-2.5 text-xs text-[#ffb4aa]"></div>
+                    <div class="flex flex-wrap items-center justify-between gap-2.5 pt-2">
+                        <a id="tarea-abrir-notion" href="#" target="_blank" rel="noopener noreferrer" class="hidden items-center gap-1 text-xs text-[#a1a1aa] hover:text-white"><span class="material-symbols-outlined text-[16px]">open_in_new</span>Abrir en Notion</a>
+                        <div class="flex gap-2.5 ml-auto">
+                            <button type="button" onclick="cerrarModalTarea()" class="px-4 py-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.08] text-xs font-semibold text-[#e5e2e1]">Cancelar</button>
+                            <button id="btn-guardar-tarea" type="submit" class="px-4 py-2 rounded-xl bg-[#ff5f52] hover:bg-[#ff4838] text-xs font-semibold text-white disabled:opacity-60">Guardar</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <footer class="w-full pt-8 pb-24 lg:pb-8 mt-8 border-t border-[#232326] bg-[#0e0e0e]">
+            <div class="max-w-[1200px] mx-auto px-container-padding flex flex-col sm:flex-row justify-between items-center gap-4 text-[12px] text-[#8e8e93]">
+                <span class="flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-[#83da85]"></span>
+                    GitHub Pages Release · <strong id="footer-version" class="text-white">v4.103</strong>
+                </span>
+                <span>Sabri Studios © 2026</span>
+            </div>
+        </footer>
+    </main>
+    <script src="./src/utils/realtime_config.js"></script>
+    <script src="./src/utils/realtime_client.js"></script>
+    <script src="./src/utils/auth_shell.js"></script>
+    <script src="./src/utils/realtime_bridge.js"></script>
+    <script src="./src/utils/somatic_shell.js"></script>
+    <script src="./src/utils/proyectos_logic.js"></script>
+    <script src="./src/utils/proyectos_page.js"></script>
+    <script>
+        if ("serviceWorker" in navigator) {
+            window.addEventListener("load", () => {
+                navigator.serviceWorker.register("./sw.js").catch(() => {});
+            });
+        }
+    </script>
+</body>
+</html>

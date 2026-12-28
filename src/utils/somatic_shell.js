@@ -44,6 +44,7 @@
     { titulo: "Relaciones y límites", desc: "Afirmaciones y frases asertivas CNV", href: "relaciones-y-limites.html", icon: "shield" },
     { titulo: "Desarrollo personal", desc: "Comunicación, autoestima y autoconocimiento", href: "desarrollo-personal.html", icon: "trending_up" },
     { titulo: "Hábitos y disciplina", desc: "Rachas semanales y aprendizaje continuo", href: "habitos-y-disciplina.html", icon: "local_fire_department" },
+    { titulo: "Proyectos", desc: "Proyectos y tareas de Mis proyectos (Notion)", href: "proyectos.html", icon: "folder_open" },
     { titulo: "Accesos directos", desc: "Contraseñas (ClaveFuerte) y herramientas", href: "accesos-directos.html", icon: "bolt" },
   ];
 

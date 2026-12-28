@@ -311,6 +311,22 @@ function construirBandejaCards(trayData, focoDia, bloquesDia, fechaSel, hoyIso) 
     });
   });
 
+  // Tareas de proyectos (Sin empezar y En curso; si una tarea tiene
+  // subtareas, el Worker ya manda las subtareas en su lugar).
+  (data.proyectos || []).forEach((t) => {
+    if (!t || !t.id || t.estado === "Listo" || _estaHecha(t, t.id)) return;
+    const proyecto = t.proyecto_nombre || "Sin proyecto";
+    cards.push({
+      uid: `proyecto:${t.id}`,
+      origen: "Proyecto",
+      origen_id: t.id,
+      titulo: t.nombre || "Tarea de proyecto",
+      subtitulo: [proyecto, t.padre_nombre, t.prioridad].filter(Boolean).join(" · "),
+      estado: t.estado || "Sin empezar",
+      enGrilla: colocadosIds.has(t.id),
+    });
+  });
+
   // Relaciones (afirmaciones / salidas / vínculos)
   (data.relaciones || []).forEach((r) => {
     if (!r || !r.id) return;
@@ -354,6 +370,15 @@ const ORIGEN_A_RELACION_TB = {
     tipoProp: "status",
     propEstado: "Estado",
     estadoHecho: "Hecha",
+    estadoDefault: "Sin empezar",
+  },
+  Proyecto: {
+    relacionProp: "",
+    bdLabel: "Tareas de proyectos",
+    bdIcono: "🗂️",
+    tipoProp: "status",
+    propEstado: "Estado",
+    estadoHecho: "Listo",
     estadoDefault: "Sin empezar",
   },
   Meta: {

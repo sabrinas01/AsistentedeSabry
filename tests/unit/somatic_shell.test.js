@@ -8,11 +8,12 @@ const {
 } = require('../../src/utils/somatic_shell.js');
 
 describe('somatic_shell', () => {
-  test('expone los 12 módulos canónicos + Accesos directos en Command Palette', () => {
-    expect(MODULOS_NAVEGACION).toHaveLength(13);
+  test('expone los 12 módulos canónicos + Proyectos + Accesos directos en Command Palette', () => {
+    expect(MODULOS_NAVEGACION).toHaveLength(14);
     const hrefs = MODULOS_NAVEGACION.map((m) => m.href);
     expect(hrefs).toContain('inicio.html');
     expect(hrefs).toContain('salud.html');
+    expect(hrefs).toContain('proyectos.html');
     expect(hrefs).toContain('gestion-emocional.html');
     expect(hrefs).toContain('planificador.html');
     expect(hrefs).toContain('accesos-directos.html');

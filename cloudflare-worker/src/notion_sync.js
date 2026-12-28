@@ -4,6 +4,7 @@
  */
 
 import { queryAllPages, getDatabaseSchema } from "./notion_write.js";
+import { syncProyectos, syncTareasParaPlanificador } from "./notion_proyectos.js";
 
 function titleText(prop, fallback = "") {
   const arr = prop?.title || [];
@@ -648,7 +649,7 @@ function _esItemCompletado(it) {
 async function syncPlanificador(env, fetchFn) {
   const hoy = hoyArgentinaIso();
   const ayer = offsetDiaIso(hoy, -1);
-  const [tbRaw, inicioData, diariosData, variosData, agendaData, habData, ocioData, relData] = await Promise.all([
+  const [tbRaw, inicioData, diariosData, variosData, agendaData, habData, ocioData, relData, proyData] = await Promise.all([
     queryAllPages(env, env.NOTION_DB_TIME_BLOCKS, {
       // 13 días: el asistente completa hasta 4 atrás y el resumen muestra la semana anterior entera.
       filter: { property: "Fecha", date: { on_or_after: offsetDiaIso(hoy, -13) } },
@@ -663,6 +664,7 @@ async function syncPlanificador(env, fetchFn) {
     syncHabitosDisciplina(env, fetchFn).catch(() => ({ habitosRegistros: [] })),
     syncOcio(env, fetchFn).catch(() => ({ ocioLibrosNotion: [], ocioSeriesNotion: [], ocioPeliculasNotion: [] })),
     syncRelaciones(env, fetchFn).catch(() => ({ relacionesAfirmaciones: [] })),
+    syncTareasParaPlanificador(env, fetchFn).catch(() => ({ tareas: [], bandeja: [] })),
   ]);
 
   const itemPorId = new Map();
@@ -671,6 +673,7 @@ async function syncPlanificador(env, fetchFn) {
     ...(variosData.recordatoriosVarios || []),
     ...(agendaData.agendaEventosHoy || []),
     ...(agendaData.agendaEventosManana || []),
+    ...(proyData.tareas || []),
   ].forEach((it) => {
     if (it?.id) itemPorId.set(it.id, it);
   });
@@ -728,6 +731,14 @@ async function syncPlanificador(env, fetchFn) {
       ...(ocioData.ocioPeliculasNotion || []).filter((p) => (p.estado || "").toLowerCase() === "por ver").map((p) => ({ ...p, tipo: "Película" })),
     ],
     relaciones: (relData.relacionesAfirmaciones || []).slice(0, 10),
+    proyectos: (proyData.bandeja || []).map((t) => ({
+      id: t.id,
+      nombre: t.nombre,
+      estado: t.estado,
+      prioridad: t.prioridad,
+      proyecto_nombre: t.proyecto_nombre,
+      padre_nombre: t.padre_nombre,
+    })),
   };
 
   return {
@@ -765,6 +776,9 @@ export async function sincronizarModulo(env, modulo, fetchFn = fetch) {
   const syncedAt = new Date().toISOString();
   let data = {};
   switch (modulo) {
+    case "proyectos":
+      data = await syncProyectos(env, fetchFn);
+      break;
     case "accesos-directos":
       data = await syncAccesosDirectos(env, fetchFn);
       break;

@@ -262,3 +262,28 @@ describe('time_blocking_logic', () => {
     expect(obtenerColorCategoriaTB('Sueño', 'Manual')).toBe('#a855f7');
   });
 });
+
+describe("Bandeja: tareas de proyectos (módulo Proyectos)", () => {
+  const { construirBandejaCards: armar, resolverTransicionCompletado: transicion } = require("../../src/utils/time_blocking_logic");
+  const tray = {
+    proyectos: [
+      { id: "t1", nombre: "agregar GA4", estado: "Sin empezar", prioridad: "Alta", proyecto_nombre: "Sitio web AF" },
+      { id: "s2", nombre: "HU servicios", estado: "En curso", proyecto_nombre: "Sitio web AF", padre_nombre: "Historias" },
+      { id: "t9", nombre: "vieja", estado: "Listo", proyecto_nombre: "Sitio web AF" },
+    ],
+  };
+
+  test("entran las tareas Sin empezar y En curso con origen Proyecto, en cualquier fecha", () => {
+    const { cards } = armar(tray, null, [], "2026-12-30", "2026-12-28");
+    const proy = cards.filter((c) => c.origen === "Proyecto");
+    expect(proy.map((c) => c.origen_id)).toEqual(["t1", "s2"]);
+    expect(proy[1].subtitulo).toBe("Sitio web AF · Historias");
+  });
+
+  test("completar un bloque de proyecto lleva la tarea a Listo y reabrir vuelve al estado anterior", () => {
+    const ida = transicion({ origen: "Proyecto", origen_id: "s2", completado: false, estado_anterior: "En curso" });
+    expect(ida).toMatchObject({ vinculado: true, estadoDestino: "Listo", estadoAnterior: "En curso" });
+    const vuelta = transicion({ origen: "Proyecto", origen_id: "s2", completado: true, estado_anterior: "En curso" });
+    expect(vuelta).toMatchObject({ vinculado: true, estadoDestino: "En curso" });
+  });
+});

@@ -455,6 +455,7 @@ function _colorOrigenTB(origen) {
     if (origen === "Varios") return { bg: "bg-[#ffb961]/15 border-[#ffb961]/50", pill: "bg-[#ffb961]/20 text-[#ffb961]" };
     if (origen === "Agenda") return { bg: "bg-[#ff5f52]/15 border-[#ff5f52]/50", pill: "bg-[#ff5f52]/20 text-[#ffb4aa]" };
     if (origen === "Meta") return { bg: "bg-[#83da85]/15 border-[#83da85]/50", pill: "bg-[#83da85]/20 text-[#83da85]" };
+    if (origen === "Proyecto") return { bg: "bg-[#a78bfa]/15 border-[#a78bfa]/50", pill: "bg-[#a78bfa]/20 text-[#c4b5fd]" };
     return { bg: "bg-[#18181d] border-white/[0.1]", pill: "bg-white/[0.08] text-[#a1a1aa]" };
 }
 
@@ -1391,12 +1392,12 @@ function renderizarTimeBlocking(hacerScrollInicial = false) {
     }
 
     // Filtros bandeja
-    const filtros = ["Todos", "Diario", "Varios", "Agenda", "Meta", "Hábitos", "Ocio", "Relaciones"];
+    const filtros = ["Todos", "Diario", "Varios", "Agenda", "Meta", "Proyecto", "Hábitos", "Ocio", "Relaciones"];
     const fltCont = document.getElementById("tb-filtros");
     if (fltCont) {
         fltCont.innerHTML = filtros.map((f) => {
             const act = _tbFiltroTray === f;
-            const label = f === "Agenda" ? "Agenda personal" : (f === "Meta" ? "Metas" : f);
+            const label = f === "Agenda" ? "Agenda personal" : (f === "Meta" ? "Metas" : (f === "Proyecto" ? "Proyectos" : f));
             return `<button type="button" onclick="filtrarBandejaTB('${f}')" aria-pressed="${act}" class="px-2.5 py-1 rounded-full text-[11px] font-bold transition-all ${act ? "bg-[#ff5f52] text-[#08080a]" : "bg-[#111115] text-[#a1a1aa] hover:text-white border border-white/[0.08]"}">${label}</button>`;
         }).join("");
     }
