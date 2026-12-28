@@ -6,7 +6,7 @@
 
 ## 🎯 Resumen del proyecto
 
-**AsistenteSabry** es un caso de estudio integral de **Análisis Funcional, Arquitectura de Software y Product Engineering** llevado a producción. El proyecto resuelve la fragmentación operativa de gestionar múltiples bases de datos en Notion mediante una **Progressive Web App (PWA)** unificada de 13 módulos, capaz de operar tanto en **tiempo real** (con soporte offline y sincronización diferida) como mediante **respaldo estático automatizado**.
+**AsistenteSabry** es un caso de estudio integral de **Análisis Funcional, Arquitectura de Software y Product Engineering** llevado a producción. El proyecto resuelve la fragmentación operativa de gestionar múltiples bases de datos en Notion mediante una **Progressive Web App (PWA)** unificada de 14 módulos, capaz de operar tanto en **tiempo real** (con soporte offline y sincronización diferida) como mediante **respaldo estático automatizado**.
 
 ### Puntos claves
 
@@ -103,13 +103,13 @@ Los defectos detectados en operación, QA manual o pipelines de prueba siguen un
 
 ---
 
-## 🧭 Ecosistema Funcional (13 Módulos)
+## 🧭 Ecosistema Funcional (14 Módulos)
 
-La plataforma unifica la operación diaria en **13 vistas responsivas** conectadas por un shell transversal (*Somatic Shell*: sidebar colapsable, Command Palette `Ctrl + K`, centro de notificaciones `Ctrl + Shift + N` y Modo Focus):
+La plataforma unifica la operación diaria en **14 vistas responsivas** conectadas por un shell transversal (*Somatic Shell*: sidebar colapsable, Command Palette `Ctrl + K`, centro de notificaciones `Ctrl + Shift + N` y Modo Focus):
 
 | Dominio | Módulos incluidos | Capacidades principales |
 |---|---|---|
-| **Operación y Productividad** | **Inicio** (`inicio.html`), **Planificador** (`planificador.html`), **Agenda personal** (`agenda-personal.html`), **Recordatorios diarios** (`recordatorios-diarios.html`), **Recordatorios varios** (`recordatorios-varios.html`) | Time Blocking en grilla de 15 min (`00:00–23:45`), bandeja rápida *2 MINUTOS*, auditoría de consistencia diaria, cálculo semanal de cumplimiento y filtros temporales/estado en tiempo real. |
+| **Operación y Productividad** | **Inicio** (`inicio.html`), **Planificador** (`planificador.html`), **Agenda personal** (`agenda-personal.html`), **Recordatorios diarios** (`recordatorios-diarios.html`), **Recordatorios varios** (`recordatorios-varios.html`), **Proyectos** (`proyectos.html`) | Time Blocking en grilla de 15 min (`00:00–23:45`), bandeja rápida *2 MINUTOS*, auditoría de consistencia diaria, cálculo semanal de cumplimiento y filtros temporales/estado en tiempo real, asistente de voz para registrar el día, resumen semanal de atención, avisos push y gestión de proyectos con tareas y subtareas. |
 | **Bienestar y Desarrollo** | **Salud** (`salud.html`), **Gestión emocional** (`gestion-emocional.html`), **Hábitos y disciplina** (`habitos-y-disciplina.html`), **Desarrollo personal** (`desarrollo-personal.html`), **Relaciones y límites** (`relaciones-y-limites.html`) | Alertas tempranas de sobrecarga (< 70% de consistencia en ≥ 4 días), matriz anual de hábitos (52 semanas), protocolo de pausa S.T.O.P., seguimiento de energía/ciclo y papelera segura de 30 días. |
 | **Finanzas y Utilidades** | **Finanzas** (`finanzas.html`), **Ocio** (`ocio.html`), **Accesos directos** (`accesos-directos.html`) | Control de ingresos/egresos, presupuesto mensual por categoría, proyección de cuotas de tarjeta, catálogo de lectura/audiovisual y accesos externos centralizados. |
 
