@@ -8,7 +8,7 @@
 
 **AsistenteSabry** es un caso de estudio integral de **Análisis Funcional, Arquitectura de Software y Product Engineering** llevado a producción. El proyecto resuelve la fragmentación operativa de gestionar múltiples bases de datos en Notion mediante una **Progressive Web App (PWA)** unificada de 14 módulos, capaz de operar tanto en **tiempo real** (con soporte offline y sincronización diferida) como mediante **respaldo estático automatizado**.
 
-### Puntos claves
+### Puntos clave
 
 - **Arquitectura híbrida de costo cero en infraestructura:** combina **Cloudflare Workers + KV** (lectura/escritura en tiempo real) con **GitHub Actions + GitHub Pages** (respaldo estático horario e inmunidad ante caídas de la capa serverless).
 - **Seguridad y privacidad por diseño:** cero credenciales sensibles expuestas en el cliente, autenticación combinada (**Google OAuth 2.0** + **PIN con PBKDF2-SHA256**), **Content Security Policy (CSP)** estricta, **CORS** segmentado por entorno y auditoría automatizada de dependencias.
@@ -37,8 +37,8 @@ El sistema separa estrictamente la capa de presentación estática del acceso a 
 │  • Entornos aislados (dev / prod)   │               │  • extract_and_audit.py             │
 │  • Google OAuth 2.0 (allowlist)     │               │  • Inyección JSON en frontends      │
 │  • PIN 6 dígitos (PBKDF2-SHA256)    │               │  • Verificación BOM, RAM y Docs     │
-└──────────────────┬──────────────────┘               └──────────────────┬──────────────────┘
-                   │                                                     │
+│  • Web Push (VAPID / RFC 8291) 15m  │               └──────────────────┬──────────────────┘
+└──────────────────┬──────────────────┘                                  │
                    └──────────────────────────┬──────────────────────────┘
                                               ▼
                                       ┌───────────────┐
@@ -53,7 +53,7 @@ El sistema separa estrictamente la capa de presentación estática del acceso a 
 | **Identidad y Acceso** | Autenticación mediante **Google Identity Services (OAuth 2.0)** restringida a una única cuenta autorizada en servidor (`ALLOWED_EMAIL`), combinada con un **PIN de 6 dígitos no trivial** hasheado con **PBKDF2-SHA256**. |
 | **Protección de Sesión** | Bloqueo ante **3 intentos fallidos** de PIN, recuperación validada vía Google, expiración de sesión a las **24 horas** y registro de dispositivos activos en KV. |
 | **Aislamiento de Secretos** | `NOTION_API_KEY`, `SESSION_SECRET` e IDs de bases de datos viven exclusivamente en **Cloudflare Secrets** y **GitHub Secrets**; nunca se incluyen en el código fuente ni en el bundle del cliente. |
-| **Hardening Web y Red** | Cabeceras **CSP (`Content-Security-Policy`)** restrictivas en las vistas HTML, **CORS** limitado por entorno (`develop` vs `production`) y validación de orígenes en el Worker. |
+| **Hardening Web y Red** | Cabeceras **CSP (`Content-Security-Policy`)** restrictivas en las vistas HTML, **CORS** limitado por entorno (`develop` vs `production`), validación de orígenes en el Worker y notificaciones **Web Push cifradas (VAPID + RFC 8291)**. |
 | **Cadena de Suministro y Entorno** | Verificación automática de **BOM (Bill of Materials)** en CI, escaneo de vulnerabilidades con **`pip-audit`**, y normalización binaria de encoding (`UTF-8-SIG` / `UTF-16 LE-BE`) para evitar fugas o fallos por `.env` generados en Windows. |
 | **Resiliencia y Privacidad** | Separación de entornos (`develop` y `production`) con KV namespaces independientes; ante fallos de red o de una base secundaria, el sistema aísla el error y conserva la disponibilidad del resto de los módulos. |
 
@@ -109,9 +109,9 @@ La plataforma unifica la operación diaria en **14 vistas responsivas** conectad
 
 | Dominio | Módulos incluidos | Capacidades principales |
 |---|---|---|
-| **Operación y Productividad** | **Inicio** (`inicio.html`), **Planificador** (`planificador.html`), **Agenda personal** (`agenda-personal.html`), **Recordatorios diarios** (`recordatorios-diarios.html`), **Recordatorios varios** (`recordatorios-varios.html`), **Proyectos** (`proyectos.html`) | Time Blocking en grilla de 15 min (`00:00–23:45`), bandeja rápida *2 MINUTOS*, auditoría de consistencia diaria, cálculo semanal de cumplimiento y filtros temporales/estado en tiempo real, asistente de voz para registrar el día, resumen semanal de atención, avisos push y gestión de proyectos con tareas y subtareas. |
-| **Bienestar y Desarrollo** | **Salud** (`salud.html`), **Gestión emocional** (`gestion-emocional.html`), **Hábitos y disciplina** (`habitos-y-disciplina.html`), **Desarrollo personal** (`desarrollo-personal.html`), **Relaciones y límites** (`relaciones-y-limites.html`) | Alertas tempranas de sobrecarga (< 70% de consistencia en ≥ 4 días), matriz anual de hábitos (52 semanas), protocolo de pausa S.T.O.P., seguimiento de energía/ciclo y papelera segura de 30 días. |
-| **Finanzas y Utilidades** | **Finanzas** (`finanzas.html`), **Ocio** (`ocio.html`), **Accesos directos** (`accesos-directos.html`) | Control de ingresos/egresos, presupuesto mensual por categoría, proyección de cuotas de tarjeta, catálogo de lectura/audiovisual y accesos externos centralizados. |
+| **Operación y Productividad** | **Inicio** (`inicio.html`), **Planificador** (`planificador.html`), **Agenda personal** (`agenda-personal.html`), **Recordatorios diarios** (`recordatorios-diarios.html`), **Recordatorios varios** (`recordatorios-varios.html`), **Proyectos** (`proyectos.html`) | Time Blocking en grilla 24h AM/PM de 15 min (`00:00–23:45`), bandeja rápida *2 MINUTOS*, asistente de voz (registro hasta 4 días atrás), resumen semanal con prioridades, auditoría de consistencia diaria, avisos Web Push y gestión de proyectos con tareas y subtareas. |
+| **Bienestar y Desarrollo** | **Salud** (`salud.html`), **Gestión emocional** (`gestion-emocional.html`), **Hábitos y disciplina** (`habitos-y-disciplina.html`), **Desarrollo personal** (`desarrollo-personal.html`), **Relaciones y límites** (`relaciones-y-limites.html`) | Alertas tempranas de sobrecarga (< 70% de consistencia en ≥ 4 días), matriz anual de hábitos (52 semanas) y vista mensual, protocolo de pausa S.T.O.P., seguimiento de energía/ciclo/sueño, catálogo de ejercicios vinculado a sesiones y papelera segura de 30 días. |
+| **Finanzas y Utilidades** | **Finanzas** (`finanzas.html`), **Ocio** (`ocio.html`), **Accesos directos** (`accesos-directos.html`) | Control de ingresos/egresos, presupuesto mensual por categoría, proyección de cuotas de tarjeta, catálogo de lectura/audiovisual con progreso y accesos directos dinámicos conectados a Notion con búsqueda en vivo. |
 
 ---
 
@@ -134,10 +134,12 @@ La plataforma unifica la operación diaria en **14 vistas responsivas** conectad
 | [PRD (`Documentacion/PRD.md`)](Documentacion/PRD.md) | Visión del producto, arquitectura, reglas de negocio y alcance por módulo |
 | [SRS (`Documentacion/SRS.md`)](Documentacion/SRS.md) | Requisitos funcionales/no funcionales (`SRS-FR-*` / `SRS-NFR-*`) e historial completo |
 | [Sistema de Diseño (`Documentacion/DESIGN.md`)](Documentacion/DESIGN.md) | Tokens visuales, paleta, tipografía y lineamientos de interfaz |
-| [Mapa e Historial Stitch](Documentacion/HISTORIAL_MODIFICACIONES_STITCH.md) | Trazabilidad de pantallas y evoluciones de diseño UI/UX |
-| [Flujogramas (`Documentacion/Flujograma`)](Documentacion/Flujograma) | Diagramas de flujo del sistema (`V1` y `V2`) |
+| [Mapa Stitch (`Documentacion/STITCH_MAP.md`)](Documentacion/STITCH_MAP.md) | Índice de trazabilidad entre pantallas de Stitch y código |
+| [Historial Stitch (`Documentacion/HISTORIAL_MODIFICACIONES_STITCH.md`)](Documentacion/HISTORIAL_MODIFICACIONES_STITCH.md) | Registro cronológico de cambios de diseño UI/UX |
+| [Flujograma V3 (`Documentacion/Flujograma/FLUJOGRAMA_V3.md`)](Documentacion/Flujograma/FLUJOGRAMA_V3.md) | Flujogramas actualizados en Mermaid (acceso, tiempo real, respaldo CI/CD, Web Push y consistencia) |
+| [Casos de Uso (`Documentacion/CASOS_DE_USO.md`)](Documentacion/CASOS_DE_USO.md) | Diagrama general y catálogo de casos de uso (`CU-01` a `CU-22`) trazados al SRS |
+| [Flujogramas históricos (`Documentacion/Flujograma`)](Documentacion/Flujograma) | Diagramas PDF anteriores (`V1` y `V2`) |
 | [Brandbook](Documentacion/Notion%20Flow%20Auditor%20Brandbook%20by%20Pomelli.pdf) | Identidad visual del producto |
-| [Guía Worker (`cloudflare-worker/README.md`)](cloudflare-worker/README.md) | Setup de entornos, KV namespaces, Google OAuth y secretos |
 
 ---
 
