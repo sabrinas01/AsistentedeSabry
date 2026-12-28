@@ -5,7 +5,7 @@
 * **Marca Asociada:** Sabri Studios
 * **Rol de Gobierno:** IT Functional Analyst (Sabrina) & Mentor Técnico de IA
 * **Estado:** Listo para Desarrollo (Base Lineal Validada)
-* **Versión:** 4.110
+* **Versión:** 4.111
 * **Zona Horaria de Referencia:** GMT -3 (San Juan, Argentina)
 
 ## 🎯 2. Visión General y Contexto
@@ -98,6 +98,14 @@ Tasa = (Σ Consistencia de las tareas creadas en el día / Total de Tareas Cread
 * Los indicadores de foco continuo y bloques completados se calculan con los datos del día seleccionado. Las tareas pendientes pueden asignarse a una hora desde un formulario que conserva su origen y sincronización; las acciones de dos minutos mantienen su estado local por día y los reintentos no duplican el contador.
 * Se conserva el selector funcional **Hoy / Mañana**; no se agrega **Ayer** porque el módulo no recibe datos históricos para la bandeja. La navegación del Planificador usa el shell compartido y no agrega una barra inferior.
 
+### 5.8. Proyectos (`proyectos.html`) — nuevo v4.111
+* Nuevo ítem **Proyectos** en el sidebar (antes de Accesos directos) y en `Ctrl + K`. Lee y escribe en la página de Notion **Mis proyectos**: base **Proyectos** y la nueva base **Tareas de proyectos** (relación con cada proyecto, Prioridad, Estado, Fecha y subtareas vía `Tarea padre`/`Subtareas`).
+* **Vista Por estado:** 4 columnas fijas (Sin empezar, En espera, En curso, Listo); cada tarjeta muestra prioridad, fechas, equipo y avance de tareas. En el celular se elige el estado con chips.
+* **Vista Tablero de tareas:** una columna por proyecto (por defecto En curso y En espera) con las tareas agrupadas en Alta, Media, Baja y Sin prioridad; las listas se ocultan y las subtareas se muestran bajo su tarea con su avance. En el celular las columnas se pasan deslizando.
+* **Edición:** crear proyectos eligiendo una de las plantillas de Notion de la base, editar estado/prioridad/fechas/equipo, crear y editar tareas y subtareas. Cuando todas las subtareas de una tarea quedan en Listo, la tarea pasa sola a Listo.
+* **Planificador:** las tareas Sin empezar y En curso entran a la bandeja con el filtro **Proyectos** (si una tarea tiene subtareas, entran las subtareas). Completar el bloque pasa la tarea a Listo en Notion; reabrirlo la devuelve a su estado anterior.
+* Pendiente para una próxima versión: botón "Planificar" desde Proyectos y modo demo con datos de ejemplo para el portfolio.
+
 ## 🔒 6. Requerimientos No Funcionales
 * **Seguridad:** `.env` local, tokens inyectados como secretos.
 * **Rendimiento:** Daemon < 2% CPU, < 50MB RAM.
@@ -119,7 +127,8 @@ Tasa = (Σ Consistencia de las tareas creadas en el día / Total de Tareas Cread
 
 | Versión | Fecha | Descripción del cambio |
 | :--- | :--- | :--- |
-| **v4.110** *(Actual)* | Diciembre 2026 | **Asistente de voz del Planificador:** avisa de lunes a sábado si pasan más de 3 h sin registro, permite contar el día por voz (hasta 4 días atrás) y muestra un resumen semanal con prioridades sugeridas. Ver `SRS.md` v4.110. |
+| **v4.111** *(Actual)* | Diciembre 2026 | **Módulo Proyectos:** nueva página `proyectos.html` conectada a Mis proyectos (Notion), con vista por estado, tablero de tareas por prioridad, creación de proyectos desde plantilla, subtareas y tareas de proyectos en la bandeja del Planificador. Ver `SRS.md` v4.111. |
+| **v4.110** | Diciembre 2026 | **Asistente de voz del Planificador:** avisa de lunes a sábado si pasan más de 3 h sin registro, permite contar el día por voz (hasta 4 días atrás) y muestra un resumen semanal con prioridades sugeridas. Ver `SRS.md` v4.110. |
 | **v4.109** | Diciembre 2026 | **Notificaciones push completas:** llegan con la app cerrada los avisos de hábitos, 2 h sin pausa, cervical y energía, además de hidratación. Ver `SRS.md` v4.109. |
 | **v4.108** | Diciembre 2026 | **Salud: CRUD de ejercicios en `BD de Ejercicios` y vinculación con Diario de sesiones (`salud.html`, `salud_logic.js`, `extract_and_audit.py`):** se agrega el bloque **Catálogo de Ejercicios** con botón `+ Nuevo ejercicio` y modal `#modal-ejercicio` (6 campos: `Nombre` obligatorio, `Categoría`, `Enfoque`, `Orden` auto-calculado por categoría si se omite, `Parámetros`, `Instrucciones`), agrupado por `Categoría` y ordenado por `Orden`, con edición y envío a papelera (`archived: true`) sin romper sesiones históricas. En `#modal-sesion` se suma la checklist agrupada por categoría para vincular 1 o más ejercicios (`👟 Ejercicios` en Notion) mostrando nombres y contador en el listado de sesiones. Ver `SRS.md` v4.108 (`SRS-FR-M5-522`). |
 | **v4.107** | Diciembre 2026 | **Planificador Vista 360 (`Reloj 24 hs` + `Grilla AM / PM`) y Categorías en Notion (`planificador.html`, `time_blocking_logic.js`, `time_blocking_page.js`, `cloudflare-worker/`, `extract_and_audit.py`):** se agrega propiedad `Categoría` y orígenes `Hábitos`, `Ocio`, `Relaciones` en BD `Time Blocks` de Notion; `planificador.html` incorpora pestañas `Reloj 24 hs` (SVG circular con arcos concéntricos por categoría, aguja actual y división automática de cruce de medianoche) y `Grilla AM / PM`, selector `Ayer / Hoy / Mañana`, accesos rápidos `😴 Hs que dormí` y `🌙 Salida no agendada`, y bandeja categorizada (`Todos, Diario, Varios, Agenda, Metas, Hábitos, Ocio, Relaciones`). Ver `SRS.md` v4.107 (`SRS-FR-M5-521`). |

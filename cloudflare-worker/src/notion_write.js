@@ -5,7 +5,9 @@
 
 const NOTION_VERSION = "2022-06-28";
 
-export async function notionFetch(env, path, method = "GET", body = null, fetchFn = fetch) {
+import { ACCIONES_PROYECTOS, ejecutarAccionProyectos, actualizarEstadoTareaDesdePlanificador } from "./notion_proyectos.js";
+
+export async function notionFetch(env, path, method = "GET", body = null, fetchFn = fetch, notionVersion = NOTION_VERSION) {
   if (!env.NOTION_API_KEY) {
     throw new Error("NOTION_API_KEY no configurada en el Worker.");
   }
@@ -14,7 +16,7 @@ export async function notionFetch(env, path, method = "GET", body = null, fetchF
     method,
     headers: {
       Authorization: `Bearer ${env.NOTION_API_KEY}`,
-      "Notion-Version": NOTION_VERSION,
+      "Notion-Version": notionVersion,
       "Content-Type": "application/json",
     },
     body: body ? JSON.stringify(body) : undefined,
@@ -344,6 +346,9 @@ async function buildTimeBlockProps(env, datos, fetchFn) {
 
 export async function ejecutarAccionNotion(env, accion, datos = {}, fetchFn = fetch) {
   const pid = String(datos.page_id || "").trim();
+  if (ACCIONES_PROYECTOS.has(accion)) {
+    return ejecutarAccionProyectos(env, accion, datos, fetchFn);
+  }
 
   switch (accion) {
     case "crear_evento": {
@@ -717,6 +722,8 @@ export async function ejecutarAccionNotion(env, accion, datos = {}, fetchFn = fe
             await notionFetch(env, `/pages/${origTargetId}`, "PATCH", { properties: { Estado: { status: { name: est } } } }, fetchFn);
           } else if (origen === "Meta" && [1, 2, 3].includes(metaNum)) {
             await notionFetch(env, `/pages/${origTargetId}`, "PATCH", { properties: { [`Hecha ${metaNum}`]: { checkbox: Boolean(datos.completado) } } }, fetchFn);
+          } else if (origen === "Proyecto") {
+            await actualizarEstadoTareaDesdePlanificador(env, origTargetId, Boolean(datos.completado), String(datos.estado_destino || datos.estado_anterior || "").trim(), fetchFn);
           }
         }
       }
