@@ -1,10 +1,10 @@
- me sale este# Product Requirements Document (PRD) — AsistenteSabry
+# Documento de Requisitos del Producto (PRD) — AsistenteSabry
 
 ## 📌 1. Información General del Producto
 * **Nombre:** AsistenteSabry
 * **Marca Asociada:** Sabri Studios
-* **Rol de Gobierno:** IT Functional Analyst (Sabrina) & Mentor Técnico de IA
-* **Estado:** Listo para Desarrollo (Base Lineal Validada)
+* **Rol de Gobierno:** Analista Funcional TI (Sabrina) & Mentor Técnico de IA
+* **Estado:** Operativo en producción (Base Lineal Validada)
 * **Versión:** 4.112
 * **Zona Horaria de Referencia:** GMT -3 (San Juan, Argentina)
 
@@ -37,7 +37,8 @@ Tasa = (Σ Consistencia de las tareas creadas en el día / Total de Tareas Cread
 * **Mensaje:** "Linda, es momento de ajustar prioridades y analizar si son necesarias tantas tareas. No seas dura contigo, cielo. 🧠✨"
 
 ## 🎨 5. Estructura de la Interfaz
-### 5.1. Recordatorios Diarios (`index.html`)
+### 5.1. Recordatorios Diarios (`recordatorios-diarios.html`)
+* *(Nota: desde v4.43, `index.html` redirige a `inicio.html` y el tablero de Recordatorios Diarios reside en `recordatorios-diarios.html`.)*
 * **Paleta:** Negro azabache, Obsidiana Black, Rojo Toscano, Rojo suave, Clementine Orange.
 * **Secciones:** * I: Tareas de ayer.
     * II: Tareas de hoy (Alertas < 70% en Clementine Orange).
@@ -74,8 +75,8 @@ Tasa = (Σ Consistencia de las tareas creadas en el día / Total de Tareas Cread
 * **Navegación:** accesible desde el sidebar de todas las páginas (ítem "Agenda personal").
 * **Aislamiento de fallos:** la base se sincroniza en su propio paso aislado y no fatal, después de Recordatorios Varios — un fallo ahí nunca afecta a `index.html` ni a `recordatorios-varios.html`.
 
-### 5.4. Navegación — Orden fijo del menú hamburguesa (v4.20)
-* El sidebar de los 12 módulos operativos lista sus ítems en el orden fijo: **Inicio, Agenda personal, Planificador, Recordatorios diarios, Recordatorios varios, Finanzas, Salud, Ocio, Gestión emocional, Relaciones y límites, Desarrollo personal, Hábitos y disciplina**.
+### 5.4. Navegación — Orden fijo del menú hamburguesa (v4.20, ampliado v4.99 / v4.104 / v4.111)
+* El sidebar de los 14 módulos operativos lista sus ítems en el orden fijo: **Inicio, Agenda personal, Planificador, Recordatorios diarios, Recordatorios varios, Finanzas, Salud, Ocio, Gestión emocional, Relaciones y límites, Desarrollo personal, Hábitos y disciplina, Proyectos, Accesos directos**.
 * El ítem de la página actual conserva su resaltado visual ("activo"). `index.html` mantiene su redirección de aterrizaje a `inicio.html`. Ver `SRS.md` — `SRS-FR-M3-312` y `SRS-FR-M3-316`.
 
 ### 5.5. Progressive Web App (PWA) — infraestructura compartida (v4.16)
@@ -114,8 +115,8 @@ Tasa = (Σ Consistencia de las tareas creadas en el día / Total de Tareas Cread
 * **Instalabilidad (PWA):** Manifest + Service Worker + set de íconos válidos en las páginas operativas, permitiendo instalación como app y uso con el último dato sincronizado sin conexión (§5.5).
 
 ## 🚫 7. Fuera de Alcance
-* Escritura o modificación en Notion en general (Lectura/Auditoría). **Excepciones acotadas:** el botón "Crear tarea" de Agenda Personal (§5.3) solo **crea** páginas nuevas en la base de Eventos; Planificador puede marcar como Hecha una tarea vinculada resuelta en dos minutos y actualizar el contador de Foco Diario (§5.7). Ninguna de estas acciones edita o elimina otras páginas fuera de su propósito.
-* Autenticación OAuth2 (modelo basado en `.env` local).
+* Escritura o modificación irrestricta en Notion fuera de los flujos explicitados en cada módulo (el backend extractor de respaldo `extract_and_audit.py` opera mayormente en lectura/auditoría; las escrituras en tiempo real pasan por **Cloudflare Workers + KV** bajo autenticación Google OAuth 2.0 + PIN de 6 dígitos, y las excepciones desde GitHub Actions están acotadas a las acciones declaradas en el SRS).
+* Eliminación física definitiva de páginas en Notion sin confirmación previa o papelera de seguridad donde el módulo la defina (`archived: true`).
 
 ## 🧪 8. Criterio de Aceptación Core (BDD)
 * **Escenario:** Automatización del ciclo de 1 hora y Alerta de Bienestar.

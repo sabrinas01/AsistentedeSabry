@@ -136,7 +136,8 @@ La plataforma unifica la operación diaria en **14 vistas responsivas** conectad
 | [Sistema de Diseño (`Documentacion/DESIGN.md`)](Documentacion/DESIGN.md) | Tokens visuales, paleta, tipografía y lineamientos de interfaz |
 | [Mapa Stitch (`Documentacion/STITCH_MAP.md`)](Documentacion/STITCH_MAP.md) | Índice de trazabilidad entre pantallas de Stitch y código |
 | [Historial Stitch (`Documentacion/HISTORIAL_MODIFICACIONES_STITCH.md`)](Documentacion/HISTORIAL_MODIFICACIONES_STITCH.md) | Registro cronológico de cambios de diseño UI/UX |
-| [Flujograma V3 (`Documentacion/Flujograma/FLUJOGRAMA_V3.md`)](Documentacion/Flujograma/FLUJOGRAMA_V3.md) | Flujogramas actualizados en Mermaid (acceso, tiempo real, respaldo CI/CD, Web Push y consistencia) |
+| [Flujograma V3 — PDF (`Documentacion/Flujograma/Flujograma_AsistenteSabry_V3.pdf`)](Documentacion/Flujograma/Flujograma_AsistenteSabry_V3.pdf) | Versión actualizada en PDF (6 páginas vectoriales, A4 apaisado) |
+| [Flujograma V3 — Mermaid (`Documentacion/Flujograma/FLUJOGRAMA_V3.md`)](Documentacion/Flujograma/FLUJOGRAMA_V3.md) | Fuente editable en Mermaid (acceso, tiempo real, respaldo CI/CD, Web Push y consistencia) |
 | [Casos de Uso (`Documentacion/CASOS_DE_USO.md`)](Documentacion/CASOS_DE_USO.md) | Diagrama general y catálogo de casos de uso (`CU-01` a `CU-22`) trazados al SRS |
 | [Flujogramas históricos (`Documentacion/Flujograma`)](Documentacion/Flujograma) | Diagramas PDF anteriores (`V1` y `V2`) |
 | [Brandbook](Documentacion/Notion%20Flow%20Auditor%20Brandbook%20by%20Pomelli.pdf) | Identidad visual del producto |

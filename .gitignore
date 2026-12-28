@@ -18,3 +18,6 @@ __pycache__/
 *.pyc
 .DS_Store
 Thumbs.db
+
+# Documentación interna / privada
+cloudflare-worker/README.md

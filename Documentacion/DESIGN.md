@@ -1,5 +1,5 @@
 ---
-name: Obsidian Metric System
+name: Sistema Métrico Obsidiana (Obsidian Metric System)
 colors:
   surface: '#131313'
   surface-dim: '#131313'
@@ -96,72 +96,72 @@ spacing:
   grid-gutter: 1rem
 ---
 
-## Brand & Style
+## Marca y Estilo
 
-This design system is built for high-performance productivity and data monitoring. It adopts a **Corporate / Modern** style with a dark-mode first philosophy, utilizing deep obsidian surfaces to let vibrant accent colors drive user attention. 
+Este sistema de diseño está pensado para productividad de alto rendimiento y monitoreo de datos. Adopta un estilo **Corporativo / Moderno** con filosofía *dark-mode first*, utilizando superficies obsidiana profundas para que los colores de acento vibrantes guíen la atención del usuario.
 
-The brand personality is authoritative yet encouraging, using high-contrast status colors (orange, green, red) to communicate progress and urgency effectively. The aesthetic is clean and structured, prioritizing legibility and information density for analytical workflows. It evokes a sense of focus, precision, and momentum.
+La personalidad de la marca es clara pero alentadora, usando colores de estado de alto contraste (naranja, verde, rojo) para comunicar progreso y urgencia de forma efectiva. La estética es limpia y estructurada, priorizando la legibilidad y la densidad de información para flujos analíticos. Transmite foco, precisión y dinamismo.
 
-## Colors
+## Colores
 
-The palette is optimized for a low-light, high-contrast environment.
+La paleta está optimizada para entornos de baja luz y alto contraste.
 
-- **Primary (Action/Alert):** A vibrant coral-red used for primary calls to action and critical failure states.
-- **Secondary (Warning/Progress):** A warm amber-orange used for cautionary alerts, active progress, and mid-tier metrics.
-- **Tertiary (Success):** A crisp mint-green reserved for completed tasks and positive trend indicators.
-- **Neutral/Background:** The system relies on a deep black background (`#000000`) with elevated surfaces in charcoal and graphite tones to create distinct visual containers.
-- **Text:** High-emphasis text uses pure white, while secondary metadata uses a muted grey to maintain hierarchy.
+- **Primario (Acción/Alerta):** Un rojo coral vibrante usado para las llamadas a la acción principales y estados críticos.
+- **Secundario (Advertencia/Progreso):** Un naranja ámbar cálido usado para alertas preventivas, progreso activo y métricas intermedias.
+- **Terciario (Éxito):** Un verde menta nítido reservado para tareas completadas e indicadores de tendencia positiva.
+- **Neutro/Fondo:** El sistema se apoya en un fondo negro profundo (`#000000`) con superficies elevadas en tonos carbón y grafito para crear contenedores visuales bien diferenciados.
+- **Texto:** El texto de mayor jerarquía usa blanco puro, mientras que los metadatos secundarios usan un gris atenuado para mantener la jerarquía visual.
 
-## Typography
+## Tipografía
 
-The typography system uses **Manrope** for structural headings to provide a modern, geometric character, while **Inter** is utilized for all functional data and body text due to its exceptional legibility at small sizes.
+El sistema tipográfico utiliza **Manrope** para los encabezados estructurales, aportando un carácter geométrico y moderno, mientras que **Inter** se usa para todos los datos funcionales y texto de cuerpo por su excelente legibilidad en tamaños pequeños.
 
-- **Dashboard Headers:** Use bold weights with tight letter spacing to create a strong anchor for each section.
-- **Metric Cards:** Numerical data should be prominent, often using `metric-xl` or `headline-md` to ensure the core "value" is the first thing a user sees.
-- **Labels:** System labels use uppercase styling with increased tracking to differentiate them from interactive content.
+- **Encabezados de dashboard:** Usar pesos en negrita con espaciado entre letras ajustado para crear un anclaje fuerte en cada sección.
+- **Tarjetas de métricas:** Los datos numéricos deben destacarse, usando habitualmente `metric-xl` o `headline-md` para que el valor principal sea lo primero que vea el usuario.
+- **Etiquetas:** Las etiquetas del sistema usan mayúsculas con mayor espaciado (*tracking*) para diferenciarlas del contenido interactivo.
 
-## Layout & Spacing
+## Diseño y Espaciado
 
-This design system utilizes a **Fixed Grid** approach for desktop dashboards, centering content in a structured column to maintain focus.
+Este sistema de diseño utiliza un enfoque de **Grilla Fija** para tableros de escritorio, centrando el contenido en una columna estructurada para mantener el foco.
 
-- **Rhythm:** An 8px linear scale governs all spacing.
-- **Containers:** Dashboard modules are contained within cards with consistent internal padding (24px).
-- **Responsive Behavior:** 
-  - **Desktop:** Multi-column layout for metric cards, transitioning to single-column for detailed tables.
-  - **Tablet:** 2-column grid for metrics, full-width for tables.
-  - **Mobile:** Single-column stack with horizontal margins reduced to 16px.
+- **Ritmo:** Una escala lineal de 8px gobierna todo el espaciado.
+- **Contenedores:** Los módulos del dashboard viven dentro de tarjetas con relleno interno consistente (24px).
+- **Comportamiento responsivo:**
+  - **Escritorio:** Diseño multicolumna para tarjetas de métricas, que pasa a una sola columna para tablas detalladas.
+  - **Tablet:** Grilla de 2 columnas para métricas y ancho completo para tablas.
+  - **Móvil:** Pila de una sola columna con márgenes horizontales reducidos a 16px.
 
-## Elevation & Depth
+## Elevación y Profundidad
 
-Hierarchy is established through **Tonal Layers** and subtle **Low-contrast outlines** rather than heavy shadows.
+La jerarquía se establece mediante **Capas Tonales** y **contornos sutiles de bajo contraste**, en lugar de sombras pesadas.
 
-- **Level 0 (Background):** Pure black (`#000000`).
-- **Level 1 (Section Cards):** Dark graphite (`#1A1A1A`) with a subtle 1px border (`#2A2A2A`) to define the perimeter.
-- **Level 2 (Nested Items):** Inner lists or progress bars use a slightly lighter surface or a transparent overlay to appear "inset" or "on top" of the section card.
-- **Interactive States:** Hovering over list items or buttons triggers a subtle background lightening or a colored border-left accent.
+- **Nivel 0 (Fondo):** Negro puro (`#000000`).
+- **Nivel 1 (Tarjetas de sección):** Grafito oscuro (`#1A1A1A`) con un borde sutil de 1px (`#2A2A2A`) para definir el perímetro.
+- **Nivel 2 (Elementos anidados):** Las listas internas o barras de progreso usan una superficie levemente más clara o una superposición translúcida para verse integradas sobre la tarjeta.
+- **Estados interactivos:** Al pasar el cursor sobre ítems de lista o botones se aclara suavemente el fondo o se muestra un acento de borde izquierdo coloreado.
 
-## Shapes
+## Formas
 
-The shape language is consistently **Rounded**.
+El lenguaje de formas es consistentemente **Redondeado**.
 
-- **Main Containers:** Use a 16px (1rem) radius for a friendly but professional appearance.
-- **Inner Elements:** Buttons, progress bars, and status pills use a 8px (0.5rem) radius.
-- **Indicator Strips:** Vertical accent bars (found on the left side of cards) have rounded caps to match the container's curvature.
+- **Contenedores principales:** Usan un radio de 16px (`1rem`) para una apariencia amigable y profesional.
+- **Elementos internos:** Botones, barras de progreso y píldoras de estado usan un radio de 8px (`0.5rem`).
+- **Bandas indicadoras:** Las barras verticales de acento (en el lado izquierdo de las tarjetas) tienen extremos redondeados que acompañan la curvatura del contenedor.
 
-## Components
+## Componentes
 
-### Metric Cards
-Metric cards feature a large numerical display, a capped label at the top, and a subtle background fill. For critical metrics, apply a 4px vertical accent border to the left side in the corresponding status color (orange/green/red).
+### Tarjetas de Métricas
+Las tarjetas de métricas muestran una cifra grande, una etiqueta en mayúsculas en la parte superior y un relleno sutil de fondo. Para métricas críticas, aplicar un borde vertical de acento de 4px en el lado izquierdo con el color de estado correspondiente (naranja/verde/rojo).
 
-### Data Tables
-Tables should be minimalist with horizontal dividers only. Row height should be generous (min 48px). Use status-colored text for the primary data point in each row to allow for quick scanning.
+### Tablas de Datos
+Las tablas deben ser minimalistas, únicamente con divisores horizontales. La altura de fila debe ser generosa (mínimo 48px). Usar texto coloreado por estado para el dato principal de cada fila para facilitar la lectura rápida.
 
-### Status Indicators & Chips
-- **Status Pills:** Small, rounded-pill containers with low-opacity background tints (15% opacity) and 100% opacity text.
-- **Progress Bars:** Thin (8px height), using a background-track color and a vibrant foreground-fill color.
+### Indicadores de Estado y Chips
+- **Píldoras de estado:** Contenedores pequeños redondeados con fondo tintado de baja opacidad (15%) y texto al 100% de opacidad.
+- **Barras de progreso:** Delgadas (8px de alto), con un color de pista de fondo y un relleno vibrante en primer plano.
 
-### Action Buttons
-Primary buttons use the `primary_color_hex` (Coral-Red) with white centered text and an icon suffix. Secondary buttons are outlined with a light grey border.
+### Botones de Acción
+Los botones primarios usan el color de acento principal (rojo coral) con texto blanco centrado y un ícono final. Los botones secundarios llevan contorno con borde gris claro.
 
-### Feedback Blocks
-Notice boxes (like mentor feedback or critical warnings) use an amber border and a dedicated icon slot on the left to separate them from standard data cards.
+### Bloques de Feedback
+Los recuadros de aviso (como feedback de mentora o advertencias críticas) usan un borde ámbar y un espacio dedicado para el ícono a la izquierda para separarlos de las tarjetas de datos estándar.

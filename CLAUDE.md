@@ -2,6 +2,10 @@
 
 ## Regla de documentación versionada
 
+> **Reglas obligatorias de documentación:**
+> - **Idioma español obligatorio:** Toda la documentación del repositorio (`PRD.md`, `SRS.md`, `README.md`, `DESIGN.md`, `configuration.md`, `mockups.md`, `STITCH_MAP.md`, `HISTORIAL_MODIFICACIONES_STITCH.md` y cualquier documento nuevo) debe estar redactada **en español**. Se conservan en inglés únicamente identificadores técnicos, claves de configuración/YAML, nombres de archivos, símbolos de código y comandos.
+> - **Actualización integral (no solo historial de versiones):** Por cada cambio que se haga, además de agregar la fila en el historial de versiones (`PRD.md` §9 y `SRS.md` tabla de control de cambios), **es obligatorio actualizar todas las secciones del cuerpo documental que correspondan** según el impacto del cambio (alcance, arquitectura, reglas de negocio, estructura de la interfaz, requisitos `SRS-FR-*`/`SRS-NFR-*`, `README.md`, `configuration.md`, `DESIGN.md`, `STITCH_MAP.md`, `HISTORIAL_MODIFICACIONES_STITCH.md`, etc.).
+
 Este proyecto documenta su evolución en varios lugares que deben moverse juntos.
 **Cada vez que un cambio en este repo modifique comportamiento, alcance,
 arquitectura o requisitos** (no aplica a fixes de tipeo, formato, o cambios
@@ -9,17 +13,31 @@ puramente internos sin impacto funcional), antes de dar la tarea por
 terminada:
 
 1. **`Documentacion/PRD.md`**
-   - Si el cambio altera alcance, visión, personas, reglas de negocio o
-     estructura de interfaz: subir el campo `Versión` (sección 1) y agregar
-     una fila a la tabla `## 🕘 Historial de versiones` (al final del
-     documento) con versión, fecha y descripción del cambio.
+   - Actualizar las secciones del cuerpo que reflejen el cambio (alcance,
+     visión, arquitectura, personas, reglas de negocio, estructura de interfaz
+     o fuera de alcance).
+   - Subir el campo `Versión` (sección 1) y agregar una fila a la tabla
+     `## 🕘 Historial de versiones` (al final del documento) con versión,
+     fecha y descripción del cambio.
 
 2. **`Documentacion/SRS.md`**
    - Agregar/editar el requisito funcional o no funcional correspondiente
-     (`SRS-FR-*` / `SRS-NFR-*`) dentro del módulo que corresponda.
+     (`SRS-FR-*` / `SRS-NFR-*`) y cualquier sección general afectada
+     (propósito, ámbito, perspectiva del producto, BDD) dentro del módulo que
+     corresponda.
    - Subir el campo `Versión` del encabezado y agregar una fila a
      `## 🛠️ HISTORIAL DE CONTROL DE VERSIONES`.
    - Las versiones de PRD y SRS deben quedar sincronizadas (mismo número).
+
+3. **Otros documentos del repositorio según corresponda**
+   - Si el cambio afecta setup, arquitectura, flujos, casos de uso, módulos,
+     variables de entorno, tokens visuales o pantallas de Stitch: actualizar
+     también `README.md`, `Documentacion/configuration.md`,
+     `Documentacion/DESIGN.md`, `Documentacion/mockups.md`,
+     `Documentacion/STITCH_MAP.md`,
+     `Documentacion/HISTORIAL_MODIFICACIONES_STITCH.md`,
+     `Documentacion/Flujograma/FLUJOGRAMA_V3.md` y/o
+     `Documentacion/CASOS_DE_USO.md` en el mismo cambio.
 
 3. **Historias de Usuario en Notion** — base `📜 NFA Tareas de desarrollo`
    (workspace de Sabrina, ver link en `README.md`).
