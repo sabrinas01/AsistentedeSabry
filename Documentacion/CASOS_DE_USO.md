@@ -116,6 +116,6 @@ flowchart LR
 
 ## Referencias
 
-- Flujograma actualizado del sistema: [`Flujograma/FLUJOGRAMA_V3.md`](./Flujograma/FLUJOGRAMA_V3.md)
+- Flujograma actualizado del sistema: [`Flujograma/Flujograma_AsistenteSabry_V3.pdf`](./Flujograma/Flujograma_AsistenteSabry_V3.pdf)
 - Requisitos funcionales y no funcionales: [`SRS.md`](./SRS.md)
 - Documento de requisitos del producto: [`PRD.md`](./PRD.md)

@@ -36,7 +36,7 @@ terminada:
      `Documentacion/DESIGN.md`, `Documentacion/mockups.md`,
      `Documentacion/STITCH_MAP.md`,
      `Documentacion/HISTORIAL_MODIFICACIONES_STITCH.md`,
-     `Documentacion/Flujograma/FLUJOGRAMA_V3.md` y/o
+     `Documentacion/Flujograma/Flujograma_AsistenteSabry_V3.pdf` y/o
      `Documentacion/CASOS_DE_USO.md` en el mismo cambio.
 
 3. **Historias de Usuario en Notion** — base `📜 NFA Tareas de desarrollo`
