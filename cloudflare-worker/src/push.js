@@ -4,6 +4,7 @@
  */
 
 import { sincronizarModulo } from "./notion_sync.js";
+import { debeRecordarRegistro, INICIO_MIN, UMBRAL_MIN } from "./registro_pendiente.js";
 
 function toB64Url(bytes) {
   const arr = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
@@ -286,7 +287,7 @@ export async function ejecutarCronNotificaciones(env, fetchFn = fetch, now = new
   if (prefs.sobrecargaVFC !== false) {
     try {
       const plan = await sincronizarModulo(env, "planificador", fetchFn);
-      const bloquesHoy = (plan?.data?.timeBlocks || []).filter((b) => b.fecha === hoyIso);
+      const bloquesHoy = (plan?.data?.inicioTimeBlocks || []).filter((b) => b.fecha === hoyIso);
       const res = evaluarSinPausaWorker(bloquesHoy);
       if (res.alerta) {
         const firma = `pausa:${res.maxContinuoMin}:${res.tramoFinMin}`;
@@ -308,7 +309,7 @@ export async function ejecutarCronNotificaciones(env, fetchFn = fetch, now = new
   if (!prefs.focoProfundo && ahoraMin >= 600 && !sent["habitos-hoy"]) {
     try {
       const hab = await sincronizarModulo(env, "habitos-y-disciplina", fetchFn);
-      const activos = (hab?.data?.habitos || []).filter((h) => String(h.estado || "").toLowerCase() === "activo");
+      const activos = (hab?.data?.habitosRegistros || []).filter((h) => String(h.estado || "").toLowerCase() === "activo");
       const pend = activos.filter((h) => !String(h.historial_fechas || "").includes(hoyIso) && h.ultima_fecha !== hoyIso);
       if (pend.length > 0) {
         sent["habitos-hoy"] = true;
@@ -337,6 +338,53 @@ export async function ejecutarCronNotificaciones(env, fetchFn = fetch, now = new
         url: "./inicio.html?abrir=notificaciones",
       });
     }
+  }
+
+  // 4. Cervical y energía: con Lote Compasivo salen en las mismas ventanas; sin él, por intervalo desde las 10:00
+  const avisarCada = (clave, intervaloMin, mensaje) => {
+    const conLote = prefs.loteCompasivo !== false;
+    if (conLote ? !enVentana : ahoraMin < 600) return;
+    const firma = `${clave}:${conLote ? Math.floor(ahoraMin / 60) : Math.floor((ahoraMin - 600) / intervaloMin)}`;
+    if (sent[firma]) return;
+    sent[firma] = true;
+    mensajes.push({ ...mensaje, cat: "Biológicas" });
+  };
+
+  if (prefs.tensionCervical !== false) {
+    avisarCada("cervical", 90, {
+      title: "Pausa cervical & postura",
+      body: "Soltá hombros, girá el cuello suave y estirá la espalda 1 minuto.",
+      tag: "somatic-cervical",
+      url: "./inicio.html?abrir=notificaciones",
+    });
+  }
+
+  if (prefs.energiaRecarga !== false) {
+    avisarCada("energia", Number(prefs.energiaIntervaloHoras) === 5 ? 300 : 240, {
+      title: "⚡ Registrar energía y factor de recarga",
+      body: "¿Cómo está tu energía ahora y qué factor te ayuda a recargar?",
+      tag: "somatic-energia",
+      url: "./salud.html#modal-energia",
+    });
+  }
+
+  // 5. Completar el Planificador (como mucho un aviso cada 3 h)
+  const firmaRegistro = `registro:${Math.floor((ahoraMin - INICIO_MIN) / UMBRAL_MIN)}`;
+  if (!sent[firmaRegistro]) {
+    try {
+      const plan = await sincronizarModulo(env, "planificador", fetchFn);
+      const bloquesHoy = (plan?.data?.inicioTimeBlocks || []).filter((b) => b.fecha === hoyIso);
+      if (debeRecordarRegistro(bloquesHoy, ahoraMin, hoyIso)) {
+        sent[firmaRegistro] = true;
+        mensajes.push({
+          title: "¿En qué estuviste?",
+          body: "Hace más de 3 horas que no cargás nada en el Planificador.",
+          tag: "somatic-registro",
+          cat: "Hábitos",
+          url: "./planificador.html?abrir=asistente",
+        });
+      }
+    } catch (_e) {}
   }
 
   if (mensajes.length === 0) return;

@@ -1523,6 +1523,9 @@ function renderizarTimeBlocking(hacerScrollInicial = false) {
 
     // Slots 00:00 .. 23:45 (96 slots)
     const slotsLayer = document.getElementById("tb-slots-layer");
+    // La vista 360 ya no tiene la grilla de slots; sin este corte el render lanzaba
+    // TypeError y frenaba lo que venía después (p. ej. enviar una edición a Notion).
+    if (!slotsLayer) return;
     let slotsHtml = "";
     for (let i = 0; i < SLOTS_POR_DIA; i++) {
         const min = i * 15;

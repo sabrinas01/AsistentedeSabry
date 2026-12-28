@@ -650,10 +650,11 @@ async function syncPlanificador(env, fetchFn) {
   const ayer = offsetDiaIso(hoy, -1);
   const [tbRaw, inicioData, diariosData, variosData, agendaData, habData, ocioData, relData] = await Promise.all([
     queryAllPages(env, env.NOTION_DB_TIME_BLOCKS, {
-      filter: { property: "Fecha", date: { on_or_after: ayer } },
+      // 13 días: el asistente completa hasta 4 atrás y el resumen muestra la semana anterior entera.
+      filter: { property: "Fecha", date: { on_or_after: offsetDiaIso(hoy, -13) } },
       sorts: [{ property: "Fecha", direction: "descending" }],
       pageSize: 100,
-      paginar: false,
+      paginar: true,
     }, fetchFn),
     syncInicio(env, fetchFn),
     syncRecordatoriosDiarios(env, fetchFn),

@@ -2,7 +2,7 @@
 // "app shell" para que el dashboard siga siendo usable (con el último dato
 // sincronizado) si el celular pierde conexión. Ver Documentacion/SRS.md
 // SRS-FR-M3-311 para el detalle de la estrategia de caché.
-const CACHE_NAME = "asistentesabry-shell-v37";
+const CACHE_NAME = "asistentesabry-shell-v38";
 
 const APP_SHELL = [
     "./",
@@ -20,6 +20,8 @@ const APP_SHELL = [
     "./habitos-y-disciplina.html",
     "./accesos-directos.html",
     "./src/utils/somatic_shell.js",
+    "./src/utils/planificador_asistente_logic.js",
+    "./src/utils/planificador_asistente.js",
     "./styles.css",
     "./manifest.json",
     "./grafica/logo 1-1 NF.png",
@@ -111,6 +113,11 @@ self.addEventListener("push", (event) => {
 self.addEventListener("notificationclick", (event) => {
     event.notification.close();
     const targetUrl = (event.notification.data && event.notification.data.url) || "./inicio.html?abrir=notificaciones";
+    // El aviso del Planificador tiene que abrir el asistente aunque la app ya esté abierta.
+    if (targetUrl.includes("abrir=asistente") && clients.openWindow) {
+        event.waitUntil(clients.openWindow(targetUrl));
+        return;
+    }
     event.waitUntil(
         clients.matchAll({ type: "window", includeUncontrolled: true }).then((windowClients) => {
             for (const client of windowClients) {
