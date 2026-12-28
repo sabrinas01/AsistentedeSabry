@@ -5,7 +5,7 @@
 * **Marca Asociada:** Sabri Studios
 * **Rol de Gobierno:** IT Functional Analyst (Sabrina) & Mentor Técnico de IA
 * **Estado:** Listo para Desarrollo (Base Lineal Validada)
-* **Versión:** 4.111
+* **Versión:** 4.112
 * **Zona Horaria de Referencia:** GMT -3 (San Juan, Argentina)
 
 ## 🎯 2. Visión General y Contexto
@@ -127,7 +127,8 @@ Tasa = (Σ Consistencia de las tareas creadas en el día / Total de Tareas Cread
 
 | Versión | Fecha | Descripción del cambio |
 | :--- | :--- | :--- |
-| **v4.111** *(Actual)* | Diciembre 2026 | **Módulo Proyectos:** nueva página `proyectos.html` conectada a Mis proyectos (Notion), con vista por estado, tablero de tareas por prioridad, creación de proyectos desde plantilla, subtareas y tareas de proyectos en la bandeja del Planificador. Ver `SRS.md` v4.111. |
+| **v4.112** *(Actual)* | Diciembre 2026 | **Gobernanza documental:** se completan en el SRS los requisitos `SRS-FR-M5-508` a `513`. Sin cambios de producto. |
+| **v4.111** | Diciembre 2026 | **Módulo Proyectos:** nueva página `proyectos.html` conectada a Mis proyectos (Notion), con vista por estado, tablero de tareas por prioridad, creación de proyectos desde plantilla, subtareas y tareas de proyectos en la bandeja del Planificador. Ver `SRS.md` v4.111. |
 | **v4.110** | Diciembre 2026 | **Asistente de voz del Planificador:** avisa de lunes a sábado si pasan más de 3 h sin registro, permite contar el día por voz (hasta 4 días atrás) y muestra un resumen semanal con prioridades sugeridas. Ver `SRS.md` v4.110. |
 | **v4.109** | Diciembre 2026 | **Notificaciones push completas:** llegan con la app cerrada los avisos de hábitos, 2 h sin pausa, cervical y energía, además de hidratación. Ver `SRS.md` v4.109. |
 | **v4.108** | Diciembre 2026 | **Salud: CRUD de ejercicios en `BD de Ejercicios` y vinculación con Diario de sesiones (`salud.html`, `salud_logic.js`, `extract_and_audit.py`):** se agrega el bloque **Catálogo de Ejercicios** con botón `+ Nuevo ejercicio` y modal `#modal-ejercicio` (6 campos: `Nombre` obligatorio, `Categoría`, `Enfoque`, `Orden` auto-calculado por categoría si se omite, `Parámetros`, `Instrucciones`), agrupado por `Categoría` y ordenado por `Orden`, con edición y envío a papelera (`archived: true`) sin romper sesiones históricas. En `#modal-sesion` se suma la checklist agrupada por categoría para vincular 1 o más ejercicios (`👟 Ejercicios` en Notion) mostrando nombres y contador en el listado de sesiones. Ver `SRS.md` v4.108 (`SRS-FR-M5-522`). |
