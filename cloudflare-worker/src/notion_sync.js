@@ -466,16 +466,18 @@ function esPropiedadEnGrupoComplete(propEstado, completeInfo) {
   return _esEstadoFinalizado(texto);
 }
 
-async function syncAgendaPersonal(env, fetchFn) {
-  const hoy = hoyArgentinaIso();
-  const ayer = offsetDiaIso(hoy, -1);
-  const manana = offsetDiaIso(hoy, 1);
+/**
+ * Eventos de la BD "Eventos y Recordatorios únicos" entre dos días
+ * (AAAA-MM-DD, ambos inclusive), sin los que están en el grupo "complete".
+ * La usa la Agenda (Ayer/Hoy/Mañana) y la vista de calendario unificada.
+ */
+export async function consultarEventosNotionRango(env, desde, hasta, fetchFn = fetch) {
   const [evRaw, sch] = await Promise.all([
     queryAllPages(env, env.NOTION_DB_EVENTOS, {
       filter: {
         and: [
-          { property: "Fecha", date: { on_or_after: ayer } },
-          { property: "Fecha", date: { on_or_before: manana } },
+          { property: "Fecha", date: { on_or_after: desde } },
+          { property: "Fecha", date: { on_or_before: hasta } },
         ],
       },
     }, fetchFn),
@@ -497,7 +499,14 @@ async function syncAgendaPersonal(env, fetchFn) {
       descripcion: richText(pr["Descripción"]),
     };
   };
-  const all = evRaw.map(mapEv).filter((e) => e.grupo_estado !== "complete");
+  return evRaw.map(mapEv).filter((e) => e.grupo_estado !== "complete");
+}
+
+async function syncAgendaPersonal(env, fetchFn) {
+  const hoy = hoyArgentinaIso();
+  const ayer = offsetDiaIso(hoy, -1);
+  const manana = offsetDiaIso(hoy, 1);
+  const all = await consultarEventosNotionRango(env, ayer, manana, fetchFn);
   return {
     agendaEventosAyer: all.filter((e) => (e.fecha_inicio || "").slice(0, 10) === ayer),
     agendaEventosHoy: all.filter((e) => (e.fecha_inicio || "").slice(0, 10) === hoy),
