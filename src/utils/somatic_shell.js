@@ -1505,10 +1505,21 @@
       this._sincronizarFocusWorker(preset === "Foco Profundo", preset);
       this.abrirAtajos();
     },
+    _obtenerCredencialesWorker() {
+      const cfg = global.AsistenteConfig && global.AsistenteConfig.obtenerConfigEntorno
+        ? global.AsistenteConfig.obtenerConfigEntorno()
+        : {};
+      const sesion = global.AsistenteRT && global.AsistenteRT.sesionVigente
+        ? global.AsistenteRT.sesionVigente()
+        : null;
+      return {
+        apiBase: cfg.apiBase || "",
+        token: (sesion && sesion.sessionToken) || "",
+      };
+    },
     async _sincronizarFocusWorker(activo, preset) {
       try {
-        const apiBase = global.AsistenteConfig && global.AsistenteConfig.obtenerApiBase ? global.AsistenteConfig.obtenerApiBase() : "";
-        const token = global.AsistenteAuth && global.AsistenteAuth.obtenerToken ? global.AsistenteAuth.obtenerToken() : "";
+        const { apiBase, token } = this._obtenerCredencialesWorker();
         if (!apiBase || !token) return;
         await fetch(`${apiBase}/api/ai/focus`, {
           method: "POST",
@@ -1531,8 +1542,7 @@
       const countEl = document.getElementById("ss-ai-area-count");
       const linkEl = document.getElementById("ss-ai-area-link");
       try {
-        const apiBase = global.AsistenteConfig && global.AsistenteConfig.obtenerApiBase ? global.AsistenteConfig.obtenerApiBase() : "";
-        const token = global.AsistenteAuth && global.AsistenteAuth.obtenerToken ? global.AsistenteAuth.obtenerToken() : "";
+        const { apiBase, token } = this._obtenerCredencialesWorker();
         if (!apiBase || !token) {
           nombreEl.textContent = "Conectá tu sesión del Worker";
           motivoEl.textContent = "Iniciá sesión en el sistema para evaluar tus 12 áreas y conversar con Gemini.";
@@ -1600,16 +1610,19 @@
       if (!prop || !prop.accion) return;
       this._aiMostrarPropuesta(null);
       try {
-        if (global.AsistenteRT && typeof global.AsistenteRT.escribirNotion === "function") {
-          await global.AsistenteRT.escribirNotion(prop.accion, prop.datos || {});
+        if (global.AsistenteAuth && typeof global.AsistenteAuth.escribirEnNotion === "function") {
+          const r = await global.AsistenteAuth.escribirEnNotion(prop.accion, prop.datos || {}, prop.resumen || "");
+          if (r && r.ok === false) {
+            throw new Error(r.error || "Error al guardar en Notion");
+          }
         } else {
-          const apiBase = global.AsistenteConfig.obtenerApiBase();
-          const token = global.AsistenteAuth.obtenerToken();
-          await fetch(`${apiBase}/api/notion/write`, {
+          const { apiBase, token } = this._obtenerCredencialesWorker();
+          const resp = await fetch(`${apiBase}/api/notion/write`, {
             method: "POST",
             headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
             body: JSON.stringify({ accion: prop.accion, datos: prop.datos || {} }),
           });
+          if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
         }
         this._aiAgregarMensaje("model", `✅ Listo: ${prop.resumen}`);
         await this._aiCargarEstado();
@@ -1642,8 +1655,7 @@
     },
     async _aiPosponer(horas = 1) {
       try {
-        const apiBase = global.AsistenteConfig.obtenerApiBase();
-        const token = global.AsistenteAuth.obtenerToken();
+        const { apiBase, token } = this._obtenerCredencialesWorker();
         if (apiBase && token) {
           await fetch(`${apiBase}/api/ai/postpone`, {
             method: "POST",
@@ -1666,8 +1678,7 @@
     async _aiEnviarMensajeTexto(txt) {
       this._aiAgregarMensaje("user", txt);
       try {
-        const apiBase = global.AsistenteConfig.obtenerApiBase();
-        const token = global.AsistenteAuth.obtenerToken();
+        const { apiBase, token } = this._obtenerCredencialesWorker();
         const r = await fetch(`${apiBase}/api/ai/chat`, {
           method: "POST",
           headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
