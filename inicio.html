@@ -1022,7 +1022,7 @@
             actualizarBorradorFoco();
         }
 
-        function seleccionarDisponibilidadFoco(nombre) {
+        function seleccionarDisponibilidadFoco(nombre, omitirBorrador = false) {
             _dispSeleccionada = nombre;
             document.querySelectorAll(".foco-disp-btn").forEach((btn) => {
                 const activo = btn.dataset.disp === nombre;
@@ -1031,7 +1031,7 @@
                 btn.classList.toggle("border-white/[0.08]", !activo);
             });
             document.getElementById("foco-recomendacion-somatica").textContent = RECOMENDACIONES_FOCO[nombre] || RECOMENDACIONES_FOCO["Moderada / Estable"];
-            actualizarBorradorFoco();
+            if (!omitirBorrador) actualizarBorradorFoco();
         }
 
         function _leerFormularioFoco(dirtyFlag = true) {
@@ -1096,22 +1096,14 @@
             const modal = document.getElementById("modal-foco-diario");
             modal.classList.remove("hidden");
             modal.classList.add("flex");
-            seleccionarDisponibilidadFoco(data.disponibilidad || "Moderada / Estable");
+            seleccionarDisponibilidadFoco(data.disponibilidad || "Moderada / Estable", true);
         }
 
-        function cerrarModalFocoDiario(omitirAutoSync = false) {
+        function cerrarModalFocoDiario() {
             const modal = document.getElementById("modal-foco-diario");
-            const estabaAbierto = modal && !modal.classList.contains("hidden");
+            if (!modal) return;
             modal.classList.add("hidden");
             modal.classList.remove("flex");
-            if (!omitirAutoSync && estabaAbierto) {
-                const data = _leerFocoDiario();
-                let token = "";
-                try { token = localStorage.getItem(FOCO_TOKEN_KEY) || ""; } catch (e) {}
-                if (data.dirty && data.intencion && token) {
-                    guardarFocoDiarioEnNotion();
-                }
-            }
         }
 
         function guardarTokenFoco() {
@@ -1158,7 +1150,7 @@
                 return;
             }
 
-            cerrarModalFocoDiario(true);
+            cerrarModalFocoDiario();
             mostrarSpinnerFoco("cargando", "Guardando foco en Notion...", "Esperando confirmación de GitHub Actions (~30-60s)");
             const dispatchedAfterMs = Date.now();
             try {

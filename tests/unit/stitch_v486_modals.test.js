@@ -36,6 +36,10 @@ describe('Pantallas Stitch v4.86 — Detalle de Evento, Foco Diario y Vacíos Co
     expect(html).toContain('id="hist-foco-meta-filtros"');
     expect(html).toContain('function abrirModalFocoDiario');
     expect(html).toContain('function guardarFocoDiarioEnNotion');
+    expect(html).toContain('seleccionarDisponibilidadFoco(data.disponibilidad || "Moderada / Estable", true)');
+    const cerrarMatch = html.match(/function cerrarModalFocoDiario\([\s\S]*?\n\s{8}\}/);
+    expect(cerrarMatch).not.toBeNull();
+    expect(cerrarMatch[0]).not.toContain('guardarFocoDiarioEnNotion');
     expect(html).toContain('asistente_sabry:foco_diario_v1');
     expect(html).toContain('Meta física');
     expect(html).toContain('Meta mental');
