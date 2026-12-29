@@ -22,6 +22,13 @@ import {
   handlePushTest,
   ejecutarCronNotificaciones,
 } from "./push.js";
+import {
+  handleAiStatus,
+  handleAiChat,
+  handleAiPostpone,
+  handleAiFocus,
+  registrarActividadArea,
+} from "./ai_assistant.js";
 
 function corsHeaders(request, env) {
   const origin = request.headers.get("Origin") || "";
@@ -121,6 +128,7 @@ export async function handleRequest(request, env, fetchFn = fetch) {
     }
     try {
       const res = await sincronizarModulo(env, modulo, fetchFn);
+      await registrarActividadArea(env, auth.session.email, modulo);
       return jsonResponse(res, 200, request, env);
     } catch (err) {
       return jsonResponse({ ok: false, error: err.message || "Error al sincronizar desde Notion." }, err.status || 500, request, env);
@@ -165,6 +173,28 @@ export async function handleRequest(request, env, fetchFn = fetch) {
     }
   } catch (err) {
     return jsonResponse({ ok: false, error: err && err.message ? err.message : "Error interno en Web Push." }, 500, request, env);
+  }
+
+  // --- ASISTENTE IA DE CHEQUEO HORARIO (GEMINI) ---
+  try {
+    if (path === "/api/ai/status" && request.method === "GET") {
+      const res = await handleAiStatus(env, auth.session, fetchFn);
+      return jsonResponse(res.data, res.status, request, env);
+    }
+    if (path === "/api/ai/chat" && request.method === "POST") {
+      const res = await handleAiChat(request, env, auth.session, fetchFn);
+      return jsonResponse(res.data, res.status, request, env);
+    }
+    if (path === "/api/ai/postpone" && request.method === "POST") {
+      const res = await handleAiPostpone(request, env, auth.session);
+      return jsonResponse(res.data, res.status, request, env);
+    }
+    if (path === "/api/ai/focus" && request.method === "POST") {
+      const res = await handleAiFocus(request, env, auth.session);
+      return jsonResponse(res.data, res.status, request, env);
+    }
+  } catch (err) {
+    return jsonResponse({ ok: false, error: err && err.message ? err.message : "Error interno en Asistente IA." }, 500, request, env);
   }
 
   return jsonResponse({ ok: false, error: "Ruta no encontrada." }, 404, request, env);

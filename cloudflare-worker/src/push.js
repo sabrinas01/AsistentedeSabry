@@ -5,6 +5,7 @@
 
 import { sincronizarModulo } from "./notion_sync.js";
 import { debeRecordarRegistro, INICIO_MIN, UMBRAL_MIN } from "./registro_pendiente.js";
+import { evaluarAreasPendientesWorker } from "./ai_assistant.js";
 
 function toB64Url(bytes) {
   const arr = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
@@ -383,6 +384,49 @@ export async function ejecutarCronNotificaciones(env, fetchFn = fetch, now = new
           cat: "Hábitos",
           url: "./planificador.html?abrir=asistente",
         });
+      }
+    } catch (_e) {}
+  }
+
+  const ahoraMs = now.getTime();
+  if (mensajes.length > 0) {
+    await env.ASISTENTE_KV.put(`push:last_somatic:${email}`, String(ahoraMs), { expirationTtl: 86400 });
+  } else {
+    // Chequeo horario del Asistente IA (respetando convivencia: 15m cooldown, 60m freq, Focus KV, Posponer, 30m chat)
+    try {
+      const [focusRaw, postponeRaw, lastChatRaw, lastSomaticRaw, lastAiRaw] = await Promise.all([
+        env.ASISTENTE_KV.get(`ai:focus:${email}`),
+        env.ASISTENTE_KV.get(`ai:postpone:${email}`),
+        env.ASISTENTE_KV.get(`ai:last_chat:${email}`),
+        env.ASISTENTE_KV.get(`push:last_somatic:${email}`),
+        env.ASISTENTE_KV.get(`ai:last_push:${email}`),
+      ]);
+      const focus = focusRaw ? JSON.parse(focusRaw) : { activo: false };
+      const postpone = postponeRaw ? JSON.parse(postponeRaw) : { hastaMs: 0 };
+      const lastChatMs = Number(lastChatRaw) || 0;
+      const lastSomaticMs = Number(lastSomaticRaw) || 0;
+      const lastAiMs = Number(lastAiRaw) || 0;
+
+      const bloqueado =
+        Boolean(focus.activo)
+        || (postpone.hastaMs && ahoraMs < Number(postpone.hastaMs))
+        || (lastChatMs && (ahoraMs - lastChatMs) < 30 * 60000)
+        || (lastSomaticMs && (ahoraMs - lastSomaticMs) < 15 * 60000)
+        || (lastAiMs && (ahoraMs - lastAiMs) < 60 * 60000);
+
+      if (!bloqueado) {
+        const pendientes = await evaluarAreasPendientesWorker(env, email, fetchFn, now);
+        if (pendientes.length > 0) {
+          const area = pendientes[0];
+          mensajes.push({
+            title: `🤖 Chequeo: ${area.nombre}`,
+            body: `Tenés ${area.motivos[0] || "pendientes"}. Tocá para responder en 1 minuto.`,
+            tag: `ai-chequeo-${area.id}`,
+            cat: "Asistente IA",
+            url: `./inicio.html?abrir=asistente&area=${encodeURIComponent(area.id)}`,
+          });
+          await env.ASISTENTE_KV.put(`ai:last_push:${email}`, String(ahoraMs), { expirationTtl: 86400 });
+        }
       }
     } catch (_e) {}
   }

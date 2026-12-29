@@ -5,7 +5,7 @@
 * **Marca Asociada:** Sabri Studios
 * **Rol de Gobierno:** Analista Funcional TI (Sabrina) & Mentor Técnico de IA
 * **Estado:** Operativo en producción (Base Lineal Validada)
-* **Versión:** 4.112
+* **Versión:** 4.113
 * **Zona Horaria de Referencia:** GMT -3 (San Juan, Argentina)
 
 ## 🎯 2. Visión General y Contexto
@@ -128,7 +128,8 @@ Tasa = (Σ Consistencia de las tareas creadas en el día / Total de Tareas Cread
 
 | Versión | Fecha | Descripción del cambio |
 | :--- | :--- | :--- |
-| **v4.112** *(Actual)* | Diciembre 2026 | **Gobernanza documental:** se completan en el SRS los requisitos `SRS-FR-M5-508` a `513`. Sin cambios de producto. |
+| **v4.113** *(Actual)* | Diciembre 2026 | **Asistente IA de chequeo horario por área (`cloudflare-worker/src/ai_assistant.js`, `push.js`, `somatic_shell.js`, `asistente_ia_logic.js`):** botón flotante transversal (`IA`) y drawer conversacional con Gemini (`gemini-2.5-flash` vía Worker) que evalúa las **12 áreas activas** (incluyendo Proyectos; excluyendo Inicio y Accesos directos), priorizando Hábitos y Gestión emocional y luego áreas con >72h sin actividad. Incluye botones rápidos (*Ya lo hice*, *Posponer 1h*, *Ir al módulo*), confirmación en **1 clic** antes de cualquier escritura en Notion desde chat o *Ya lo hice*, sincronización de Modo Focus hacia KV del Worker, y reglas anti-colisión Push (máx. 1 push/hora, cooldown 15 min respecto a pushes somáticos, silencio en Blindaje Nocturno, Focus, Posponer e interacción <30 min). Ver `SRS.md` v4.113 (`SRS-FR-M5-523`). |
+| **v4.112** | Diciembre 2026 | **Gobernanza documental:** se completan en el SRS los requisitos `SRS-FR-M5-508` a `513`. Sin cambios de producto. |
 | **v4.111** | Diciembre 2026 | **Módulo Proyectos:** nueva página `proyectos.html` conectada a Mis proyectos (Notion), con vista por estado, tablero de tareas por prioridad, creación de proyectos desde plantilla, subtareas y tareas de proyectos en la bandeja del Planificador. Ver `SRS.md` v4.111. |
 | **v4.110** | Diciembre 2026 | **Asistente de voz del Planificador:** avisa de lunes a sábado si pasan más de 3 h sin registro, permite contar el día por voz (hasta 4 días atrás) y muestra un resumen semanal con prioridades sugeridas. Ver `SRS.md` v4.110. |
 | **v4.109** | Diciembre 2026 | **Notificaciones push completas:** llegan con la app cerrada los avisos de hábitos, 2 h sin pausa, cervical y energía, además de hidratación. Ver `SRS.md` v4.109. |

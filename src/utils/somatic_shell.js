@@ -225,6 +225,11 @@
           <span class="material-symbols-outlined text-[17px]">notifications_active</span>
           <span id="ss-notif-badge" class="hidden absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-[#83da85] text-[#08080a] text-[10px] font-extrabold items-center justify-center">0</span>
         </button>
+        <button id="ss-btn-ai" type="button" onclick="window.SomaticShell.abrirAsistenteIA()" class="relative px-2.5 py-1.5 rounded-full hover:bg-white/[0.08] text-[#a855f7] text-[11px] font-bold flex items-center gap-1" title="Asistente IA de chequeo por área">
+          <span class="material-symbols-outlined text-[16px]">smart_toy</span>
+          <span class="hidden sm:inline">IA</span>
+          <span id="ss-ai-badge" class="hidden absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-[#a855f7] text-white text-[10px] font-extrabold items-center justify-center">0</span>
+        </button>
         <button type="button" onclick="if (typeof abrirAccesoRapidoOCR === 'function') abrirAccesoRapidoOCR()" class="px-2.5 py-1.5 rounded-full hover:bg-white/[0.08] text-[#83da85] text-[11px] font-semibold flex items-center gap-1" title="Escanear foto o texto para Notion">
           <span class="material-symbols-outlined text-[16px]">photo_camera</span>
           <span class="hidden sm:inline">Escanear</span>
@@ -315,6 +320,50 @@
         </div>
       </div>
 
+      <!-- DRAWER ASISTENTE IA (CHEQUEO HORARIO POR ÁREA) -->
+      <div id="ss-drawer-ai" class="fixed inset-0 z-[65] hidden justify-end bg-black/65 backdrop-blur-sm" onclick="window.SomaticShell.cerrarTodo()">
+        <aside class="w-full max-w-md h-full bg-[#111115] border-l border-white/[0.1] p-5 flex flex-col gap-3.5 overflow-y-auto" onclick="event.stopPropagation()">
+          <div class="flex items-center justify-between border-b border-white/[0.08] pb-3">
+            <div>
+              <span class="text-[10px] font-bold tracking-widest text-[#a855f7] uppercase">ASISTENTE IA · GEMINI</span>
+              <h3 class="text-base font-extrabold text-white">Chequeo por área</h3>
+            </div>
+            <button type="button" onclick="window.SomaticShell.cerrarTodo()" class="p-1.5 rounded-full hover:bg-white/10 text-[#8e8e93]">
+              <span class="material-symbols-outlined text-[20px]">close</span>
+            </button>
+          </div>
+
+          <div id="ss-ai-area-card" class="rounded-xl bg-[#18181d] border border-[#a855f7]/30 p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <p id="ss-ai-area-nombre" class="text-sm font-extrabold text-white">Analizando áreas...</p>
+              <span id="ss-ai-area-count" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#a855f7]/20 text-[#e9d5ff]">—</span>
+            </div>
+            <p id="ss-ai-area-motivo" class="text-[12px] text-[#a1a1aa]">Consultando estado en las 12 áreas activas.</p>
+            <div class="flex flex-wrap gap-2 pt-1">
+              <button type="button" onclick="window.SomaticShell._aiYaLoHice()" class="px-3 py-1.5 rounded-lg bg-[#83da85] hover:bg-[#83da85]/90 text-[#08080a] text-[11px] font-extrabold">Ya lo hice</button>
+              <button type="button" onclick="window.SomaticShell._aiPosponer(1)" class="px-3 py-1.5 rounded-lg bg-[#232329] hover:bg-white/10 text-[#e5e2e1] text-[11px] font-semibold">Posponer 1h</button>
+              <a id="ss-ai-area-link" href="habitos-y-disciplina.html" class="px-3 py-1.5 rounded-lg bg-[#a855f7]/20 hover:bg-[#a855f7]/30 text-[#e9d5ff] text-[11px] font-bold">Ir al módulo →</a>
+            </div>
+          </div>
+
+          <div id="ss-ai-messages" class="flex-1 min-h-[180px] max-h-[360px] overflow-y-auto space-y-2.5 pr-1"></div>
+
+          <div id="ss-ai-proposal" class="hidden rounded-xl bg-[#ffb961]/10 border border-[#ffb961]/40 p-3 space-y-2">
+            <p class="text-[10px] font-bold tracking-widest text-[#ffb961] uppercase">Acción propuesta en Notion (1 clic)</p>
+            <p id="ss-ai-proposal-text" class="text-[12px] text-white font-semibold"></p>
+            <div class="flex gap-2">
+              <button type="button" onclick="window.SomaticShell._aiConfirmarPropuesta()" class="flex-1 py-2 px-3 rounded-lg bg-[#83da85] hover:bg-[#83da85]/90 text-[#08080a] text-xs font-extrabold">Confirmar en Notion</button>
+              <button type="button" onclick="window.SomaticShell._aiDescartarPropuesta()" class="py-2 px-3 rounded-lg bg-[#1c1c1f] text-[#a1a1aa] text-xs font-semibold">Cancelar</button>
+            </div>
+          </div>
+
+          <form id="ss-ai-form" class="flex gap-2 pt-2 border-t border-white/[0.08]" onsubmit="return window.SomaticShell._aiEnviarChat(event)">
+            <input id="ss-ai-input" type="text" placeholder="Contame qué hiciste o preguntame..." class="flex-1 bg-[#18181d] border border-white/[0.1] rounded-xl px-3 py-2 text-[13px] text-white placeholder-[#8e8e93] outline-none focus:border-[#a855f7]" />
+            <button type="submit" class="px-3.5 py-2 rounded-xl bg-[#a855f7] hover:bg-[#a855f7]/90 text-white text-xs font-extrabold">Enviar</button>
+          </form>
+        </aside>
+      </div>
+
       <!-- MODAL ATAJOS & MODO FOCUS -->
       <div id="ss-modal-atajos" class="fixed inset-0 z-[65] hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4 overflow-y-auto" onclick="window.SomaticShell.cerrarTodo()">
         <div class="w-full max-w-md rounded-2xl bg-[#111115] border border-white/[0.12] p-6 space-y-4 shadow-2xl" onclick="event.stopPropagation()">
@@ -374,7 +423,7 @@
 
   const SomaticShell = {
     cerrarTodo() {
-      ["ss-modal-spotlight", "ss-drawer-notifs", "ss-modal-prefs", "ss-modal-atajos", "ss-modal-token", "ss-modal-cuenta", "ss-modal-sync"].forEach((id) => {
+      ["ss-modal-spotlight", "ss-drawer-notifs", "ss-drawer-ai", "ss-modal-prefs", "ss-modal-atajos", "ss-modal-token", "ss-modal-cuenta", "ss-modal-sync"].forEach((id) => {
         const el = document.getElementById(id);
         if (el) { el.classList.add("hidden"); el.classList.remove("flex"); }
       });
@@ -1453,7 +1502,189 @@
     },
     _setFocusPreset(preset) {
       try { localStorage.setItem(FOCUS_KEY, preset); } catch (e) {}
+      this._sincronizarFocusWorker(preset === "Foco Profundo", preset);
       this.abrirAtajos();
+    },
+    async _sincronizarFocusWorker(activo, preset) {
+      try {
+        const apiBase = global.AsistenteConfig && global.AsistenteConfig.obtenerApiBase ? global.AsistenteConfig.obtenerApiBase() : "";
+        const token = global.AsistenteAuth && global.AsistenteAuth.obtenerToken ? global.AsistenteAuth.obtenerToken() : "";
+        if (!apiBase || !token) return;
+        await fetch(`${apiBase}/api/ai/focus`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+          body: JSON.stringify({ activo: Boolean(activo), preset: preset || "" }),
+        });
+      } catch (_e) {}
+    },
+    _aiState: { areaActual: null, pendientes: [], history: [], propuesta: null },
+    async abrirAsistenteIA(areaIdPreferida) {
+      _injectShell();
+      this.cerrarTodo();
+      const d = document.getElementById("ss-drawer-ai");
+      d.classList.remove("hidden"); d.classList.add("flex");
+      await this._aiCargarEstado(areaIdPreferida);
+    },
+    async _aiCargarEstado(areaIdPreferida) {
+      const nombreEl = document.getElementById("ss-ai-area-nombre");
+      const motivoEl = document.getElementById("ss-ai-area-motivo");
+      const countEl = document.getElementById("ss-ai-area-count");
+      const linkEl = document.getElementById("ss-ai-area-link");
+      try {
+        const apiBase = global.AsistenteConfig && global.AsistenteConfig.obtenerApiBase ? global.AsistenteConfig.obtenerApiBase() : "";
+        const token = global.AsistenteAuth && global.AsistenteAuth.obtenerToken ? global.AsistenteAuth.obtenerToken() : "";
+        if (!apiBase || !token) {
+          nombreEl.textContent = "Conectá tu sesión del Worker";
+          motivoEl.textContent = "Iniciá sesión en el sistema para evaluar tus 12 áreas y conversar con Gemini.";
+          return;
+        }
+        const r = await fetch(`${apiBase}/api/ai/status`, { headers: { Authorization: `Bearer ${token}` } });
+        const data = await r.json().catch(() => ({}));
+        const pendientes = Array.isArray(data.areasPendientes) ? data.areasPendientes : [];
+        this._aiState.pendientes = pendientes;
+        const badge = document.getElementById("ss-ai-badge");
+        if (badge) {
+          badge.textContent = String(pendientes.length);
+          badge.classList.toggle("hidden", pendientes.length === 0);
+          badge.classList.toggle("flex", pendientes.length > 0);
+        }
+        const elegida = (areaIdPreferida && pendientes.find((a) => a.id === areaIdPreferida)) || data.areaPrioritaria || pendientes[0] || null;
+        this._aiState.areaActual = elegida;
+        if (!elegida) {
+          nombreEl.textContent = "¡Todo al día!";
+          motivoEl.textContent = "No hay áreas pendientes ni inactivas hace más de 72h.";
+          countEl.textContent = "0 pendientes";
+          return;
+        }
+        nombreEl.textContent = elegida.nombre;
+        motivoEl.textContent = (elegida.motivos || []).join(" · ") || "Chequeo pendiente";
+        countEl.textContent = `${pendientes.length} área${pendientes.length === 1 ? "" : "s"}`;
+        if (linkEl && elegida.href) linkEl.href = elegida.href;
+
+        if (this._aiState.history.length === 0) {
+          this._aiAgregarMensaje("model", `Hola Sabry 💜 Tocá revisar **${elegida.nombre}** (${(elegida.motivos || []).join(", ")}). ¿Cómo venís con eso hoy?`);
+        }
+      } catch (_e) {
+        nombreEl.textContent = "Sin conexión al Worker";
+        motivoEl.textContent = "Podés navegar directo al módulo o reintentar cuando vuelva la red.";
+      }
+    },
+    _aiAgregarMensaje(role, text) {
+      this._aiState.history.push({ role, text });
+      const cont = document.getElementById("ss-ai-messages");
+      if (!cont) return;
+      const esUser = role === "user";
+      const div = document.createElement("div");
+      div.className = `rounded-xl px-3.5 py-2.5 text-[12.5px] leading-relaxed ${esUser ? "bg-[#a855f7]/25 text-white ml-8" : "bg-[#18181d] border border-white/[0.08] text-[#e5e2e1] mr-6"}`;
+      div.textContent = text;
+      cont.appendChild(div);
+      cont.scrollTop = cont.scrollHeight;
+    },
+    _aiMostrarPropuesta(prop) {
+      this._aiState.propuesta = prop;
+      const box = document.getElementById("ss-ai-proposal");
+      const txt = document.getElementById("ss-ai-proposal-text");
+      if (!box || !txt) return;
+      if (!prop || !prop.accion) {
+        box.classList.add("hidden");
+        return;
+      }
+      txt.textContent = prop.resumen || prop.accion;
+      box.classList.remove("hidden");
+    },
+    _aiDescartarPropuesta() {
+      this._aiMostrarPropuesta(null);
+    },
+    async _aiConfirmarPropuesta() {
+      const prop = this._aiState.propuesta;
+      if (!prop || !prop.accion) return;
+      this._aiMostrarPropuesta(null);
+      try {
+        if (global.AsistenteRT && typeof global.AsistenteRT.escribirNotion === "function") {
+          await global.AsistenteRT.escribirNotion(prop.accion, prop.datos || {});
+        } else {
+          const apiBase = global.AsistenteConfig.obtenerApiBase();
+          const token = global.AsistenteAuth.obtenerToken();
+          await fetch(`${apiBase}/api/notion/write`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+            body: JSON.stringify({ accion: prop.accion, datos: prop.datos || {} }),
+          });
+        }
+        this._aiAgregarMensaje("model", `✅ Listo: ${prop.resumen}`);
+        await this._aiCargarEstado();
+      } catch (err) {
+        this._aiAgregarMensaje("model", `⚠️ No se pudo guardar en Notion: ${err && err.message ? err.message : "error"}`);
+      }
+    },
+    async _aiYaLoHice() {
+      const area = this._aiState.areaActual;
+      if (!area) return;
+      const p = new Date();
+      const pad = (n) => String(n).padStart(2, "0");
+      const hoyIso = `${p.getFullYear()}-${pad(p.getMonth() + 1)}-${pad(p.getDate())}`;
+      const primer = area.primerItem;
+      if (primer && primer.id) {
+        if (area.id === "recordatorios-diarios") {
+          this._aiMostrarPropuesta({ resumen: `Marcar "${primer.nombre}" como Hecha en Recordatorios Diarios`, accion: "actualizar_recordatorio_diario", datos: { page_id: primer.id, estado: "Hecha" } });
+          return;
+        }
+        if (area.id === "habitos-y-disciplina") {
+          this._aiMostrarPropuesta({
+            resumen: `Marcar hábito "${primer.nombre}" como hecho hoy (${hoyIso})`,
+            accion: "actualizar_habito_disciplina",
+            datos: { page_id: primer.id, nombre: primer.nombre, ultima_fecha: hoyIso, historial_fechas: primer.historial_fechas ? `${primer.historial_fechas}, ${hoyIso}` : hoyIso },
+          });
+          return;
+        }
+      }
+      await this._aiEnviarMensajeTexto(`Ya completé lo pendiente de ${area.nombre}. ¿Querés proponer cómo registrarlo en Notion o pasamos al siguiente módulo?`);
+    },
+    async _aiPosponer(horas = 1) {
+      try {
+        const apiBase = global.AsistenteConfig.obtenerApiBase();
+        const token = global.AsistenteAuth.obtenerToken();
+        if (apiBase && token) {
+          await fetch(`${apiBase}/api/ai/postpone`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+            body: JSON.stringify({ horas }),
+          });
+        }
+        this._aiAgregarMensaje("model", `⏸️ Chequeo pospuesto ${horas}h. Te vuelvo a consultar más tarde.`);
+      } catch (_e) {}
+    },
+    async _aiEnviarChat(event) {
+      event.preventDefault();
+      const inp = document.getElementById("ss-ai-input");
+      const txt = (inp && inp.value || "").trim();
+      if (!txt) return false;
+      inp.value = "";
+      await this._aiEnviarMensajeTexto(txt);
+      return false;
+    },
+    async _aiEnviarMensajeTexto(txt) {
+      this._aiAgregarMensaje("user", txt);
+      try {
+        const apiBase = global.AsistenteConfig.obtenerApiBase();
+        const token = global.AsistenteAuth.obtenerToken();
+        const r = await fetch(`${apiBase}/api/ai/chat`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+          body: JSON.stringify({ message: txt, area: this._aiState.areaActual, history: this._aiState.history.slice(-8) }),
+        });
+        const data = await r.json().catch(() => ({}));
+        if (!r.ok || !data.ok) {
+          this._aiAgregarMensaje("model", `⚠️ ${data.error || "Error consultando a Gemini."}`);
+          return;
+        }
+        this._aiAgregarMensaje("model", data.reply || "Listo.");
+        if (data.proposedAction) {
+          this._aiMostrarPropuesta(data.proposedAction);
+        }
+      } catch (_e) {
+        this._aiAgregarMensaje("model", "⚠️ Sin conexión con el Worker de IA.");
+      }
     },
     _leerToken() {
       try { return localStorage.getItem("asistente_sabry:github_pat") || ""; } catch (_e) { return ""; }
@@ -1538,6 +1769,8 @@
         const params = new URLSearchParams(window.location.search);
         if (params.get("abrir") === "notificaciones") {
           SomaticShell.abrirNotificaciones();
+        } else if (params.get("abrir") === "asistente") {
+          SomaticShell.abrirAsistenteIA(params.get("area"));
         }
       } catch (_e) {}
 
