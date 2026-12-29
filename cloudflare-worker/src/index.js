@@ -13,7 +13,8 @@ import {
   requireSession,
 } from "./auth.js";
 import { ejecutarAccionNotion } from "./notion_write.js";
-import { sincronizarModulo } from "./notion_sync.js";
+import { sincronizarModulo, consultarEventosNotionRango } from "./notion_sync.js";
+import { obtenerEventosIcs, validarRango } from "./calendarios_ics.js";
 import {
   handleGetVapidPublicKey,
   handlePushSubscribe,
@@ -133,6 +134,37 @@ export async function handleRequest(request, env, fetchFn = fetch) {
     } catch (err) {
       return jsonResponse({ ok: false, error: err.message || "Error al sincronizar desde Notion." }, err.status || 500, request, env);
     }
+  }
+
+  // --- AGENDA UNIFICADA: Notion + calendarios ICS (Google / Outlook), solo lectura ---
+  if (path === "/api/agenda/calendario" && request.method === "GET") {
+    const desde = (url.searchParams.get("desde") || "").trim();
+    const hasta = (url.searchParams.get("hasta") || "").trim();
+    const rango = validarRango(desde, hasta);
+    if (!rango.ok) {
+      return jsonResponse({ ok: false, error: rango.error }, 400, request, env);
+    }
+    const [notion, ics] = await Promise.all([
+      consultarEventosNotionRango(env, desde, hasta, fetchFn)
+        .then((eventos) => ({ ok: true, eventos, error: "" }))
+        .catch((err) => ({ ok: false, eventos: [], error: (err && err.message) || "No se pudo leer Notion." })),
+      obtenerEventosIcs(env, desde, hasta, fetchFn),
+    ]);
+    return jsonResponse(
+      {
+        ok: true,
+        syncedAt: new Date().toISOString(),
+        desde,
+        hasta,
+        notion: { ok: notion.ok, error: notion.error },
+        calendarios: ics.calendarios,
+        eventosNotion: notion.eventos,
+        eventosIcs: ics.eventos,
+      },
+      200,
+      request,
+      env
+    );
   }
 
   if (path === "/api/notion/write" && request.method === "POST") {

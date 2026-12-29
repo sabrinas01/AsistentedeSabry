@@ -22,6 +22,32 @@
     <!-- CSS de Tailwind precompilado (mismo bundle que index.html/recordatorios-varios.html) -->
     <link rel="stylesheet" href="./styles.css">
     <style>
+        /* Agenda unificada (Notion + Google + Outlook por ICS) — src/utils/agenda_calendario.js */
+        .ag-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;background:#161619;border:1px solid #232326;border-radius:12px;padding:4px}
+        .ag-tab{min-height:40px;border:0;border-radius:9px;background:transparent;color:#d4d4d8;font-size:14px;font-weight:600;cursor:pointer}
+        .ag-tab-activa{background:#ff5f52;color:#1a0b0a}
+        .ag-chips{display:flex;flex-wrap:wrap;gap:6px}
+        .ag-chip{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 10px;border-radius:999px;border:1px solid #2a2a2e;background:#1c1c1f;color:#f4f4f5;font-size:12px;font-weight:500;cursor:pointer}
+        .ag-chip-off{background:transparent;color:#a1a1aa}
+        .ag-punto{display:inline-block;width:8px;height:8px;border-radius:50%;flex:none}
+        .ag-aviso{font-size:12px;color:#ffb961}
+        .ag-subtitulo{margin:14px 0 6px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#a1a1aa}
+        .ag-fila{display:flex;gap:12px;align-items:flex-start;padding:6px 0}
+        .ag-hora{width:84px;flex:none;font-size:12px;font-weight:600;color:#d4d4d8;padding-top:2px}
+        .ag-cuerpo{flex:1;min-width:0;border-left:3px solid #8e8e93;padding-left:10px}
+        .ag-titulo{margin:0;font-size:14px;font-weight:500;color:#f4f4f5}
+        .ag-meta{margin:2px 0 0;font-size:12px;color:#a1a1aa}
+        .ag-mes-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+        .ag-btn{min-width:44px;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid #232326;background:#161619;color:#f4f4f5;font-size:14px;cursor:pointer}
+        .ag-semana,.ag-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+        .ag-semana{text-align:center;font-size:11px;color:#a1a1aa}
+        .ag-celda{min-height:52px;border-radius:10px;border:1px solid #1f1f23;background:#111115;color:#f4f4f5;font-size:13px;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;padding:0}
+        .ag-celda-fuera{color:#52525b;background:#0e0e11}
+        .ag-celda-hoy{border-color:#ff5f52}
+        .ag-celda-sel{background:rgba(255,95,82,.18)}
+        .ag-puntos{display:flex;gap:3px;min-height:6px}
+        .ag-puntos .ag-punto{width:6px;height:6px}
+        .ag-detalle-titulo{margin:0 0 4px;font-size:15px;font-weight:800;color:#fff}
         body {
             background-color: #08080a;
             color: #e5e2e1;
@@ -526,7 +552,34 @@
                     <span class="material-symbols-outlined text-[#53a759] text-xl">directions_walk</span>
                     <p class="text-[13px] text-[#e2beba] italic leading-relaxed">Linda, si es posible agenda el tiempo de transporte y preparación y si vuelves caminando para que cuente como actividad física 😉</p>
                 </div>
-                <div class="grid grid-cols-1 gap-grid-gutter">
+                <!-- Agenda unificada: pestañas y filtro de calendarios (SRS-FR-M5-524) -->
+                <div class="space-y-3">
+                    <div class="ag-tabs" role="tablist" aria-label="Vista de la agenda">
+                        <button type="button" role="tab" class="ag-tab ag-tab-activa" data-vista="lista" aria-selected="true">Ayer · Hoy · Mañana</button>
+                        <button type="button" role="tab" class="ag-tab" data-vista="mes" aria-selected="false">Calendario</button>
+                    </div>
+                    <p class="ag-subtitulo" style="margin-top:0">Calendarios · tocá para ocultar o mostrar</p>
+                    <div id="ag-chips" class="ag-chips"></div>
+                    <p id="ag-aviso" class="ag-aviso" style="display:none"></p>
+                </div>
+
+                <!-- Vista de calendario (mes) -->
+                <div id="vista-calendario" class="glass-card rounded-2xl p-5 sm:p-8 space-y-3" style="display:none">
+                    <div class="ag-mes-head">
+                        <button id="cal-prev" type="button" class="ag-btn" aria-label="Mes anterior">‹</button>
+                        <h2 id="cal-titulo" class="text-headline-md font-headline-md text-white" style="margin:0">Calendario</h2>
+                        <div style="display:flex;gap:6px">
+                            <button id="cal-hoy" type="button" class="ag-btn">Hoy</button>
+                            <button id="cal-next" type="button" class="ag-btn" aria-label="Mes siguiente">›</button>
+                        </div>
+                    </div>
+                    <p id="cal-aviso" class="ag-aviso" style="display:none"></p>
+                    <div class="ag-semana" aria-hidden="true"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span></div>
+                    <div id="cal-grid" class="ag-grid"></div>
+                    <div id="cal-detalle" style="background:#111115;border:1px solid #1f1f23;border-radius:16px;padding:12px 14px"></div>
+                </div>
+
+                <div id="vista-lista" class="grid grid-cols-1 gap-grid-gutter">
 
                     <!-- Hoy -->
                     <article class="glass-card rounded-2xl p-5 sm:p-8 border-l-4 border-l-[#ff5f52] flex flex-col gap-6">
@@ -545,6 +598,7 @@
                             <div id="list-eventos-hoy" class="space-y-3">
                                 <!-- Se inyectan las filas dinámicamente -->
                             </div>
+                            <div id="ext-eventos-hoy"></div>
                         </div>
                     </article>
 
@@ -565,6 +619,7 @@
                             <div id="list-eventos-manana" class="space-y-3">
                                 <!-- Se inyectan las filas dinámicamente -->
                             </div>
+                            <div id="ext-eventos-manana"></div>
                         </div>
                     </article>
 
@@ -585,6 +640,7 @@
                             <div id="list-eventos-ayer" class="space-y-3">
                                 <!-- Se inyectan las filas dinámicamente -->
                             </div>
+                            <div id="ext-eventos-ayer"></div>
                         </div>
                     </article>
                 </div>
@@ -634,6 +690,7 @@
     <script src="./src/utils/dom_render.js"></script>
     <script src="./src/utils/crear_evento.js"></script>
     <script src="./src/utils/notion_write.js"></script>
+    <script src="./src/utils/agenda_calendario.js"></script>
 
     <!-- =================================================== -->
     <!-- LÓGICA DE CONTROL DE DATOS Y PARSER DE ESTADOS -->
@@ -662,6 +719,10 @@
             renderizarAgendaEventos("eventos-manana", agendaEventosManana);
             const hoyRes = document.getElementById("agenda-hoy-resumen");
             if (hoyRes) hoyRes.textContent = `${agendaEventosHoy.length} hoy`;
+
+            // 3. Agenda unificada: calendarios de Google y Outlook (ICS) + vista de
+            // calendario — src/utils/agenda_calendario.js (SRS-FR-M5-524/525).
+            if (window.AgendaCalendario) window.AgendaCalendario.iniciarAgendaUnificada();
         });
 
         // formatHora y renderizarAgendaEventos viven en src/utils/dom_render.js

@@ -52,4 +52,20 @@ Validar tests de entorno, encoding y paridad local/CI:
 pytest tests/test_env_helper.py tests/test_env_bom.py tests/test_paridad_local_ci.py
 ```
 
+### Calendarios externos de la Agenda (secreto `ICS_CALENDARS`, v4.114)
+
+Secreto **solo del Worker** (no de GitHub Actions), cargado por entorno con `wrangler secret put ICS_CALENDARS --env develop` / `--env production`. Es un JSON con un objeto por calendario:
+
+```json
+[
+  {"id":"principal","nombre":"Principal","grupo":"Google · personal","color":"#4c8dff","url":"<dirección secreta en formato iCal>"},
+  {"id":"planner","nombre":"Planner personal","grupo":"Google · personal","color":"#8e8e93","oculto_por_defecto":true,"url":"<...>"},
+  {"id":"outlook1","nombre":"Outlook 1","grupo":"Outlook","color":"#00aaff","url":"<enlace ICS publicado>"}
+]
+```
+
+- `id`: minúsculas, números, `-` o `_` (máx. 40). No usar `notion` (reservado).
+- `url`: en Google Calendar, *Configuración → el calendario → Integrar el calendario → Dirección secreta en formato iCal*; en Outlook, *Configuración → Calendario → Calendarios compartidos → Publicar un calendario → ICS*. Quien tenga el enlace ve el calendario: si se filtra, se regenera en Google (*Restablecer*) o se vuelve a publicar en Outlook, y se actualiza el secreto.
+- Si el secreto falta o está vacío, la agenda sigue mostrando solo Notion.
+
 La guía operativa detallada del Worker (KV namespaces, Google OAuth y carga de secretos por entorno) se mantiene de forma privada fuera del repositorio público.
