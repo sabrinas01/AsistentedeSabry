@@ -158,6 +158,7 @@ export async function handleRequest(request, env, fetchFn = fetch) {
         hasta,
         notion: { ok: notion.ok, error: notion.error },
         calendarios: ics.calendarios,
+        configCalendarios: ics.config,
         eventosNotion: notion.eventos,
         eventosIcs: ics.eventos,
       },

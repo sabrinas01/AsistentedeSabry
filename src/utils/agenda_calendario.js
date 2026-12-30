@@ -113,6 +113,23 @@
     return [notion].concat(otros.filter((c) => c.id && c.id !== "notion"));
   }
 
+  /**
+   * Aviso para la usuaria cuando el secreto ICS_CALENDARS falta, está mal
+   * armado o tiene calendarios descartados (el Worker dice cuál y por qué).
+   */
+  function textoAvisoConfig(resp) {
+    const c = resp && resp.configCalendarios;
+    if (!c) return "";
+    if (c.error) return `Google y Outlook no se muestran: ${c.error}`;
+    const errs = Array.isArray(c.errores) ? c.errores : [];
+    if (!errs.length) return "";
+    const detalle = errs
+      .slice(0, 4)
+      .map((e) => `calendario ${e.posicion}${e.id ? ` (${e.id})` : ""}: ${e.motivo}`)
+      .join("; ");
+    return `Revisá ICS_CALENDARS. ${errs.length === 1 ? "Un calendario quedó afuera" : `${errs.length} calendarios quedaron afuera`}: ${detalle}.`;
+  }
+
   /** Días (AAAA-MM-DD) que ocupa un evento; los de varios días se repiten en cada uno. */
   function diasQueCubre(ev) {
     const ini = fechaDe(ev.inicio);
@@ -405,7 +422,9 @@
       estado.lista = { resp, eventos: normalizarEventos(resp) };
       actualizarCalendarios(resp);
     }
-    mostrarAviso("ag-aviso", resp.ok ? (resp.desdeCache ? "Sin conexión: te muestro lo último que se leyó." : "") : resp.error);
+    const avisoConfig = resp.ok ? textoAvisoConfig(resp) : "";
+    const avisoCache = resp.ok && resp.desdeCache ? "Sin conexión: te muestro lo último que se leyó." : "";
+    mostrarAviso("ag-aviso", resp.ok ? [avisoCache, avisoConfig].filter(Boolean).join(" ") : resp.error);
     renderTodo();
   }
 
@@ -501,6 +520,7 @@
     tituloMes,
     normalizarEventos,
     calendariosDisponibles,
+    textoAvisoConfig,
     diasQueCubre,
     eventosDelDia,
     horaTexto,
