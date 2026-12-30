@@ -133,3 +133,20 @@ describe('pedirRango', () => {
     expect(r.sinSesion).toBe(true);
   });
 });
+
+describe('textoAvisoConfig', () => {
+  test('sin problemas no avisa nada', () => {
+    expect(AC.textoAvisoConfig({ configCalendarios: { error: '', errores: [], validos: 3 } })).toBe('');
+    expect(AC.textoAvisoConfig({})).toBe('');
+  });
+
+  test('explica un secreto faltante o mal armado', () => {
+    expect(AC.textoAvisoConfig({ configCalendarios: { error: 'Falta el secreto ICS_CALENDARS en este Worker.', errores: [] } }))
+      .toBe('Google y Outlook no se muestran: Falta el secreto ICS_CALENDARS en este Worker.');
+  });
+
+  test('lista los calendarios descartados con su motivo', () => {
+    const t = AC.textoAvisoConfig({ configCalendarios: { error: '', errores: [{ posicion: 2, id: 'salud', motivo: 'falta pegar el enlace' }] } });
+    expect(t).toBe('Revisá ICS_CALENDARS. Un calendario quedó afuera: calendario 2 (salud): falta pegar el enlace.');
+  });
+});

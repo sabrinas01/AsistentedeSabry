@@ -28,33 +28,70 @@ const RE_COLOR = /^#[0-9a-fA-F]{6}$/;
 const RE_ID = /^[a-z0-9_-]{1,40}$/;
 
 /**
- * Lee y valida ICS_CALENDARS. Descarta entradas inválidas (sin https, id
- * repetido, etc.) para que un error de tipeo no tumbe la agenda entera.
+ * Limpia errores típicos de un JSON armado a mano (en el Bloc de notas o
+ * pegado desde el celular): comillas tipográficas, coma después del último
+ * elemento y caracteres invisibles al principio.
  */
-export function leerConfigCalendarios(env) {
+export function normalizarJsonManual(texto) {
+  return String(texto || "")
+    .replace(/^\uFEFF/, "")
+    .replace(/[\u201C\u201D\u201E\u2033]/g, '"')
+    .replace(/[\u2018\u2019]/g, "'")
+    .replace(/,\s*([\]}])/g, "$1")
+    .trim();
+}
+
+/**
+ * Lee y valida ICS_CALENDARS. Devuelve los calendarios válidos y, para los
+ * descartados, el motivo (sin el enlace, que es secreto), así la agenda puede
+ * avisar qué corregir en vez de quedar vacía sin explicación.
+ */
+export function analizarConfigCalendarios(env) {
   const raw = env && env.ICS_CALENDARS;
-  if (!raw) return [];
+  if (!raw) return { calendarios: [], errores: [], error: "Falta el secreto ICS_CALENDARS en este Worker." };
   let lista;
   try {
-    lista = typeof raw === "string" ? JSON.parse(raw) : raw;
-  } catch (_e) {
-    return [];
+    lista = typeof raw === "string" ? JSON.parse(normalizarJsonManual(raw)) : raw;
+  } catch (e) {
+    return { calendarios: [], errores: [], error: `ICS_CALENDARS no es un JSON válido (${(e && e.message) || "error de formato"}).` };
   }
-  if (!Array.isArray(lista)) return [];
+  if (!Array.isArray(lista)) {
+    return { calendarios: [], errores: [], error: "ICS_CALENDARS tiene que empezar con [ y terminar con ]." };
+  }
   const vistos = new Set();
   const out = [];
-  for (const c of lista) {
-    if (!c || typeof c !== "object") continue;
+  const errores = [];
+  lista.forEach((c, i) => {
+    const pos = i + 1;
+    if (!c || typeof c !== "object") {
+      errores.push({ posicion: pos, id: "", motivo: "no es un objeto { ... }" });
+      return;
+    }
     const id = String(c.id || "").trim().toLowerCase();
     const url = String(c.url || "").trim().replace(/^webcal:\/\//i, "https://");
-    if (!RE_ID.test(id) || id === "notion" || vistos.has(id)) continue;
+    if (!RE_ID.test(id)) {
+      errores.push({ posicion: pos, id, motivo: "el id tiene que ser en minúsculas, sin espacios ni acentos" });
+      return;
+    }
+    if (id === "notion") {
+      errores.push({ posicion: pos, id, motivo: "el id notion está reservado" });
+      return;
+    }
+    if (vistos.has(id)) {
+      errores.push({ posicion: pos, id, motivo: "el id está repetido" });
+      return;
+    }
     let u;
     try {
       u = new URL(url);
     } catch (_e) {
-      continue;
+      errores.push({ posicion: pos, id, motivo: url.includes("PEGAR_ENLACE") || !url ? "falta pegar el enlace" : "el enlace no es una dirección válida" });
+      return;
     }
-    if (u.protocol !== "https:") continue;
+    if (u.protocol !== "https:") {
+      errores.push({ posicion: pos, id, motivo: "el enlace tiene que empezar con https://" });
+      return;
+    }
     vistos.add(id);
     out.push({
       id,
@@ -64,8 +101,12 @@ export function leerConfigCalendarios(env) {
       oculto_por_defecto: Boolean(c.oculto_por_defecto),
       url: u.toString(),
     });
-  }
-  return out;
+  });
+  return { calendarios: out, errores, error: "" };
+}
+
+export function leerConfigCalendarios(env) {
+  return analizarConfigCalendarios(env).calendarios;
 }
 
 function pad(n) {
@@ -288,7 +329,8 @@ async function bajarIcs(env, cal, fetchFn) {
  * no corta a los demás: queda con ok:false y su error.
  */
 export async function obtenerEventosIcs(env, desde, hasta, fetchFn = fetch) {
-  const cals = leerConfigCalendarios(env);
+  const config = analizarConfigCalendarios(env);
+  const cals = config.calendarios;
   const resultados = await Promise.all(
     cals.map(async (cal) => {
       try {
@@ -310,5 +352,6 @@ export async function obtenerEventosIcs(env, desde, hasta, fetchFn = fetch) {
       error,
     })),
     eventos: resultados.flatMap((r) => r.eventos),
+    config: { error: config.error, errores: config.errores, validos: cals.length },
   };
 }

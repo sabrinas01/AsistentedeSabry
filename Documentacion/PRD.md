@@ -5,7 +5,7 @@
 * **Marca Asociada:** Sabri Studios
 * **Rol de Gobierno:** Analista Funcional TI (Sabrina) & Mentor Técnico de IA
 * **Estado:** Operativo en producción (Base Lineal Validada)
-* **Versión:** 4.114
+* **Versión:** 4.115
 * **Zona Horaria de Referencia:** GMT -3 (San Juan, Argentina)
 
 ## 🎯 2. Visión General y Contexto
@@ -132,7 +132,8 @@ Tasa = (Σ Consistencia de las tareas creadas en el día / Total de Tareas Cread
 
 | Versión | Fecha | Descripción del cambio |
 | :--- | :--- | :--- |
-| **v4.114** *(Actual)* | Diciembre 2026 | **Agenda unificada: Google Calendar, Outlook y vista de calendario (pedido explícito de Sabrina):** nuevo endpoint `/api/agenda/calendario` en el Worker (`cloudflare-worker/src/calendarios_ics.js`) que junta Notion con los calendarios configurados por enlace ICS secreto (`ICS_CALENDARS`), con caché KV de 15 minutos y expansión de recurrencias con `ical.js`. `agenda-personal.html` suma pestañas Ayer · Hoy · Mañana / Calendario, filtro por calendario y vista mensual (`src/utils/agenda_calendario.js`). Diseño aprobado previamente en artifact. Ver `SRS.md` v4.114 — nuevos `SRS-FR-M5-524` y `SRS-FR-M5-525`. |
+| **v4.115** *(Actual)* | Diciembre 2026 | **Agenda unificada, aviso cuando falla el secreto (pedido de Sabrina: "no me muestra los calendarios de google ni el de outlook"):** el Worker acepta el JSON de `ICS_CALENDARS` con coma final o comillas tipográficas y, si descarta un calendario o el secreto falta o está mal armado, la agenda muestra qué corregir (posición, id y motivo, nunca el enlace) en vez de quedar vacía sin explicación. Ver `SRS.md` v4.115. |
+| **v4.114** | Diciembre 2026 | **Agenda unificada: Google Calendar, Outlook y vista de calendario (pedido explícito de Sabrina):** nuevo endpoint `/api/agenda/calendario` en el Worker (`cloudflare-worker/src/calendarios_ics.js`) que junta Notion con los calendarios configurados por enlace ICS secreto (`ICS_CALENDARS`), con caché KV de 15 minutos y expansión de recurrencias con `ical.js`. `agenda-personal.html` suma pestañas Ayer · Hoy · Mañana / Calendario, filtro por calendario y vista mensual (`src/utils/agenda_calendario.js`). Diseño aprobado previamente en artifact. Ver `SRS.md` v4.114 — nuevos `SRS-FR-M5-524` y `SRS-FR-M5-525`. |
 | **v4.113** | Diciembre 2026 | **Asistente IA de chequeo horario por área (`cloudflare-worker/src/ai_assistant.js`, `push.js`, `somatic_shell.js`, `asistente_ia_logic.js`):** botón flotante transversal (`IA`) y drawer conversacional con Gemini (`gemini-2.5-flash` vía Worker) que evalúa las **12 áreas activas** (incluyendo Proyectos; excluyendo Inicio y Accesos directos), priorizando Hábitos y Gestión emocional y luego áreas con >72h sin actividad. Incluye botones rápidos (*Ya lo hice*, *Posponer 1h*, *Ir al módulo*), confirmación en **1 clic** antes de cualquier escritura en Notion desde chat o *Ya lo hice*, sincronización de Modo Focus hacia KV del Worker, y reglas anti-colisión Push (máx. 1 push/hora, cooldown 15 min respecto a pushes somáticos, silencio en Blindaje Nocturno, Focus, Posponer e interacción <30 min). Ver `SRS.md` v4.113 (`SRS-FR-M5-523`). |
 | **v4.112** | Diciembre 2026 | **Gobernanza documental:** se completan en el SRS los requisitos `SRS-FR-M5-508` a `513`. Sin cambios de producto. |
 | **v4.111** | Diciembre 2026 | **Módulo Proyectos:** nueva página `proyectos.html` conectada a Mis proyectos (Notion), con vista por estado, tablero de tareas por prioridad, creación de proyectos desde plantilla, subtareas y tareas de proyectos en la bandeja del Planificador. Ver `SRS.md` v4.111. |

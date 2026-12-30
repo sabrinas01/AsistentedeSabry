@@ -158,3 +158,14 @@ test("parsearIcs ubica bien un TZID IANA que vino sin su VTIMEZONE", () => {
   assert.equal(evs[0].inicio, "2026-12-30T17:00:00-03:00");
   assert.equal(evs[0].fin, "2026-12-30T18:00:00-03:00");
 });
+
+test("analizarConfigCalendarios tolera coma final y comillas tipográficas, y explica lo descartado", async () => {
+  const { analizarConfigCalendarios } = await import("../src/calendarios_ics.js");
+  const raw = '[\n {“id”:“principal”,“url”:“https://a.example/x.ics”},\n {"id":"salud","url":"PEGAR_ENLACE"},\n]';
+  const r = analizarConfigCalendarios({ ICS_CALENDARS: raw });
+  assert.equal(r.error, "");
+  assert.deepEqual(r.calendarios.map((c) => c.id), ["principal"]);
+  assert.deepEqual(r.errores, [{ posicion: 2, id: "salud", motivo: "falta pegar el enlace" }]);
+  assert.match(analizarConfigCalendarios({}).error, /Falta el secreto/);
+  assert.match(analizarConfigCalendarios({ ICS_CALENDARS: "[{roto" }).error, /no es un JSON válido/);
+});
