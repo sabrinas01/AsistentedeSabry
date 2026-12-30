@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   leerConfigCalendarios,
   parsearIcs,
+  recortarIcs,
   validarRango,
   aIsoArgentina,
   obtenerEventosIcs,
@@ -168,4 +169,29 @@ test("analizarConfigCalendarios tolera coma final y comillas tipográficas, y ex
   assert.deepEqual(r.errores, [{ posicion: 2, id: "salud", motivo: "falta pegar el enlace" }]);
   assert.match(analizarConfigCalendarios({}).error, /Falta el secreto/);
   assert.match(analizarConfigCalendarios({ ICS_CALENDARS: "[{roto" }).error, /no es un JSON válido/);
+});
+
+test("recortarIcs descarta lo que no puede caer en el rango y conserva lo dudoso", () => {
+  const ev = (uid, ...lineas) => ["BEGIN:VEVENT", "UID:" + uid, ...lineas, "END:VEVENT"];
+  const texto = [
+    "BEGIN:VCALENDAR",
+    ...ev("viejo", "DTSTART:20200101T120000Z", "DTEND:20200101T130000Z"),
+    ...ev("futuro", "DTSTART:20300101T120000Z", "DTEND:20300101T130000Z"),
+    ...ev("en-rango", "DTSTART:20261229T120000Z", "DTEND:20261229T130000Z"),
+    ...ev("largo", "DTSTART;VALUE=DATE:20261101", "DTEND;VALUE=DATE:20270301"),
+    ...ev("serie-terminada", "DTSTART:20200101T120000Z", "RRULE:FREQ=WEEKLY;UNTIL=20210101T000000Z"),
+    ...ev("serie-vigente", "DTSTART:20200101T120000Z", "RRULE:FREQ=WEEKLY"),
+    ...ev("serie-plegada", "DTSTART:20200101T120000Z", "RRULE:FREQ=WEEKLY;", " UNTIL=20210101T000000Z"),
+    ...ev("excepcion-movida-fuera", "RECURRENCE-ID:20261229T120000Z", "DTSTART:20300101T120000Z"),
+    "BEGIN:VTIMEZONE",
+    "TZID:Prueba/Zona",
+    "END:VTIMEZONE",
+    "END:VCALENDAR",
+  ].join("\r\n");
+
+  const out = recortarIcs(texto, "2026-12-28", "2026-12-30");
+  const uids = [...out.matchAll(/^UID:(.+?)\r?$/gm)].map((m) => m[1]);
+  assert.deepEqual(uids, ["en-rango", "largo", "serie-vigente", "excepcion-movida-fuera"]);
+  assert.match(out, /BEGIN:VTIMEZONE/);
+  assert.match(out, /END:VCALENDAR$/);
 });

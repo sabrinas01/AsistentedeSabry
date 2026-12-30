@@ -246,11 +246,68 @@ function registrarZonasFaltantes(texto, instanteMs) {
 }
 
 /**
+ * Quita, antes de pasar por ical.js, los VEVENT que no pueden caer en el
+ * rango: interpretar años de historial supera el límite de CPU del Worker.
+ * Solo compara fechas como texto y ante la duda conserva el evento.
+ */
+export function recortarIcs(texto, desde, hasta) {
+  const margen = 2; // cubre diferencias de zona horaria
+  const min = sumarDiasIso(desde, -margen).replace(/-/g, "");
+  const max = sumarDiasIso(hasta, margen).replace(/-/g, "");
+
+  const partes = texto.split(/^BEGIN:VEVENT\r?\n/m);
+  if (partes.length === 1) return texto;
+
+  let out = partes[0];
+  for (let i = 1; i < partes.length; i++) {
+    const fin = partes[i].indexOf("END:VEVENT");
+    if (fin === -1) return texto; // archivo raro: no se toca
+    const corte = partes[i].indexOf("\n", fin);
+    const cierre = corte === -1 ? partes[i].length : corte + 1;
+    if (puedeCaerEnRango(partes[i].slice(0, fin), min, max)) out += "BEGIN:VEVENT\r\n" + partes[i].slice(0, cierre);
+    out += partes[i].slice(cierre); // lo que sigue al evento (VTIMEZONE, fin del calendario)
+  }
+  return out;
+}
+
+function fechaTexto(cuerpo, propiedad) {
+  const m = cuerpo.match(new RegExp("^" + propiedad + "(?:;[^:\\r\\n]*)?:(\\d{8})", "m"));
+  return m ? m[1] : "";
+}
+
+function isoDeTexto(f) {
+  return [f.slice(0, 4), f.slice(4, 6), f.slice(6, 8)].join("-");
+}
+
+function puedeCaerEnRango(bloque, min, max) {
+  const cuerpo = bloque.replace(/\r?\n[ \t]/g, ""); // une líneas partidas
+  const inicio = fechaTexto(cuerpo, "DTSTART");
+  if (!inicio || /^DURATION/m.test(cuerpo) || /RANGE=THISANDFUTURE/.test(cuerpo)) return true;
+  const fin = fechaTexto(cuerpo, "DTEND") || inicio;
+  const seSolapaTexto = inicio <= max && fin >= min;
+
+  // Una excepción importa si la repetición original o su nueva fecha caen cerca.
+  const original = fechaTexto(cuerpo, "RECURRENCE-ID");
+  if (original) return seSolapaTexto || (original >= min && original <= max);
+
+  if (/^RDATE/m.test(cuerpo)) return true;
+  if (/^RRULE/m.test(cuerpo)) {
+    if (inicio > max) return false;
+    const hastaRegla = cuerpo.match(/^RRULE:.*?UNTIL=(\d{8})/m);
+    if (!hastaRegla) return true;
+    const dias = Math.round((Date.parse(isoDeTexto(fin)) - Date.parse(isoDeTexto(inicio))) / 86400000);
+    return sumarDiasIso(isoDeTexto(hastaRegla[1]), dias).replace(/-/g, "") >= min;
+  }
+  return seSolapaTexto;
+}
+
+/**
  * Convierte el texto de un .ics en eventos dentro de [desde, hasta]
  * (días en hora de Argentina, ambos inclusive). Expande recurrencias y
  * respeta excepciones (RECURRENCE-ID) y fechas excluidas (EXDATE).
  */
-export function parsearIcs(texto, cal, desde, hasta) {
+export function parsearIcs(textoCompleto, cal, desde, hasta) {
+  const texto = recortarIcs(textoCompleto, desde, hasta);
   const comp = new ICAL.Component(ICAL.parse(texto));
   for (const tz of comp.getAllSubcomponents("vtimezone")) {
     try {
