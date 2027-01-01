@@ -5,7 +5,7 @@
 * **Marca Asociada:** Sabri Studios
 * **Rol de Gobierno:** Analista Funcional TI (Sabrina) & Mentor Técnico de IA
 * **Estado:** Operativo en producción (Base Lineal Validada)
-* **Versión:** 4.116
+* **Versión:** 4.117
 * **Zona Horaria de Referencia:** GMT -3 (San Juan, Argentina)
 
 ## 🎯 2. Visión General y Contexto
@@ -96,12 +96,12 @@ Tasa = (Σ Consistencia de las tareas creadas en el día / Total de Tareas Cread
 * (v4.103) Se suma una tercera tarjeta, **"ClaveFuerte — Bóveda Personal de Contraseñas"**, que abre la bóveda externa `https://contras.ai.studio/` en pestaña nueva. Convive con los accesos de Finanzas y Salud.
 * Son links estáticos por ID de base (pedido explícito de Sabrina) — no hay datos inyectados por el backend para esta sección, no requiere sincronización.
 
-### 5.7. Planificador — Time Blocking Diario en Web y Mobile (v4.100)
+### 5.7. Planificador — Time Blocking Diario en Web y Mobile (v4.117)
 * Time Blocking vive en la página dedicada `planificador.html`; Inicio queda enfocado en el resumen diario y conserva sus widgets de Foco, bienestar y accesos directos.
 * En escritorio, Planificador muestra la grilla de 15 minutos de 00:00 a 23:45, la bandeja filtrable y una bandeja independiente **2 MINUTOS**. Las tareas pendientes no programadas pueden arrastrarse allí, devolverse a Pendientes o marcarse como resueltas; la sincronización de las resueltas a Notion se realiza en lote y conserva el respaldo local ante fallos.
-* En móvil, las vistas **Pendientes**, **2 minutos** y **Grilla horaria** se presentan como pestañas. Desde Pendientes se puede agregar una tarea no programada a la bandeja rápida; en Grilla horaria, los bloques se muestran como tarjetas ordenadas por hora y la grilla completa sigue disponible mediante un control de alternancia.
+* En móvil, el Planificador abre en **Mi día**, seguido de las pestañas **Pendientes** y **2 minutos**. Mi día sirve para controlar qué se hizo hasta el momento: marca bloques como hechos, muestra los huecos **Sin registrar** desde las 00:00 para anotar lo no planificado y deja lo que viene plegado en **Más tarde**. **Ver grilla** abre el reloj de 24 hs, y las acciones de carga se agrupan en un botón **+**.
 * Los indicadores de foco continuo y bloques completados se calculan con los datos del día seleccionado. Las tareas pendientes pueden asignarse a una hora desde un formulario que conserva su origen y sincronización; las acciones de dos minutos mantienen su estado local por día y los reintentos no duplican el contador.
-* Se conserva el selector funcional **Hoy / Mañana**; no se agrega **Ayer** porque el módulo no recibe datos históricos para la bandeja. La navegación del Planificador usa el shell compartido y no agrega una barra inferior.
+* El selector es **Ayer / Hoy / Mañana**. La navegación usa el shell compartido; en celular la barra de accesos queda fija abajo para no tapar contenido.
 
 ### 5.8. Proyectos (`proyectos.html`) — nuevo v4.111
 * Nuevo ítem **Proyectos** en el sidebar (antes de Accesos directos) y en `Ctrl + K`. Lee y escribe en la página de Notion **Mis proyectos**: base **Proyectos** y la nueva base **Tareas de proyectos** (relación con cada proyecto, Prioridad, Estado, Fecha y subtareas vía `Tarea padre`/`Subtareas`).
@@ -132,7 +132,8 @@ Tasa = (Σ Consistencia de las tareas creadas en el día / Total de Tareas Cread
 
 | Versión | Fecha | Descripción del cambio |
 | :--- | :--- | :--- |
-| **v4.116** *(Actual)* | Diciembre 2026 | **Agenda estable con muchos calendarios (`cloudflare-worker/src/calendarios_ics.js`):** el Worker superaba su límite de CPU al interpretar el historial completo de cada calendario y la agenda mostraba «Sin conexión». Nueva `recortarIcs()`, que descarta antes de interpretar los eventos que no pueden caer en el rango pedido (con 2 días de margen; ante la duda se conservan). |
+| **v4.117** *(Actual)* | Enero 2027 | **«Mi día» en el Planificador móvil (`planificador.html`, `time_blocking_page.js`, `time_blocking_logic.js`):** en celular el Planificador abre en «Mi día», que lista lo hecho y lo pendiente de marcar hasta este momento, con los huecos «Sin registrar» desde las 00:00 para anotar lo que no estaba planificado. Las 5 acciones pasan a un botón «+», la grilla (reloj 24 hs) se abre desde «Ver grilla» y la barra de accesos queda fija abajo. En computadora no cambia. |
+| **v4.116** | Diciembre 2026 | **Agenda estable con muchos calendarios (`cloudflare-worker/src/calendarios_ics.js`):** el Worker superaba su límite de CPU al interpretar el historial completo de cada calendario y la agenda mostraba «Sin conexión». Nueva `recortarIcs()`, que descarta antes de interpretar los eventos que no pueden caer en el rango pedido (con 2 días de margen; ante la duda se conservan). |
 | **v4.115** | Diciembre 2026 | **Agenda unificada, aviso cuando falla el secreto (pedido de Sabrina: "no me muestra los calendarios de google ni el de outlook"):** el Worker acepta el JSON de `ICS_CALENDARS` con coma final o comillas tipográficas y, si descarta un calendario o el secreto falta o está mal armado, la agenda muestra qué corregir (posición, id y motivo, nunca el enlace) en vez de quedar vacía sin explicación. Ver `SRS.md` v4.115. |
 | **v4.114** | Diciembre 2026 | **Agenda unificada: Google Calendar, Outlook y vista de calendario (pedido explícito de Sabrina):** nuevo endpoint `/api/agenda/calendario` en el Worker (`cloudflare-worker/src/calendarios_ics.js`) que junta Notion con los calendarios configurados por enlace ICS secreto (`ICS_CALENDARS`), con caché KV de 15 minutos y expansión de recurrencias con `ical.js`. `agenda-personal.html` suma pestañas Ayer · Hoy · Mañana / Calendario, filtro por calendario y vista mensual (`src/utils/agenda_calendario.js`). Diseño aprobado previamente en artifact. Ver `SRS.md` v4.114 — nuevos `SRS-FR-M5-524` y `SRS-FR-M5-525`. |
 | **v4.113** | Diciembre 2026 | **Asistente IA de chequeo horario por área (`cloudflare-worker/src/ai_assistant.js`, `push.js`, `somatic_shell.js`, `asistente_ia_logic.js`):** botón flotante transversal (`IA`) y drawer conversacional con Gemini (`gemini-2.5-flash` vía Worker) que evalúa las **12 áreas activas** (incluyendo Proyectos; excluyendo Inicio y Accesos directos), priorizando Hábitos y Gestión emocional y luego áreas con >72h sin actividad. Incluye botones rápidos (*Ya lo hice*, *Posponer 1h*, *Ir al módulo*), confirmación en **1 clic** antes de cualquier escritura en Notion desde chat o *Ya lo hice*, sincronización de Modo Focus hacia KV del Worker, y reglas anti-colisión Push (máx. 1 push/hora, cooldown 15 min respecto a pushes somáticos, silencio en Blindaje Nocturno, Focus, Posponer e interacción <30 min). Ver `SRS.md` v4.113 (`SRS-FR-M5-523`). |
