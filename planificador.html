@@ -44,7 +44,7 @@
         }
     </style>
 </head>
-<body class="font-body-md text-body-md overflow-x-hidden antialiased">
+<body class="pagina-planificador font-body-md text-body-md overflow-x-hidden antialiased">
     <script>
         const timestampLocalStr = "--/--/-- --:--:--";
         const timestampNextStr = "--/--/-- --:--:--";
@@ -160,17 +160,22 @@
 
         <div class="flex-1 max-w-[1200px] w-full mx-auto p-container-padding space-y-8">
             <!-- TIME BLOCKING DIARIO (00:00 - 23:45) -->
-            <section id="widget-time-blocking" data-mobile-view="pendientes" class="glass-card rounded-2xl p-5 sm:p-7 border-l-4 border-l-[#ff5f52] space-y-5">
+            <section id="widget-time-blocking" data-mobile-view="dia" class="glass-card rounded-2xl p-5 sm:p-7 border-l-4 border-l-[#ff5f52] space-y-5">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div>
-                        <h1 class="mt-1 text-xl sm:text-2xl font-headline-md font-extrabold text-white">Time Blocking Diario</h1>
+                    <div class="flex items-center justify-between gap-3">
+                        <h1 class="mt-1 text-xl sm:text-2xl font-headline-md font-extrabold text-white"><span class="hidden sm:inline">Time Blocking Diario</span><span class="sm:hidden">Planificador</span></h1>
+                        <button id="tb-btn-acciones" type="button" onclick="alternarAccionesTB()" aria-expanded="false" aria-controls="tb-acciones" aria-label="Más acciones" class="sm:hidden w-11 h-11 rounded-2xl bg-[#ff5f52] text-[#08080a] inline-flex items-center justify-center">
+                            <span class="material-symbols-outlined text-[24px]">add</span>
+                        </button>
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
-                        <div class="inline-flex items-center rounded-xl bg-[#18181f] border border-white/[0.08] p-1 gap-1">
+                        <div id="tb-selector-dia" class="inline-flex items-center rounded-xl bg-[#18181f] border border-white/[0.08] p-1 gap-1">
                             <button id="tb-btn-ayer" type="button" onclick="cambiarDiaTimeBlock(-1)" aria-pressed="false" class="px-3 py-1.5 rounded-lg text-xs font-bold text-[#a1a1aa] hover:text-white transition-all">← Ayer</button>
                             <button id="tb-btn-hoy" type="button" onclick="cambiarDiaTimeBlock(0)" aria-pressed="true" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-[#ff5f52] text-[#08080a] transition-all">Hoy</button>
                             <button id="tb-btn-manana" type="button" onclick="cambiarDiaTimeBlock(1)" aria-pressed="false" class="px-3 py-1.5 rounded-lg text-xs font-bold text-[#a1a1aa] hover:text-white transition-all">Mañana →</button>
                         </div>
+                        <button id="tb-acciones-fondo" type="button" onclick="alternarAccionesTB(false)" aria-label="Cerrar acciones" class="hidden"></button>
+                        <div id="tb-acciones" class="contents" onclick="if (event.target.closest('button')) alternarAccionesTB(false)">
                         <button type="button" onclick="abrirAsistentePlanificador()" class="px-3 py-2 rounded-xl bg-[#83da85]/15 hover:bg-[#83da85]/25 border border-[#83da85]/35 text-[#83da85] text-xs font-bold inline-flex items-center gap-1 transition-all">
                             <span>🎙️ Contame tu día</span>
                         </button>
@@ -187,21 +192,11 @@
                             <span class="material-symbols-outlined text-[16px]">add</span>
                             <span>Nuevo bloque manual</span>
                         </button>
+                        </div>
                     </div>
                 </div>
 
-                <div id="tb-mobile-summary" class="hidden grid-cols-2 gap-3">
-                    <div class="rounded-xl bg-[#18181d] border border-white/[0.08] p-3.5 relative overflow-hidden">
-                        <span class="absolute left-0 top-2 bottom-2 w-1 bg-[#ffb961] rounded-r-full"></span>
-                        <p class="pl-2 text-[10px] font-bold tracking-wider uppercase text-[#8e8e93]">Foco continuo</p>
-                        <p id="tb-mobile-focus-duration" class="pl-2 mt-0.5 text-lg font-extrabold text-[#ffb961]">0 min</p>
-                    </div>
-                    <div class="rounded-xl bg-[#18181d] border border-white/[0.08] p-3.5 relative overflow-hidden">
-                        <span class="absolute left-0 top-2 bottom-2 w-1 bg-[#83da85] rounded-r-full"></span>
-                        <p class="pl-2 text-[10px] font-bold tracking-wider uppercase text-[#8e8e93]">Bloques del día</p>
-                        <p id="tb-mobile-block-count" class="pl-2 mt-0.5 text-lg font-extrabold text-white">0 / 0</p>
-                    </div>
-                </div>
+                <p id="tb-mobile-summary" class="hidden text-xs text-[#a1a1aa]">Foco continuo <strong id="tb-mobile-focus-duration" class="text-[#ffb961]">0 min</strong> · Bloques <strong id="tb-mobile-block-count" class="text-white">0 / 0</strong></p>
 
                 <div id="tb-alerta-sin-pausa" class="hidden px-4 py-2.5 rounded-xl bg-[#ffb961]/15 border border-[#ffb961]/40 text-[#ffb961] text-xs font-semibold flex items-center gap-2">
                     <span class="material-symbols-outlined text-[18px]">warning</span>
@@ -220,9 +215,18 @@
                 </div>
 
                 <div id="tb-mobile-tabs" class="hidden grid-cols-3 gap-1 rounded-xl bg-[#111115] border border-white/[0.08] p-1" role="tablist" aria-label="Vistas del planificador">
-                    <button id="tb-mobile-tab-pendientes" type="button" role="tab" aria-selected="true" aria-controls="tb-inbox-panel" tabindex="0" onclick="cambiarVistaMovilTB('pendientes')" onkeydown="manejarTeclasVistaMovilTB(event)" class="min-h-[44px] rounded-lg px-2 text-[11px] font-bold bg-[#ff5f52] text-[#08080a]">Pendientes</button>
+                    <button id="tb-mobile-tab-dia" type="button" role="tab" aria-selected="true" aria-controls="tb-midia-panel" tabindex="0" onclick="cambiarVistaMovilTB('dia')" onkeydown="manejarTeclasVistaMovilTB(event)" class="min-h-[44px] rounded-lg px-2 text-[11px] font-bold bg-[#ff5f52] text-[#08080a]">Mi día</button>
+                    <button id="tb-mobile-tab-pendientes" type="button" role="tab" aria-selected="false" aria-controls="tb-inbox-panel" tabindex="-1" onclick="cambiarVistaMovilTB('pendientes')" onkeydown="manejarTeclasVistaMovilTB(event)" class="min-h-[44px] rounded-lg px-2 text-[11px] font-bold text-[#a1a1aa]">Pendientes</button>
                     <button id="tb-mobile-tab-2min" type="button" role="tab" aria-selected="false" aria-controls="tb-2min-panel" tabindex="-1" onclick="cambiarVistaMovilTB('2min')" onkeydown="manejarTeclasVistaMovilTB(event)" class="min-h-[44px] rounded-lg px-2 text-[11px] font-bold text-[#a1a1aa]">2 minutos</button>
-                    <button id="tb-mobile-tab-grilla" type="button" role="tab" aria-selected="false" aria-controls="tb-schedule-panel" tabindex="-1" onclick="cambiarVistaMovilTB('grilla')" onkeydown="manejarTeclasVistaMovilTB(event)" class="min-h-[44px] rounded-lg px-2 text-[11px] font-bold text-[#a1a1aa]">Grilla horaria</button>
+                </div>
+
+                <div id="tb-midia-panel" role="tabpanel" aria-labelledby="tb-mobile-tab-dia" tabindex="0" class="hidden">
+                    <div class="flex justify-end">
+                        <button id="tb-ver-grilla" type="button" onclick="cambiarVistaMovilTB('grilla')" class="text-xs font-bold text-[#ffb4aa] underline">Ver grilla</button>
+                    </div>
+                    <div id="tb-midia-list"></div>
+                    <button id="tb-midia-mas-tarde" type="button" onclick="alternarMasTardeTB()" aria-expanded="false" aria-controls="tb-midia-later" class="hidden w-full mt-3 rounded-xl bg-[#111115] text-[#a1a1aa] text-xs font-bold text-left px-4"></button>
+                    <div id="tb-midia-later"></div>
                 </div>
 
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
@@ -272,7 +276,8 @@
                     </div>
 
                     <!-- VISTA 360 (RELOJ CIRCULAR 24 HS) -->
-                    <div id="tb-schedule-panel" role="tabpanel" aria-labelledby="tb-mobile-tab-grilla" tabindex="0" class="lg:col-span-8 rounded-2xl bg-[#111115] border border-white/[0.08] overflow-hidden flex flex-col">
+                    <div id="tb-schedule-panel" role="tabpanel" aria-labelledby="tb-ver-grilla" tabindex="0" class="lg:col-span-8 rounded-2xl bg-[#111115] border border-white/[0.08] overflow-hidden flex flex-col">
+                        <button id="tb-volver-midia" type="button" onclick="cambiarVistaMovilTB('dia')" class="hidden px-4 text-left text-xs font-bold text-[#ffb4aa]">← Volver a Mi día</button>
                         <div class="px-4 py-2.5 bg-[#18181d] border-b border-white/[0.06] flex flex-wrap items-center justify-between gap-2 text-xs">
                             <div class="flex items-center gap-2.5">
                                 <span id="tb-fecha-label" class="font-bold text-white">Hoy</span>

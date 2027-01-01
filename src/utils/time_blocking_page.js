@@ -196,6 +196,8 @@ let _tbUltimoBloquesDia = [];
 function cambiarDiaTimeBlock(offset) {
     _tbOffsetDias = offset === -1 ? -1 : (offset === 1 ? 1 : 0);
     _tbCardSeleccionada = null;
+    _tbHuecoAbierto = null;
+    _tbMasTardeAbierto = false;
     [[-1, "tb-btn-ayer"], [0, "tb-btn-hoy"], [1, "tb-btn-manana"]].forEach(([val, id]) => {
         const btn = document.getElementById(id);
         if (!btn) return;
@@ -410,7 +412,7 @@ function toggleVistaGrillaTB() {
 
 function cambiarVistaMovilTB(vista) {
     const widget = document.getElementById("widget-time-blocking");
-    const vistas = ["pendientes", "2min", "grilla"];
+    const vistas = ["dia", "pendientes", "2min", "grilla"];
     if (!vistas.includes(vista)) {
         console.error(`Vista móvil de Time Blocking inválida: ${vista}`);
         return;
@@ -418,9 +420,9 @@ function cambiarVistaMovilTB(vista) {
     if (!widget) return;
     widget.dataset.mobileView = vista;
     const tabs = [
+        ["dia", "tb-mobile-tab-dia"],
         ["pendientes", "tb-mobile-tab-pendientes"],
         ["2min", "tb-mobile-tab-2min"],
-        ["grilla", "tb-mobile-tab-grilla"],
     ];
     tabs.forEach(([key, id]) => {
         const tab = document.getElementById(id);
@@ -435,7 +437,7 @@ function cambiarVistaMovilTB(vista) {
 }
 
 function manejarTeclasVistaMovilTB(event) {
-    const vistas = ["pendientes", "2min", "grilla"];
+    const vistas = ["dia", "pendientes", "2min"];
     const teclas = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
     const widget = document.getElementById("widget-time-blocking");
     if (!widget || (!teclas[event.key] && event.key !== "Home" && event.key !== "End")) return;
@@ -448,6 +450,126 @@ function manejarTeclasVistaMovilTB(event) {
             : (actual + teclas[event.key] + vistas.length) % vistas.length);
     cambiarVistaMovilTB(vistas[siguiente]);
     document.getElementById(`tb-mobile-tab-${vistas[siguiente]}`).focus();
+}
+
+// ---------------------------------------------------------------------------
+// «MI DÍA» Y PANEL DE ACCIONES (CELULAR)
+// ---------------------------------------------------------------------------
+let _tbMasTardeAbierto = false;
+let _tbHuecoAbierto = null;
+
+function alternarAccionesTB(abrir) {
+    const widget = document.getElementById("widget-time-blocking");
+    if (!widget) return;
+    const mostrar = typeof abrir === "boolean" ? abrir : !widget.classList.contains("tb-acciones-abiertas");
+    widget.classList.toggle("tb-acciones-abiertas", mostrar);
+    const boton = document.getElementById("tb-btn-acciones");
+    if (boton) boton.setAttribute("aria-expanded", String(mostrar));
+}
+
+function alternarMasTardeTB() {
+    _tbMasTardeAbierto = !_tbMasTardeAbierto;
+    renderizarTimeBlocking();
+}
+
+function abrirHuecoTB(inicioMin) {
+    _tbHuecoAbierto = _tbHuecoAbierto === inicioMin ? null : inicioMin;
+    renderizarTimeBlocking();
+    const input = document.getElementById("tb-hueco-titulo");
+    if (input) input.focus();
+}
+
+function guardarHuecoTB(event) {
+    event.preventDefault();
+    const titulo = document.getElementById("tb-hueco-titulo").value.trim();
+    const ini = Number(document.getElementById("tb-hueco-inicio").value);
+    const fin = Number(document.getElementById("tb-hueco-fin").value);
+    const error = document.getElementById("tb-hueco-error");
+    if (!titulo || fin <= ini) {
+        error.textContent = !titulo ? "Escribí qué hiciste." : "La hora de fin tiene que ser posterior a la de inicio.";
+        error.classList.remove("hidden");
+        return false;
+    }
+    const res = construirPayloadTimeBlock({
+        titulo,
+        fecha: _tbFechaOffsetISO(_tbOffsetDias),
+        inicio_min: ini,
+        fin_min: fin,
+        origen: "Manual",
+        completado: true,
+    });
+    if (!res.ok) return false;
+    const nuevo = { id: `tb-loc-${Date.now()}-${res.payload.fecha}`, ...res.payload };
+    _tbBloquesLocales.push(nuevo);
+    _guardarCacheLocalTB(nuevo);
+    _tbHuecoAbierto = null;
+    renderizarTimeBlocking();
+    _enviarAccionBackgroundTB("crear_time_block", res.payload, `"${titulo}" anotado en Notion`);
+    return false;
+}
+
+function _formularioHuecoTB(fila) {
+    const opciones = (desde, hasta, elegido) => {
+        let html = "";
+        for (let m = desde; m <= hasta; m += 15) {
+            html += `<option value="${m}"${m === elegido ? " selected" : ""}>${m === 1440 ? "24:00" : formatearHoraMin(m)}</option>`;
+        }
+        return html;
+    };
+    const campo = "min-w-0 rounded-xl border border-white/15 bg-[#111115] text-white text-sm px-3";
+    return `<form onsubmit="return guardarHuecoTB(event)" class="space-y-2 pb-3">
+        <input id="tb-hueco-titulo" type="text" aria-label="¿Qué hiciste?" placeholder="¿Qué hiciste?" class="w-full ${campo}">
+        <div class="grid grid-cols-[1fr_1fr_auto] gap-2">
+            <select id="tb-hueco-inicio" aria-label="Desde" class="${campo}">${opciones(fila.inicio_min, fila.fin_min - 15, fila.inicio_min)}</select>
+            <select id="tb-hueco-fin" aria-label="Hasta" class="${campo}">${opciones(fila.inicio_min + 15, fila.fin_min, fila.fin_min)}</select>
+            <button type="submit" class="px-4 rounded-xl bg-[#83da85] text-[#08080a] text-xs font-extrabold">Guardar</button>
+        </div>
+        <p id="tb-hueco-error" class="hidden text-xs text-[#ffb4aa]" role="alert"></p>
+    </form>`;
+}
+
+function _filaMiDiaTB(fila) {
+    const desde = formatearHoraMin(fila.inicio_min);
+    const hasta = fila.fin_min === 1440 ? "24:00" : formatearHoraMin(fila.fin_min);
+    const horas = `<span class="w-11 flex-shrink-0 text-xs leading-[18px] text-[#a1a1aa]">${desde}<br>${hasta}</span>`;
+    if (fila.tipo === "hueco") {
+        return `<div class="border-b border-white/[0.06]">
+            <div class="flex items-center gap-3 min-h-[64px]">${horas}
+                <div class="flex-1 min-w-0"><p class="text-[15px] font-semibold text-[#ffb961]">Sin registrar</p><p class="text-xs text-[#a1a1aa]">Tocá + para completar</p></div>
+                <button type="button" onclick="abrirHuecoTB(${fila.inicio_min})" aria-expanded="${_tbHuecoAbierto === fila.inicio_min}" aria-label="Completar de ${desde} a ${hasta}" class="w-11 h-11 flex-shrink-0 rounded-full border border-dashed border-[#ffb961] text-[#ffb961] text-2xl leading-none">+</button>
+            </div>${_tbHuecoAbierto === fila.inicio_min ? _formularioHuecoTB(fila) : ""}
+        </div>`;
+    }
+    const b = fila.bloque;
+    const planificado = _tbOffsetDias === 1;
+    const estado = b.completado ? "Hecho" : (planificado ? "Planificado" : (fila.actual ? "Ahora" : "Sin marcar"));
+    const color = b.completado ? "text-[#83da85]" : (fila.actual ? "text-[#ff8a80]" : "text-[#a1a1aa]");
+    const boton = planificado ? "" : `<button type="button" onclick="completarBloqueTB('${escapeHtml(b.id || "")}')" aria-pressed="${Boolean(b.completado)}" aria-label="Marcar como hecho: ${escapeHtml(b.titulo || "Bloque")}" class="w-11 h-11 flex-shrink-0 rounded-full border text-lg font-bold ${b.completado ? "bg-[#83da85] border-[#83da85] text-[#08080a]" : "border-white/25 text-[#a1a1aa]"}">✓</button>`;
+    return `<div class="flex items-center gap-3 min-h-[64px] border-b border-white/[0.06]">${horas}
+        <div class="flex-1 min-w-0"><p class="text-[15px] font-semibold text-white break-words">${escapeHtml(b.titulo || "Bloque")}</p><p class="text-xs ${color}">${estado}</p></div>${boton}
+    </div>`;
+}
+
+function renderizarMiDiaTB(bloquesDia) {
+    const lista = document.getElementById("tb-midia-list");
+    if (!lista) return;
+    const ahora = new Date();
+    const { filas, masTarde } = construirMiDiaTB(bloquesDia, _tbOffsetDias, ahora.getHours() * 60 + ahora.getMinutes());
+    // Un redibujo (p. ej. por sincronización) no debe borrar lo que se está escribiendo.
+    const escrito = document.getElementById("tb-hueco-titulo")?.value || "";
+    lista.innerHTML = filas.length
+        ? filas.map(_filaMiDiaTB).join("")
+        : `<p class="py-6 text-center text-xs text-[#8e8e93]">${_tbOffsetDias === 1 ? "No hay nada planificado para mañana." : "Todavía no hay nada para revisar."}</p>`;
+    const input = document.getElementById("tb-hueco-titulo");
+    if (input) input.value = escrito;
+
+    const boton = document.getElementById("tb-midia-mas-tarde");
+    const despues = document.getElementById("tb-midia-later");
+    if (!boton || !despues) return;
+    boton.classList.toggle("hidden", masTarde.length === 0);
+    boton.setAttribute("aria-expanded", String(_tbMasTardeAbierto));
+    boton.textContent = `Más tarde (${masTarde.length} ${masTarde.length === 1 ? "bloque" : "bloques"}) ${_tbMasTardeAbierto ? "▴" : "▾"}`;
+    despues.innerHTML = _tbMasTardeAbierto ? masTarde.map(_filaMiDiaTB).join("") : "";
 }
 
 function _colorOrigenTB(origen) {
@@ -1310,7 +1432,7 @@ window.insertarPausa15MinDesdeAlerta = insertarPausa15MinDesdeAlerta;
 function renderizarTimeBlocking(hacerScrollInicial = false) {
     const hoyIso = _tbFechaOffsetISO(0);
     const fechaSel = _tbFechaOffsetISO(_tbOffsetDias);
-    const etiquetaDia = _tbOffsetDias === 1 ? `Mañana · ${fechaSel}` : `Hoy · ${fechaSel}`;
+    const etiquetaDia = `${_tbOffsetDias === -1 ? "Ayer" : (_tbOffsetDias === 1 ? "Mañana" : "Hoy")} · ${fechaSel}`;
     const lblEl = document.getElementById("tb-fecha-label");
     if (lblEl) lblEl.textContent = etiquetaDia;
 
@@ -1522,6 +1644,8 @@ function renderizarTimeBlocking(hacerScrollInicial = false) {
                 : "Sin tareas para sincronizar.");
     }
 
+    renderizarMiDiaTB([...manualesYCards, ...eventosPrecolocados]);
+
     // Slots 00:00 .. 23:45 (96 slots)
     const slotsLayer = document.getElementById("tb-slots-layer");
     // La vista 360 ya no tiene la grilla de slots; sin este corte el render lanzaba
@@ -1689,4 +1813,9 @@ function manejarDropSlotTB(event, inicioMin) {
 document.addEventListener("DOMContentLoaded", () => {
     _cargarBloquesLocalTB();
     renderizarTimeBlocking(true);
+});
+
+// Al volver a la pestaña, «Mi día» se recalcula con la hora actual.
+document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible" && _tbHuecoAbierto === null) renderizarTimeBlocking();
 });

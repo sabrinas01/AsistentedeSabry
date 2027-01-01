@@ -660,8 +660,48 @@ function calcularArcoReloj24(inicioMin, finMin, cx, cy, radio) {
   return `M ${x1.toFixed(2)} ${y1.toFixed(2)} A ${radio} ${radio} 0 ${largeArc} 1 ${x2.toFixed(2)} ${y2.toFixed(2)}`;
 }
 
+/**
+ * Arma la vista «Mi día» del celular. Hoy: bloques ya empezados más los huecos
+ * desde las 00:00 hasta ahora, y lo que viene aparte. Ayer: el día completo.
+ * Mañana: solo lo planificado.
+ */
+function construirMiDiaTB(bloques, offset, ahoraMin) {
+  const alinearArriba = (m) => Math.ceil(m / SLOT_MIN) * SLOT_MIN;
+  const alinearAbajo = (m) => Math.floor(m / SLOT_MIN) * SLOT_MIN;
+  const ordenados = (Array.isArray(bloques) ? bloques : [])
+    .filter((b) => b && !b._eliminado)
+    .slice()
+    .sort((a, b) => Number(a.inicio_min) - Number(b.inicio_min));
+  const comoFila = (b) => ({
+    tipo: "bloque",
+    inicio_min: Number(b.inicio_min),
+    fin_min: Number(b.fin_min),
+    actual: offset === 0 && Number(b.inicio_min) <= ahoraMin && ahoraMin < Number(b.fin_min),
+    bloque: b,
+  });
+  if (offset === 1) return { filas: ordenados.map(comoFila), masTarde: [] };
+
+  const limite = offset === -1 ? 1440 : alinearAbajo(ahoraMin);
+  const yaEmpezo = (b) => offset === -1 || Number(b.inicio_min) <= ahoraMin;
+  const filas = [];
+  let cursor = 0;
+  const agregarHueco = (hasta) => {
+    const inicio_min = alinearArriba(cursor);
+    const fin_min = alinearAbajo(hasta);
+    if (fin_min - inicio_min >= SLOT_MIN) filas.push({ tipo: "hueco", inicio_min, fin_min });
+  };
+  ordenados.filter(yaEmpezo).forEach((b) => {
+    agregarHueco(Number(b.inicio_min));
+    filas.push(comoFila(b));
+    cursor = Math.max(cursor, Number(b.fin_min));
+  });
+  agregarHueco(limite);
+  return { filas, masTarde: ordenados.filter((b) => !yaEmpezo(b)).map(comoFila) };
+}
+
 if (typeof module !== "undefined" && module.exports) {
   module.exports = {
+    construirMiDiaTB,
     SLOT_MIN,
     SLOTS_POR_DIA,
     DURACION_DEFAULT_MIN,
