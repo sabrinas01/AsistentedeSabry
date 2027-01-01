@@ -1432,7 +1432,7 @@ window.insertarPausa15MinDesdeAlerta = insertarPausa15MinDesdeAlerta;
 function renderizarTimeBlocking(hacerScrollInicial = false) {
     const hoyIso = _tbFechaOffsetISO(0);
     const fechaSel = _tbFechaOffsetISO(_tbOffsetDias);
-    const etiquetaDia = _tbOffsetDias === 1 ? `Mañana · ${fechaSel}` : `Hoy · ${fechaSel}`;
+    const etiquetaDia = `${_tbOffsetDias === -1 ? "Ayer" : (_tbOffsetDias === 1 ? "Mañana" : "Hoy")} · ${fechaSel}`;
     const lblEl = document.getElementById("tb-fecha-label");
     if (lblEl) lblEl.textContent = etiquetaDia;
 

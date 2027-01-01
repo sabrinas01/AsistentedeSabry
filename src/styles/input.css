@@ -254,6 +254,11 @@
     padding-bottom: calc(4.5rem + env(safe-area-inset-bottom));
   }
 
+  /* El aviso flotante tapaba la lista: queda el banner de la página y Notificaciones */
+  body.pagina-planificador #ss-toast-pausa {
+    display: none;
+  }
+
   body.pagina-planificador #ss-dock {
     left: 0;
     right: 0;

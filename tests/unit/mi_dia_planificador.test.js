@@ -60,3 +60,7 @@ describe("planificador.html en celular", () => {
     });
   });
 });
+
+test("en celular el aviso flotante de pausa no tapa el Planificador", () => {
+  expect(leer("src/styles/input.css")).toMatch(/body\.pagina-planificador #ss-toast-pausa \{\s*display: none;/);
+});
